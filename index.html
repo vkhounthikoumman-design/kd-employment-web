@@ -1750,14 +1750,33 @@
     <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-xl">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-sm"><i class="fa-solid fa-database text-blue-600 mr-1.5"></i>ສຳຮອງ & ໂອນຍ້າຍຂໍ້ມູນ (.json)</h3>
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i>ສຳຮອງຂໍ້ມູນທັງໝົດ (Backup Sheet + ຮູບທຸກໃບ + ເອກະສານ)</h3>
                 <button type="button" onclick="document.getElementById('backupModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <button type="button" onclick="downloadBackupJSON()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 rounded-xl">
-                <i class="fa-solid fa-download mr-1.5"></i>ດາວໂຫຼດໄຟລ໌ສຳຮອງຂໍ້ມູນທັງໝົດ (.json)
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+                <p class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-file-zipper text-emerald-600 mr-1"></i>ສຳຮອງຄົບຊຸດລົງເຄື່ອງ (.ZIP — ແຍກໂຟນເດີລາຍຄົນ)</p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>database_1 (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
+                <button type="button" id="fullZipBackupBtn" onclick="downloadFullLocalBackupZip()" class="w-full bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-zipper"></i>
+                    <span>ດາວໂຫຼດ Full Backup ທັງໝົດ (.ZIP)</span>
+                </button>
+                <div id="fullZipProgressBox" class="hidden space-y-1 pt-1">
+                    <div class="flex justify-between text-[11px] font-semibold text-emerald-800">
+                        <span id="fullZipStatusText">ກຳລັງກຽມຂໍ້ມູນ...</span>
+                        <span id="fullZipPercentText">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden">
+                        <div id="fullZipProgressBar" class="h-full bg-[#118a3f] transition-all duration-200" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="downloadBackupJSON()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl">
+                <i class="fa-solid fa-download mr-1.5"></i>ດາວໂຫຼດສະເພາະໄຟລ໌ກູ້ຄືນໄວ (.json)
             </button>
             <div class="border-t pt-2">
-                <label class="block text-xs font-bold mb-1">ນຳເຂົ້າໄຟລ໌ສຳຮອງ (.json) ຈາກເຄື່ອງອື່ນ:</label>
+                <label class="block text-xs font-bold mb-1">ນຳເຂົ້າໄຟລ໌ສຳຮອງ (.json) ເພື່ອກູ້ຄືນຂໍ້ມູນ:</label>
                 <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="w-full text-xs">
             </div>
         </div>
@@ -1820,7 +1839,7 @@
             <!-- Direct Database Structure Links (database_01 & database_1) -->
             <div class="admin-only-control bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                    <p class="font-bold text-amber-900"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ໂຄງສ້າງຖານຂໍ້ມູນ Google (v4):</p>
+                    <p class="font-bold text-amber-900"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ໂຄງສ້າງຖານຂໍ້ມູນ Google (v5):</p>
                     <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">database_01 / database_1</span>
                 </div>
                 <p class="text-[11px] text-slate-700 leading-snug">
@@ -3108,25 +3127,31 @@
                 showToast('ກະລຸນາໃສ່ລິ້ງ Google Apps Script ກ່ອນ', 'warning');
                 return;
             }
+            const auth = getSessionAuthPair();
             showToast('⏳ ກຳລັງຍ້າຍຂໍ້ມູນເຂົ້າ database_01 & database_1...', 'info');
             try {
-                const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=migrate&_t=${Date.now()}`;
+                const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=migrate&u=${encodeURIComponent(auth.u)}&p=${encodeURIComponent(auth.p)}&_t=${Date.now()}`;
                 let resJson = null;
                 try {
                     const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
                     if (res.ok) resJson = await res.json();
                 } catch (e) {}
+                if (!resJson) resJson = await jsonpGetSheet(url);
                 if (resJson && resJson.status === 'migrated') {
-                    detectedSheetVersion = Number(resJson.version) || 4;
+                    detectedSheetVersion = Number(resJson.version) || 5;
                     if (resJson.folderUrl) localStorage.setItem('kd_db01_folder_url', resJson.folderUrl);
                     if (resJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', resJson.sheetUrl);
                     refreshDatabaseDirectLinks();
                     showToast(`✅ ຍ້າຍສຳເລັດ! ໂຟລເດີ database_01 & ຕາຕະລາງ database_1 (${resJson.totalRows} ຄົນ)`, 'success');
+                } else if (resJson && resJson.status === 'unauthorized') {
+                    showToast('🔒 ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ກ່ອນກົດຍ້າຍຖານຂໍ້ມູນ', 'warning');
+                } else if (resJson && resJson.status === 'forbidden') {
+                    showToast('🔒 ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຍ້າຍຖານຂໍ້ມູນໄດ້', 'warning');
                 } else {
-                    showToast('⚠️ ກະລຸນາ Copy ໂຄ້ດ Apps Script v4 ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
+                    showToast('⚠️ ກະລຸນາ Copy ໂຄ້ດ Apps Script v5 ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
                 }
             } catch (err) {
-                showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v4 ໃນ Google Sheet ກ່ອນ', 'warning');
+                showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v5 ໃນ Google Sheet ກ່ອນ', 'warning');
             }
         }
 
@@ -3417,7 +3442,7 @@ function doPost(e) {
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('Copy ໂຄ້ດ Apps Script v2 (Delta Sync) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ໄດ້ເລີຍ', 'success');
+            showToast('Copy ໂຄ້ດ Apps Script v5 (Master Auth + database_01) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
         }
 
         function exportPreconfiguredTeamHTML() {
@@ -7722,6 +7747,243 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('ດາວໂຫຼດໄຟລ໌ສຳຮອງຂໍ້ມູນສຳເລັດ!', 'success');
+        }
+
+        function sanitizeBackupPathPart(str) {
+            const s = String(str || '').trim().replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
+            return (s ? s.slice(0, 60) : 'UNKNOWN');
+        }
+
+        async function resolveImageBinaryForZip(src) {
+            const val = String(src || '').trim();
+            if (!val || val.length < 12) return null;
+            try {
+                if (val.startsWith('data:')) {
+                    const m = val.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/s);
+                    if (!m) return null;
+                    const sub = m[1].toLowerCase();
+                    const ext = sub.includes('png') ? 'png' : (sub.includes('webp') ? 'webp' : (sub.includes('svg') ? 'svg' : 'jpg'));
+                    const binStr = atob(m[2]);
+                    const bytes = new Uint8Array(binStr.length);
+                    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                    return { bytes, ext };
+                }
+                if (val.startsWith('http')) {
+                    const resp = await fetch(val, { mode: 'cors', credentials: 'omit' });
+                    if (!resp.ok) return null;
+                    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                    const ext = ct.includes('png') ? 'png' : (ct.includes('webp') ? 'webp' : 'jpg');
+                    const buf = await resp.arrayBuffer();
+                    if (!buf || !buf.byteLength) return null;
+                    return { bytes: new Uint8Array(buf), ext };
+                }
+            } catch (err) {
+                console.warn('Backup image fetch skipped:', err);
+            }
+            return null;
+        }
+
+        function buildBackupExcelRows(list) {
+            return list.map((r, idx) => ({
+                'ລຳດັບ': idx + 1,
+                'ໂຟນເດີ/ຮອບສົ່ງອອກ': r.folderName || '',
+                'ເລກຄິວ': r.queueNo || '',
+                'ວັນທີສຳພາດ': formatDateDDMMYYYY(r.interviewDate || r.interviewDateStr || r.createdDate),
+                'ຜົນການສຳພາດ': r.interviewStatus || '',
+                'ເລກພາສປອດ': r.passportNo || '',
+                'ຊື່ (EN)': r.givenNames || '',
+                'ນາມສະກຸນ (EN)': r.surname || '',
+                'ຊື່-ນາມສະກຸນ (ລາວ)': r.laoFullname || '',
+                'ເພດ': r.gender || '',
+                'ສັນຊາດ': r.nationality || 'LAO',
+                'ວັນເດືອນປີເກີດ': r.dob ? formatDateDDMMYYYY(r.dob) : '',
+                'ອາຍຸ': r.age || '',
+                'ມື້ອອກພາສປອດ': r.issueDate ? formatDateDDMMYYYY(r.issueDate) : '',
+                'ມື້ໝົດອາຍຸ': r.expiryDate ? formatDateDDMMYYYY(r.expiryDate) : '',
+                'ສະຖານທີ່ເກີດ': r.placeOfBirth || '',
+                'ເບີໂທ': r.phone || '',
+                'ເລກບັດປະຈຳຕົວ': r.idCardNo || '',
+                'ສະຖານະພາບ': r.maritalStatus || '',
+                'ຊື່ພໍ່': r.fatherName || '',
+                'ຊື່ແມ່': r.motherName || '',
+                'ຜູ້ຕິດຕໍ່ສຸກເສີນ': `${r.emergencyName || ''} (${r.emergencyRelation || ''} - ${r.emergencyPhone || ''})`,
+                'ແຂວງ': r.province || '',
+                'ເມືອງ': r.district || '',
+                'ບ້ານ': r.village || '',
+                'ທີ່ຢູ່ປັດຈຸບັນ': r.address || '',
+                'ນ້ຳໜັກ (kg)': r.weight || '',
+                'ລວງສູງ (cm)': r.height || '',
+                'BMI': r.bmi || '',
+                'ຄວາມຖະໜັດຂອງແຂນ': r.dominantHand || '',
+                'ໄຊສ໌ເສື້ອ': r.shirtSize || 'M',
+                'ປະເພດການເດີນທາງ': r.coupleType || '',
+                'ຊື່ຄູ່ຜົວ/ເມຍ': r.spouseName || '',
+                'ພາສປອດຄູ່ຜົວ/ເມຍ': r.spousePassportNo || '',
+                'ເບີໂທຄູ່ຜົວ/ເມຍ': r.spousePhone || '',
+                'ການສຶກສາ': r.education || '',
+                'ຕຳແໜ່ງ': r.jobPosition || '',
+                'ປະເທດປາຍທາງ': r.destinationCountry || '',
+                'ຜູ້ແນະນຳ': r.referralAgent || '',
+                'ທັກສະພາສາ': r.languageSkills || '',
+                'ໃບຂັບຂີ່': r.drivingLicense || '',
+                'ປະຫວັດໄປຕ່າງປະເທດ': r.abroadHistory || '',
+                'ສຸຂະພາບ/ຮອຍສັກ': r.healthStatus || '',
+                'ລາຍລະອຽດສຸຂະພາບ': r.healthNotes || '',
+                'ເອກະສານທີ່ຍື່ນ': (r.docChecklist || []).join(', '),
+                'ຊື່ Facebook': r.facebookName || '',
+                'ຜູ້ສຳພາດ': r.interviewer || '',
+                'ໝາຍເຫດ': r.notes || ''
+            }));
+        }
+
+        let isFullZipBackupRunning = false;
+        async function downloadFullLocalBackupZip() {
+            if (isFullZipBackupRunning) return;
+            if (!savedRecords.length) {
+                showToast('ຍັງບໍ່ມີຂໍ້ມູນແຮງງານທີ່ຈະສຳຮອງ', 'warning');
+                return;
+            }
+            const btn = document.getElementById('fullZipBackupBtn');
+            const progBox = document.getElementById('fullZipProgressBox');
+            const statusEl = document.getElementById('fullZipStatusText');
+            const pctEl = document.getElementById('fullZipPercentText');
+            const barEl = document.getElementById('fullZipProgressBar');
+
+            const setProg = (msg, pct) => {
+                if (statusEl) statusEl.textContent = msg;
+                if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+                if (barEl) barEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            };
+
+            isFullZipBackupRunning = true;
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+            if (progBox) progBox.classList.remove('hidden');
+            setProg('ກຳລັງໂຫຼດລະບົບບີບອັດໄຟລ໌ ZIP & Excel...', 3);
+
+            try {
+                if (!window.JSZip) {
+                    await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+                }
+                if (!window.XLSX) {
+                    try { await loadExternalScript('https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js'); } catch (e) {}
+                }
+                if (!window.JSZip) throw new Error('ໂຫຼດ JSZip ບໍ່ສຳເລັດ');
+
+                const dateKey = getLocalDateKey();
+                const rootName = `KD_Backup_${dateKey}`;
+                const zip = new window.JSZip();
+                const root = zip.folder(rootName);
+
+                // 1) Save 100% Restore-compatible JSON
+                root.file(`KD_Workers_Restore_Backup_${dateKey}.json`, JSON.stringify(savedRecords, null, 2));
+
+                // 2) Save Excel (.xlsx with tab named "database_1") & UTF-8 BOM CSV
+                const excelRows = buildBackupExcelRows(savedRecords);
+                if (window.XLSX) {
+                    const ws = window.XLSX.utils.json_to_sheet(excelRows);
+                    const wb = window.XLSX.utils.book_new();
+                    window.XLSX.utils.book_append_sheet(wb, ws, 'database_1');
+                    const xlsxBuf = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    root.file(`database_1_Workers_${dateKey}.xlsx`, xlsxBuf);
+                    const csvText = '\uFEFF' + window.XLSX.utils.sheet_to_csv(ws);
+                    root.file(`database_1_Workers_${dateKey}.csv`, csvText);
+                }
+
+                // 3) Save current web app HTML source snapshot
+                try {
+                    root.folder('System_Code').file('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+                } catch (e) {}
+
+                // 4) Per-worker folders with all images, documents & signatures
+                const workersFolder = root.folder('Workers');
+                const usedNames = {};
+                let savedImgs = 0;
+
+                for (let i = 0; i < savedRecords.length; i++) {
+                    const rec = savedRecords[i];
+                    const q = sanitizeBackupPathPart(rec.queueNo || `NOQUEUE_${i + 1}`);
+                    const en = sanitizeBackupPathPart(`${rec.givenNames || ''} ${rec.surname || ''}`.trim());
+                    const pp = sanitizeBackupPathPart(rec.passportNo || '');
+                    let folderKey = pp !== 'UNKNOWN' ? `${q}_${en}_${pp}` : `${q}_${en}`;
+                    if (usedNames[folderKey]) {
+                        usedNames[folderKey]++;
+                        folderKey = `${folderKey}_${usedNames[folderKey]}`;
+                    } else {
+                        usedNames[folderKey] = 1;
+                    }
+
+                    setProg(`ກຳລັງດຶງຮູບ & ເອກະສານ (${i + 1}/${savedRecords.length}): ${rec.queueNo || rec.givenNames || ''}`, 8 + ((i / savedRecords.length) * 80));
+
+                    const wDir = workersFolder.folder(folderKey);
+                    wDir.file('worker_record.json', JSON.stringify(rec, null, 2));
+
+                    const tasks = [
+                        { val: rec.passportImg, base: `01_Passport_${q}` },
+                        { val: rec.workerPhoto, base: `02_Photo3x4_${q}` },
+                        { val: rec.interviewDayImg, base: `03_InterviewDay_${q}` },
+                        { val: rec.landTitleImg, base: `05_LandTitle_${q}` },
+                        { val: rec.facebookImg, base: `06_Facebook_${q}` },
+                        { val: rec.workerSig, base: `07_Signature_Worker_${q}` },
+                        { val: rec.interviewerSig, base: `08_Signature_Interviewer_${q}` }
+                    ];
+                    const fbArr = (Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length)
+                        ? rec.familyBookImgs
+                        : (rec.familyBookImg ? [rec.familyBookImg] : []);
+                    fbArr.forEach((fb, idx) => {
+                        tasks.push({ val: fb, base: `04_FamilyBook_Page${String(idx + 1).padStart(2, '0')}_${q}` });
+                    });
+
+                    const results = await Promise.all(tasks.map(async (t) => {
+                        const bin = await resolveImageBinaryForZip(t.val);
+                        if (bin) {
+                            wDir.file(`${t.base}.${bin.ext}`, bin.bytes);
+                            return `${t.base}.${bin.ext}`;
+                        }
+                        return null;
+                    }));
+                    const savedFileNames = results.filter(Boolean);
+                    savedImgs += savedFileNames.length;
+
+                    const infoTxt = [
+                        '==========================================================',
+                        'KD EMPLOYMENT SOLE CO., LTD - WORKER PROFILE BACKUP',
+                        '==========================================================',
+                        `Queue No         : ${rec.queueNo || '-'}`,
+                        `Folder / Batch   : ${rec.folderName || '(Unassigned)'}`,
+                        `Interview Status : ${rec.interviewStatus || '-'}`,
+                        `Interview Date   : ${formatDateDDMMYYYY(rec.interviewDate || rec.interviewDateStr || rec.createdDate)}`,
+                        `Passport No      : ${rec.passportNo || '-'}`,
+                        `Full Name (EN)   : ${rec.givenNames || ''} ${rec.surname || ''}`.trim(),
+                        `Full Name (Lao)  : ${rec.laoFullname || '-'}`,
+                        `Phone / WhatsApp : ${rec.phone || '-'}`,
+                        `Address          : ${rec.address || '-'}`,
+                        `Destination      : ${rec.destinationCountry || '-'} (${rec.jobPosition || '-'})`,
+                        `Saved Files (${savedFileNames.length}) : ${savedFileNames.join(', ') || 'None'}`,
+                        '=========================================================='
+                    ].join('\r\n');
+                    wDir.file('00_Worker_Info.txt', infoTxt);
+                }
+
+                setProg('ກຳລັງບີບອັດໄຟລ໌ .ZIP ທັງໝົດ...', 92);
+                const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 5 } }, (meta) => {
+                    setProg('ກຳລັງບີບອັດໄຟລ໌ .ZIP...', 90 + (meta.percent * 0.1));
+                });
+
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${rootName}_All_${savedRecords.length}Workers.zip`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                setProg(`ສຳເລັດ! (${savedRecords.length} ຄົນ / ${savedImgs} ຮູບ)`, 100);
+                showToast(`ດາວໂຫຼດ Full Backup ZIP ສຳເລັດ (${savedRecords.length} ຄົນ, ${savedImgs} ໄຟລ໌ຮູບ)!`, 'success');
+            } catch (err) {
+                console.error('Full ZIP Backup Error:', err);
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການສ້າງ ZIP: ' + (err.message || err), 'warning');
+            } finally {
+                isFullZipBackupRunning = false;
+                if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+            }
         }
 
         function restoreBackupJSON(event) {
