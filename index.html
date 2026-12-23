@@ -1150,7 +1150,10 @@
     <div id="printModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 overflow-y-auto p-2 sm:p-4">
         <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
             <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
-                <span class="font-bold text-sm"><i class="fa-solid fa-file-pdf text-rose-400 mr-1.5"></i>ຕົວຢ່າງໃບພິມ A4</span>
+                <span class="font-bold text-sm flex items-center gap-1.5 flex-wrap">
+                    <span><i class="fa-solid fa-file-pdf text-rose-400 mr-1.5"></i>ຕົວຢ່າງໃບພິມ A4</span>
+                    <span id="printModalPageCountBadge" class="bg-slate-700 text-emerald-300 text-[11px] font-bold px-2 py-0.5 rounded-full">2 ໜ້າ</span>
+                </span>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="openCompanySettingsModal()" class="admin-only-control bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
                         <i class="fa-solid fa-building mr-1"></i>ໂລໂກ້/ຫົວຟອມ
@@ -2012,8 +2015,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.0.5';
-        const KD_APP_BUILD = 205;
+        const KD_APP_VERSION = '2.0.6';
+        const KD_APP_BUILD = 206;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2117,37 +2120,89 @@
             copy.roomId = roomId;
             copy.workerPhoto = await recompressBase64ForCloud(copy.workerPhoto, 600, 0.85);
             copy.passportImg = await recompressBase64ForCloud(copy.passportImg, 900, 0.74);
-            // If Google Sheet is still running v2 (before v3 Drive-save for interviewDayImg/familyBookImgs),
-            // keep base64 compact so JSON never exceeds Google Sheets' 50,000-char cell limit!
+
+            // NOTE on Google Sheets server versions:
+            // - v3..v6 save ALL photos (including interviewDayImg and EVERY page of familyBookImgs[]) to Google Drive as tiny https://lh3.googleusercontent.com/d/... links!
+            // - Legacy v2 ONLY saves workerPhoto, passportImg, familyBookImg (page 1), landTitleImg, facebookImg to Drive — leaving interviewDayImg, familyBookImgs[] (all pages), and signatures inline inside RawJSON (which has a strict 50,000-character Google Sheets cell limit!).
+            // Previously, 3+ Family Book pages exceeded 50,000 chars on v2, causing v2 to silently throw an exception or truncate to 1 page!
             const isV3Server = detectedSheetVersion >= 3;
-            copy.interviewDayImg = await recompressBase64ForCloud(copy.interviewDayImg, isV3Server ? 850 : 380, isV3Server ? 0.74 : 0.55);
-            const rawFbList = Array.isArray(copy.familyBookImgs) && copy.familyBookImgs.length
-                ? copy.familyBookImgs
+            const rawFbList = (Array.isArray(copy.familyBookImgs) && copy.familyBookImgs.length)
+                ? copy.familyBookImgs.filter(Boolean)
                 : (copy.familyBookImg ? [copy.familyBookImg] : []);
+            const pageCount = Math.min(8, rawFbList.length);
+
+            copy.interviewDayImg = await recompressBase64ForCloud(copy.interviewDayImg, isV3Server ? 850 : 340, isV3Server ? 0.74 : 0.52);
+
+            // Initial per-page target sized dynamically by page count so ALL pages fit without EVER dropping pages!
+            let fbDim = isV3Server ? 950 : (pageCount <= 2 ? 480 : (pageCount <= 4 ? 380 : (pageCount <= 6 ? 310 : 260)));
+            let fbQual = isV3Server ? 0.74 : (pageCount <= 2 ? 0.56 : (pageCount <= 4 ? 0.48 : 0.42));
+
             const optFbList = [];
             for (const fb of rawFbList.slice(0, 8)) {
-                const opt = await recompressBase64ForCloud(fb, isV3Server ? 850 : 420, isV3Server ? 0.70 : 0.52);
+                const opt = await recompressBase64ForCloud(fb, fbDim, fbQual);
                 if (opt) optFbList.push(opt);
             }
             copy.familyBookImgs = optFbList;
-            copy.familyBookImg = optFbList[0] || '';
+            // Page 1 is ALSO stored in copy.familyBookImg -> even v2 converts copy.familyBookImg to a full-res Drive URL!
+            // So send a crisp 850px Page 1 in copy.familyBookImg for Drive!
+            copy.familyBookImg = rawFbList[0] ? await recompressBase64ForCloud(rawFbList[0], 850, 0.74) : '';
             copy.landTitleImg = await recompressBase64ForCloud(copy.landTitleImg, 850, 0.70);
             copy.facebookImg = await recompressBase64ForCloud(copy.facebookImg, 650, 0.70);
 
-            // Hard safety guard for v2 servers: ensure non-Drive base64 fields never exceed 44,000 chars
+            // Adaptive progressive compression for legacy v2 servers:
+            // NEVER drop pages from familyBookImgs[]! Instead, step down dimensions until total inline JSON fits safely (< 44,500 chars) inside Google Sheets' 50,000-char cell limit!
             if (!isV3Server) {
                 const nonDriveLen = () => {
-                    const tmp = { ...copy, workerPhoto: '', passportImg: '', familyBookImg: '', landTitleImg: '', facebookImg: '' };
+                    // Fields that v2 replaces with tiny ~62-char Drive URLs on the server:
+                    const u = 'https://lh3.googleusercontent.com/d/123456789012345678901234567890123';
+                    const tmp = {
+                        ...copy,
+                        workerPhoto: copy.workerPhoto ? u : '',
+                        passportImg: copy.passportImg ? u : '',
+                        familyBookImg: copy.familyBookImg ? u : '',
+                        landTitleImg: copy.landTitleImg ? u : '',
+                        facebookImg: copy.facebookImg ? u : ''
+                    };
                     return JSON.stringify(tmp).length;
                 };
-                if (nonDriveLen() > 42000 && typeof copy.interviewDayImg === 'string' && copy.interviewDayImg.startsWith('data:image')) {
-                    copy.interviewDayImg = await recompressBase64ForCloud(copy.interviewDayImg, 260, 0.45);
+
+                // If Page 1 already has a Drive URL from a previous save, reuse that tiny URL in familyBookImgs[0] immediately!
+                if (typeof copy.familyBookImg === 'string' && copy.familyBookImg.startsWith('http') && copy.familyBookImgs.length > 0) {
+                    copy.familyBookImgs[0] = copy.familyBookImg;
                 }
-                if (nonDriveLen() > 42000 && Array.isArray(copy.familyBookImgs) && copy.familyBookImgs.length > 1) {
-                    copy.familyBookImgs = copy.familyBookImgs.slice(0, 1);
+
+                const shrinkSteps = [
+                    { fbD: 340, fbQ: 0.44, idD: 280, idQ: 0.45 },
+                    { fbD: 280, fbQ: 0.38, idD: 230, idQ: 0.40 },
+                    { fbD: 230, fbQ: 0.34, idD: 190, idQ: 0.36 },
+                    { fbD: 190, fbQ: 0.30, idD: 160, idQ: 0.32 }
+                ];
+                for (const st of shrinkSteps) {
+                    if (nonDriveLen() <= 44500) break;
+                    if (typeof copy.interviewDayImg === 'string' && copy.interviewDayImg.startsWith('data:image')) {
+                        copy.interviewDayImg = await recompressBase64ForCloud(copy.interviewDayImg, st.idD, st.idQ);
+                    }
+                    const nextFb = [];
+                    for (let i = 0; i < copy.familyBookImgs.length; i++) {
+                        const curImg = copy.familyBookImgs[i];
+                        if (typeof curImg === 'string' && curImg.startsWith('http')) {
+                            nextFb.push(curImg);
+                        } else {
+                            const srcImg = rawFbList[i] || curImg;
+                            nextFb.push(await recompressBase64ForCloud(srcImg, st.fbD, st.fbQ));
+                        }
+                    }
+                    copy.familyBookImgs = nextFb.filter(Boolean);
                 }
-                if (nonDriveLen() > 44000) {
-                    copy.interviewDayImg = '';
+
+                // Final safety: if two huge PNG signatures push it over 46,500 chars, recompress signatures to compact JPEG/PNG
+                if (nonDriveLen() > 46500) {
+                    if (copy.workerSig && copy.workerSig.startsWith('data:image')) {
+                        copy.workerSig = await recompressBase64ForCloud(copy.workerSig, 260, 0.50);
+                    }
+                    if (copy.interviewerSig && copy.interviewerSig.startsWith('data:image')) {
+                        copy.interviewerSig = await recompressBase64ForCloud(copy.interviewerSig, 260, 0.50);
+                    }
                 }
             }
             return copy;
@@ -2257,12 +2312,28 @@
 
                         const payload = await preparePayloadWithOptimizedImages(rec, roomId);
                         const res = await postToGoogleSheet({ action: 'upsert', roomId, record: payload });
-                        if (res && res.updatedAt) {
-                            rec._updatedAt = res.updatedAt;
+                        if (res && (res.updatedAt || res.record)) {
+                            if (res.updatedAt) rec._updatedAt = res.updatedAt;
+                            // Adopt Drive https:// URLs returned by server (without losing high-res local pages on v2!)
+                            if (res.record && typeof res.record === 'object') {
+                                ['workerPhoto', 'passportImg', 'interviewDayImg', 'familyBookImg', 'landTitleImg', 'facebookImg'].forEach(k => {
+                                    if (typeof res.record[k] === 'string' && res.record[k].startsWith('http')) {
+                                        rec[k] = res.record[k];
+                                    }
+                                });
+                                if (Array.isArray(res.record.familyBookImgs) && res.record.familyBookImgs.length === (rec.familyBookImgs || []).length) {
+                                    rec.familyBookImgs = rec.familyBookImgs.map((localImg, idx) => {
+                                        const srvImg = res.record.familyBookImgs[idx];
+                                        return (typeof srvImg === 'string' && srvImg.startsWith('http')) ? srvImg : localImg;
+                                    });
+                                } else if (typeof rec.familyBookImg === 'string' && rec.familyBookImg.startsWith('http') && Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length > 0) {
+                                    rec.familyBookImgs[0] = rec.familyBookImg;
+                                }
+                            }
                             if (typeof window.saveRecordToLocalOnly === 'function') {
                                 await window.saveRecordToLocalOnly(rec);
                             }
-                            if (res.updatedAt > getSyncCursor()) setSyncCursor(res.updatedAt);
+                            if (res.updatedAt && res.updatedAt > getSyncCursor()) setSyncCursor(res.updatedAt);
                         }
                         recentlySavedLocalAt.set(item.id, Date.now());
                     }
@@ -2377,11 +2448,20 @@
                                 changed = true; newAddedCount++;
                             }
                         } else if (data._updatedAt ? (data._updatedAt > (existing._updatedAt || 0)) : ((data.timestamp || 0) > (existing.timestamp || 0))) {
-                            const mergedFbList = Array.isArray(data.familyBookImgs)
-                                ? data.familyBookImgs
-                                : ((Array.isArray(existing.familyBookImgs) && existing.familyBookImgs.length)
-                                    ? existing.familyBookImgs
+                            const incomingFb = Array.isArray(data.familyBookImgs) ? data.familyBookImgs.filter(Boolean) : [];
+                            const existingFb = Array.isArray(existing.familyBookImgs) ? existing.familyBookImgs.filter(Boolean) : [];
+                            let mergedFbList = incomingFb.length > 0
+                                ? incomingFb
+                                : (existingFb.length > 0
+                                    ? existingFb
                                     : (data.familyBookImg || existing.familyBookImg ? [data.familyBookImg || existing.familyBookImg] : []));
+                            // Always prefer crisp Google Drive URL for page 1 if familyBookImg is already on Drive!
+                            const bestPage1 = (typeof data.familyBookImg === 'string' && data.familyBookImg.startsWith('http'))
+                                ? data.familyBookImg
+                                : ((typeof existing.familyBookImg === 'string' && existing.familyBookImg.startsWith('http')) ? existing.familyBookImg : '');
+                            if (bestPage1 && mergedFbList.length > 0 && !String(mergedFbList[0]).startsWith('http')) {
+                                mergedFbList = [bestPage1, ...mergedFbList.slice(1)];
+                            }
                             const merged = {
                                 ...existing, ...data,
                                 passportImg: data.passportImg || existing.passportImg || '',
@@ -5223,19 +5303,34 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     return;
                 }
                 const toProcess = files.slice(0, remaining);
+                const startIdx = currentFamilyBookImgs.length;
+                const slots = new Array(toProcess.length).fill('');
                 let doneCount = 0;
-                toProcess.forEach((file) => {
+                toProcess.forEach((file, idx) => {
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         compressImage(e.target.result, 1100, 0.88, (compressed) => {
-                            currentFamilyBookImgs.push(compressed);
-                            currentFamilyBookImg = currentFamilyBookImgs[0] || '';
+                            if (compressed) slots[idx] = compressed;
                             doneCount++;
                             if (doneCount === toProcess.length) {
+                                slots.filter(Boolean).forEach(img => currentFamilyBookImgs.push(img));
+                                currentFamilyBookImg = currentFamilyBookImgs[0] || '';
                                 renderFamilyBookGallery();
+                                // Auto-tick "ປຶ້ມສຳມະໂນຄົວ" in Document Checklist when pages exist
+                                document.querySelectorAll('input[name="docCheck"]').forEach(chk => {
+                                    if (chk.value === 'ປຶ້ມສຳມະໂນຄົວ') chk.checked = true;
+                                });
                                 showToast(`ເພີ່ມໜ້າສຳມະໂນຄົວສຳເລັດ (ລວມ ${currentFamilyBookImgs.length} ໜ້າ)`, 'success');
                             }
                         });
+                    };
+                    reader.onerror = () => {
+                        doneCount++;
+                        if (doneCount === toProcess.length) {
+                            slots.filter(Boolean).forEach(img => currentFamilyBookImgs.push(img));
+                            currentFamilyBookImg = currentFamilyBookImgs[0] || '';
+                            renderFamilyBookGallery();
+                        }
                     };
                     reader.readAsDataURL(file);
                 });
@@ -6660,6 +6755,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                                     <p class="text-[11px] text-slate-600 truncate">${r.laoFullname || '-'} | <strong class="text-slate-800">${r.passportNo}</strong> | ເສື້ອ: <strong>${r.shirtSize || 'M'}</strong></p>
                                     <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[10px] font-semibold">
                                         ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full max-w-[150px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
+                                        ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
                                         <span class="text-slate-500"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${formatDateDDMMYYYY(r.interviewDate || r.createdDate || (r.timestamp ? new Date(r.timestamp) : ''))}</span>
                                     </div>
                                 </div>
@@ -6810,6 +6906,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const totalDocPages = 2 + totalExtraPages;
             const p2Foot = document.getElementById('docPage2FooterNum');
             if (p2Foot) p2Foot.textContent = `ໜ້າ 2 / ${totalDocPages}`;
+            const pageBadge = document.getElementById('printModalPageCountBadge');
+            if (pageBadge) {
+                pageBadge.textContent = fbList.length
+                    ? `ທັງໝົດ ${totalDocPages} ໜ້າ (ລວມສຳມະໂນຄົວ ${fbList.length} ໜ້າ ຢູ່ໜ້າ 3+)`
+                    : `ທັງໝົດ ${totalDocPages} ໜ້າ`;
+            }
 
             if (fbContainer) {
                 if (!fbList.length) {
