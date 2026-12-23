@@ -264,8 +264,9 @@
                     <i class="fa-solid fa-file-excel"></i>
                     <span>Excel</span>
                 </button>
-                <button type="button" onclick="openBackupModal()" class="admin-only-control w-8 h-8 rounded-full bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center justify-center transition border border-white/20 shadow-sm" title="ສຳຮອງ/ໂອນຂໍ້ມູນ">
+                <button type="button" onclick="openBackupModal()" class="admin-only-control bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition border border-white/30 shadow-sm" title="ສຳຮອງ / ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
                     <i class="fa-solid fa-database"></i>
+                    <span>Backup</span>
                 </button>
                 <button type="button" onclick="lockAppScreen()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition shadow-sm" title="ລັອກໜ້າຈໍ">
                     <i class="fa-solid fa-lock"></i>
@@ -963,7 +964,10 @@
                             ລາຍຊື່ແຮງງານທີ່ບັນທຶກ
                             <span id="desktopRecordsBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
                         </h2>
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-1 flex-wrap justify-end">
+                            <button type="button" onclick="openBackupModal()" class="admin-only-control bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="ສຳຮອງຂໍ້ມູນທັງໝົດ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ">
+                                <i class="fa-solid fa-file-zipper"></i> Backup / Import
+                            </button>
                             <button type="button" onclick="exportAllWorkersToBatchPowerPoint()" class="bg-orange-600 hover:bg-orange-500 text-white text-[11px] font-semibold px-2 py-1.5 rounded-lg flex items-center gap-1" title="ສົ່ງອອກ PowerPoint ລວມທຸກຄົນ">
                                 <i class="fa-solid fa-file-powerpoint"></i> PPTX ລວມ
                             </button>
