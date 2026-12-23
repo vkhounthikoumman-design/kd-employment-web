@@ -2012,6 +2012,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
+        const KD_APP_VERSION = '2.0.5';
+        const KD_APP_BUILD = 205;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2334,9 +2336,11 @@
                     const pendingIds = new Set(readOutbox().map(x => x.id));
                     const nowMs = Date.now();
                     let changed = false, newAddedCount = 0, deletedCount = 0, rescuedCount = 0;
+                    let sawCloudFolderState = false;
 
-                    if (Array.isArray(json.folders) && typeof window.applyCloudFoldersFromServer === 'function') {
-                        if (window.applyCloudFoldersFromServer(json.folders, json.serverTime || Date.now())) {
+                    if (Array.isArray(json.folders) && json.folders.length > 0 && typeof window.applyCloudFoldersFromServer === 'function') {
+                        sawCloudFolderState = true;
+                        if (window.applyCloudFoldersFromServer(json.folders, Number(json.foldersUpdatedAt || json.serverTime || Date.now()))) {
                             changed = true;
                         }
                     }
@@ -2345,9 +2349,12 @@
                         if (!data || !data.id) continue;
                         // Cloud-synced Folder Registry Meta Record (works on BOTH old v2 and new v6 Apps Script!)
                         if (String(data.id) === '__KD_META_FOLDERS__') {
-                            if (!data._deleted && Array.isArray(data.folders) && typeof window.applyCloudFoldersFromServer === 'function') {
-                                if (window.applyCloudFoldersFromServer(data.folders, Number(data._updatedAt || data.timestamp || 0))) {
-                                    changed = true;
+                            if (!data._deleted && Array.isArray(data.folders)) {
+                                sawCloudFolderState = true;
+                                if (typeof window.applyCloudFoldersFromServer === 'function') {
+                                    if (window.applyCloudFoldersFromServer(data.folders, Number(data.foldersUpdatedAt || data.timestamp || data._updatedAt || 0))) {
+                                        changed = true;
+                                    }
                                 }
                             }
                             continue;
@@ -2424,6 +2431,17 @@
                         }
                         if (rescuedCount > 0) {
                             setTimeout(() => window.flushSyncOutbox(), 200);
+                        }
+                        // AUTO-RESCUE LOCAL FOLDERS TO CLOUD:
+                        // If PC 1 already created local folders (e.g. "111", "22/12/2026") before cloud folder sync existed,
+                        // and the cloud does NOT have a __KD_META_FOLDERS__ record yet, push this PC's folders up to Cloud automatically!
+                        if (!sawCloudFolderState && !pendingIds.has('__KD_META_FOLDERS__') && typeof loadFolderRegistry === 'function' && typeof pushFoldersRegistryToCloud === 'function') {
+                            const existingLocalFolders = loadFolderRegistry();
+                            if (existingLocalFolders.length > 0 && isCurrentUserAdmin()) {
+                                const seedTs = Number(localStorage.getItem('kd_folder_registry_ts_v1') || 0) || Date.now();
+                                localStorage.setItem('kd_folder_registry_ts_v1', String(seedTs));
+                                pushFoldersRegistryToCloud(existingLocalFolders, seedTs);
+                            }
                         }
                     }
 
@@ -3515,7 +3533,6 @@ function doPost(e) {
     if (payload.action === 'upsert') {
       var r = payload.record || {}; if (!r.id) return json_({ status: 'error', message: 'record.id required' }); delete r._updatedAt;
       if (String(r.id) === '__KD_META_FOLDERS__') {
-        if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' });
         if (Array.isArray(r.folders)) saveSharedFolders_(r.folders);
         var mRow = [r.id, room, 'SYSTEM_FOLDERS', '', 'FOLDER REGISTRY', '', '', '', '', '', 'META', '', JSON.stringify(r), now, ''];
         var mi = findRow_(values, r.id); if (mi > 0) sheet.getRange(mi + 1, 1, 1, mRow.length).setValues([mRow]); else sheet.appendRow(mRow);
@@ -6312,9 +6329,10 @@ Output ONLY the retouched 3:4 studio portrait image.`;
 
         window.applyCloudFoldersFromServer = function(serverFolders, serverTs = 0) {
             if (!Array.isArray(serverFolders)) return false;
-            // Guard for 8 seconds after local Admin mutation so stale poll never overwrites fresh folder edit
+            // Guard for 8 seconds after local mutation on THIS PC so an in-flight poll doesn't flicker
             if (Date.now() - lastLocalFolderMutationAt < 8000) return false;
             const localTs = Number(localStorage.getItem(FOLDER_REGISTRY_TS_KEY) || 0);
+            // Latest device to edit wins ("ยึดเครื่องที่กดแก้ไขล่าสุดเป็นหลัก แล้วทับเครื่องอื่นทั้งหมด")
             if (serverTs && localTs && serverTs < localTs) return false;
 
             const clean = serverFolders
@@ -6322,6 +6340,9 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 .map(f => ({ name: String(f.name).trim(), createdAt: Number(f.createdAt) || 0 }));
             const prevStr = JSON.stringify(loadFolderRegistry());
             const nextStr = JSON.stringify(clean);
+            if (serverTs && serverTs > localTs) {
+                try { localStorage.setItem(FOLDER_REGISTRY_TS_KEY, String(serverTs)); } catch (e) {}
+            }
             if (prevStr === nextStr) return false;
 
             try {
@@ -6332,13 +6353,14 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         };
 
         async function pushFoldersRegistryToCloud(folderList, ts = Date.now()) {
-            if (!isCurrentUserAdmin()) return;
             const { roomId } = getSyncConfig();
-            // 1) Push via dedicated __KD_META_FOLDERS__ cloud record so BOTH v2 and v6 Google Sheets sync empty/renamed/deleted folders to ALL team devices immediately!
+            // Push via dedicated __KD_META_FOLDERS__ cloud record from whichever PC/device edited folders
+            // (works on BOTH old v2 and new v6 Google Sheets immediately!)
             const metaRec = {
                 id: '__KD_META_FOLDERS__',
                 queueNo: 'SYSTEM_FOLDERS',
                 timestamp: ts,
+                foldersUpdatedAt: ts,
                 folders: folderList
             };
             try {
@@ -6347,8 +6369,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     window.pushSingleRecordToCloud(metaRec);
                 }
             } catch (e) {}
-            // 2) Also save into v6 ScriptProperties if server is already v6+
-            if (detectedSheetVersion >= 6) {
+            // Also save into v6 ScriptProperties if server is already v6+ and user is Admin
+            if (detectedSheetVersion >= 6 && isCurrentUserAdmin()) {
                 try {
                     await postToGoogleSheet({ action: 'saveFolders', roomId, folders: folderList });
                 } catch (e2) {}
@@ -8261,9 +8283,37 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 applyRolePermissionsUI();
             }
             if (typeof window.startCloudRoomListener === 'function') {
+                // Force a full reconcile (since=0) on initial page load so existing logged-in PCs immediately pull folders & records!
+                window.resetSyncCursor();
                 window.startCloudRoomListener();
             }
+            startAutoAppVersionWatcher();
         };
+
+        // Automatic Cache-Busting Watcher: if GitHub Pages publishes a newer build than what PC 1 / PC 2 has open,
+        // automatically reload with ?v=<build> (when user is not actively typing in a form input) so no PC stays stuck on stale cache!
+        function startAutoAppVersionWatcher() {
+            const checkLatestBuild = async () => {
+                if (!navigator.onLine || location.protocol === 'file:') return;
+                try {
+                    const res = await fetch(`./version.json?_t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const info = await res.json();
+                    const remoteBuild = Number(info && info.build) || 0;
+                    if (remoteBuild > KD_APP_BUILD) {
+                        const activeTag = (document.activeElement && document.activeElement.tagName) || '';
+                        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) && document.activeElement.id !== 'searchInput';
+                        const hasUnsavedPassport = !!(document.getElementById('passportNo')?.value || '').trim();
+                        if (isTyping || hasUnsavedPassport || isFlushingOutbox) return;
+                        const nextUrl = new URL(window.location.href);
+                        nextUrl.searchParams.set('v', String(remoteBuild));
+                        window.location.replace(nextUrl.toString());
+                    }
+                } catch (e) {}
+            };
+            setTimeout(checkLatestBuild, 4000);
+            setInterval(checkLatestBuild, 45000);
+        }
     </script>
 </body>
 </html>
