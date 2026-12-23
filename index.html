@@ -1760,7 +1760,7 @@
 
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
                 <p class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-file-zipper text-emerald-600 mr-1"></i>ສຳຮອງຄົບຊຸດລົງເຄື່ອງ (.ZIP — ແຍກໂຟນເດີລາຍຄົນ)</p>
-                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>database_1 (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>KD_Workers_Sheet (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
                 <button type="button" id="fullZipBackupBtn" onclick="downloadFullLocalBackupZip()" class="w-full bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-file-zipper"></i>
                     <span>ດາວໂຫຼດ Full Backup ທັງໝົດ (.ZIP)</span>
@@ -1811,14 +1811,15 @@
                 <input type="url" id="googleSheetWebhookInput" placeholder="ວາງລິ້ງ https://script.google.com/macros/s/..../exec" class="w-full px-3 py-2 text-xs border border-emerald-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 
                 <div id="googleSheetGuideBox" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 space-y-2 text-[11px] text-slate-700">
-                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v5 (Master Auth + database_01):</p>
+                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v6 (KD_Database_Folder & KD_Workers_Sheet):</p>
                     <ol class="list-decimal pl-4 space-y-1">
                         <li>ເປີດ <strong>Google Sheets ໄຟລ໌ແມ່</strong> -> ກົດເມນູ <strong>Extensions (ส่วนขยาย)</strong> -> <strong>Apps Script</strong>.</li>
-                        <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"Copy ໂຄ້ດ Apps Script v5"</strong> ດ້ານລຸ່ມໄປວາງໃສ່ ແລ້ວກົດ Save.</li>
+                        <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"Copy ໂຄ້ດ Apps Script v6"</strong> ດ້ານລຸ່ມໄປວາງໃສ່ ແລ້ວກົດ Save.</li>
+                        <li>ເລືອກຟັງຊັນ <strong>migrateNow</strong> ດ້ານເທິງ ແລ້ວກົດ <strong>Run (เรียกใช้)</strong> 1 ຄັ້ງ ເພື່ອອະນຸຍາດສິດ Google Drive.</li>
                         <li>ກົດ <strong>Deploy -> Manage deployments -> ຮູບສໍ (✏️) -> New version -> Deploy</strong>.</li>
                     </ol>
-                    <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 px-3 rounded-lg">
-                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v5 (Master Auth + database_01)
+                    <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-lg">
+                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v6 (KD_Database_Folder + KD_Workers_Sheet)
                     </button>
                 </div>
             </div>
@@ -1840,26 +1841,32 @@
                 </button>
             </div>
 
-            <!-- Direct Database Structure Links (database_01 & database_1) -->
-            <div class="admin-only-control bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="font-bold text-amber-900"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ໂຄງສ້າງຖານຂໍ້ມູນ Google (v5):</p>
-                    <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">database_01 / database_1</span>
+            <!-- Direct Database Structure Links (KD_Database_Folder & KD_Workers_Sheet) -->
+            <div class="admin-only-control bg-amber-50/90 border border-amber-300 rounded-xl p-3 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <p class="font-bold text-amber-950"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ບ່ອນເກັບຂໍ້ມູນ Google Drive & Sheets:</p>
+                    <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">ກຳລັງກວດສອບເວີຊັນ...</span>
                 </div>
-                <p class="text-[11px] text-slate-700 leading-snug">
-                    • ໂຟລເດີເກັບຮູບ & ໄຟລ໌ Google Drive: <strong>database_01</strong><br>
-                    • ໄຟລ໌ & ຕາຕະລາງຂໍ້ມູນ Text Google Sheets: <strong>database_1</strong>
-                </p>
+                <div class="bg-white border border-amber-200 rounded-lg p-2 text-[11px] text-slate-700 space-y-1 leading-snug">
+                    <div><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຮູບ & ເອກະສານໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">KD_Database_Folder</strong></div>
+                    <div><i class="fa-solid fa-table text-green-700 mr-1"></i>ໄຟລ໌ & ແທັບ Google Sheets: <strong id="dbSheetNameDisplay" class="text-green-800">KD_Workers_Sheet</strong></div>
+                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ຫາກຍັງເປັນ v2 ກະລຸນາກົດປຸ່ມ Copy ໂຄ້ດ v6 ໄປ Deploy ໃນ Google Sheet ແລ້ວກົດປຸ່ມປ່ຽນຊື່ດ້ານລຸ່ມ 1 ຄັ້ງ.</div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/search?q=KD_Database_Folder" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-brands fa-google-drive"></i>ເປີດ Google Drive (KD_Database_Folder)
+                    </a>
+                    <a id="db1SheetLinkBtn" href="https://drive.google.com/drive/search?q=type:spreadsheet" target="_blank" rel="noopener" class="bg-green-700 hover:bg-green-800 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-table"></i>ເປີດ Google Sheets (KD_Workers_Sheet)
+                    </a>
+                </div>
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="triggerCloudDatabaseMigration()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>ຈັດລະບຽບ & ຍ້າຍເຂົ້າ database_01 / database_1
+                    <button type="button" onclick="copyGoogleAppsScriptCode()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
+                        <i class="fa-solid fa-copy mr-1"></i>1) Copy ໂຄ້ດ v6
                     </button>
-                    <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="bg-white hover:bg-slate-100 text-slate-800 border border-amber-300 text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center gap-1">
-                        <i class="fa-brands fa-google-drive text-emerald-600"></i>database_01
-                    </a>
-                    <a id="db1SheetLinkBtn" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener" class="bg-white hover:bg-slate-100 text-slate-800 border border-amber-300 text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center gap-1">
-                        <i class="fa-solid fa-table text-green-700"></i>database_1
-                    </a>
+                    <button type="button" onclick="triggerCloudDatabaseMigration()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>2) ປ່ຽນຊື່ເປັນ KD_Database_Folder & Sheet
+                    </button>
                 </div>
             </div>
 
@@ -2328,8 +2335,24 @@
                     const nowMs = Date.now();
                     let changed = false, newAddedCount = 0, deletedCount = 0, rescuedCount = 0;
 
+                    if (Array.isArray(json.folders) && typeof window.applyCloudFoldersFromServer === 'function') {
+                        if (window.applyCloudFoldersFromServer(json.folders, json.serverTime || Date.now())) {
+                            changed = true;
+                        }
+                    }
+
                     for (const data of json.records) {
-                        if (!data || !data.id || pendingIds.has(data.id)) continue;
+                        if (!data || !data.id) continue;
+                        // Cloud-synced Folder Registry Meta Record (works on BOTH old v2 and new v6 Apps Script!)
+                        if (String(data.id) === '__KD_META_FOLDERS__') {
+                            if (!data._deleted && Array.isArray(data.folders) && typeof window.applyCloudFoldersFromServer === 'function') {
+                                if (window.applyCloudFoldersFromServer(data.folders, Number(data._updatedAt || data.timestamp || 0))) {
+                                    changed = true;
+                                }
+                            }
+                            continue;
+                        }
+                        if (pendingIds.has(data.id)) continue;
                         const lastLocalEdit = recentlySavedLocalAt.get(data.id) || 0;
                         if (nowMs - lastLocalEdit < 8000) continue;
 
@@ -2375,7 +2398,7 @@
                     // 1) Rescue any local-only unsynced records (unique passportNo, never synced yet) upward to Master!
                     // 2) Purge any stale/duplicate/deleted local ghosts so ALL devices show the exact same dataset!
                     if (since === 0 || json.full === true) {
-                        const masterActive = json.records.filter(r => r && r.id && !r._deleted);
+                        const masterActive = json.records.filter(r => r && r.id && !r._deleted && !String(r.id).startsWith('__KD_META_'));
                         const masterIdSet = new Set(masterActive.map(r => r.id));
                         const masterPassportSet = new Set(
                             masterActive.map(r => String(r.passportNo || '').replace(/\s+/g, '').toUpperCase()).filter(Boolean)
@@ -2411,7 +2434,10 @@
                         if (deletedCount > 0 && typeof window.showToast === 'function') window.showToast(`🗑️ ອັບເດດລາຍການທີ່ຖືກລຶບຈາກຖານຂໍ້ມູນແມ່ (${deletedCount})`, 'info');
                     }
                     if (json.version) detectedSheetVersion = Number(json.version) || 2;
-                    const verTag = detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4 (database_1)' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2'));
+                    if (json.folderName) localStorage.setItem('kd_server_folder_name', json.folderName);
+                    if (json.sheetName) localStorage.setItem('kd_server_sheet_name', json.sheetName);
+                    if (typeof refreshDatabaseDirectLinks === 'function') refreshDatabaseDirectLinks();
+                    const verTag = detectedSheetVersion >= 6 ? '⚡ Master v6 (KD_Workers_Sheet)' : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v6 ໃນຕັ້ງຄ່າ Sync)')));
                     const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     lastSyncOkAt = Date.now();
                     updateCloudUI('online', `ຖານຂໍ້ມູນແມ່ (${verTag} • ${roomId}) • ອັບເດດ ${nowTime}`);
@@ -2611,6 +2637,9 @@
                             }
                             if (authJson.folderUrl) localStorage.setItem('kd_db01_folder_url', authJson.folderUrl);
                             if (authJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', authJson.sheetUrl);
+                            if (Array.isArray(authJson.folders) && typeof window.applyCloudFoldersFromServer === 'function') {
+                                window.applyCloudFoldersFromServer(authJson.folders, authJson.serverTime || Date.now());
+                            }
                         } else if (authJson.status === 'unauthorized') {
                             resolvedRole = '__REJECTED__';
                         }
@@ -2991,6 +3020,7 @@
                 tx.oncomplete = () => resolve(true);
                 tx.onerror = () => reject(tx.error);
             });
+            if (record && String(record.id).startsWith('__KD_META_')) return true;
             // Keep in-memory savedRecords immediately in sync so cloud flush NEVER reads a stale record!
             if (Array.isArray(savedRecords)) {
                 const idx = savedRecords.findIndex(r => r.id === record.id);
@@ -3037,7 +3067,7 @@
                 const tx = db.transaction(DB_STORE, 'readonly');
                 const req = tx.objectStore(DB_STORE).getAll();
                 req.onsuccess = () => {
-                    const list = req.result || [];
+                    const list = (req.result || []).filter(r => r && r.id && !String(r.id).startsWith('__KD_META_'));
                     list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                     resolve(list);
                 };
@@ -3117,12 +3147,31 @@
         }
 
         function refreshDatabaseDirectLinks() {
-            const fUrl = localStorage.getItem('kd_db01_folder_url') || 'https://drive.google.com/drive/my-drive';
-            const sUrl = localStorage.getItem('kd_db1_sheet_url') || 'https://docs.google.com/spreadsheets/';
+            const fName = localStorage.getItem('kd_server_folder_name') || (detectedSheetVersion >= 6 ? 'KD_Database_Folder' : 'Passport_Worker_Photos (ກົດອັບເກຣດເປັນ KD_Database_Folder)');
+            const sName = localStorage.getItem('kd_server_sheet_name') || (detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : 'Workers (ກົດອັບເກຣດເປັນ KD_Workers_Sheet)');
+            const fUrl = localStorage.getItem('kd_db01_folder_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? 'KD_Database_Folder' : 'Passport_Worker_Photos')}`;
+            const sUrl = localStorage.getItem('kd_db1_sheet_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : 'type:spreadsheet')}`;
             const fBtn = document.getElementById('db01FolderLinkBtn');
             const sBtn = document.getElementById('db1SheetLinkBtn');
+            const fDisp = document.getElementById('dbFolderNameDisplay');
+            const sDisp = document.getElementById('dbSheetNameDisplay');
+            const vBadge = document.getElementById('dbVersionBadge');
+            const warnEl = document.getElementById('dbLegacyWarningText');
             if (fBtn) fBtn.href = fUrl;
             if (sBtn) sBtn.href = sUrl;
+            if (fDisp) fDisp.textContent = detectedSheetVersion >= 6 ? 'KD_Database_Folder' : fName;
+            if (sDisp) sDisp.textContent = detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : sName;
+            if (vBadge) {
+                vBadge.textContent = detectedSheetVersion >= 6
+                    ? '✅ Master v6 • KD_Database_Folder'
+                    : `⚠️ Server v${detectedSheetVersion || 2} (ກົດ Copy v6 ເພື່ອປ່ຽນຊື່ໃໝ່)`;
+                vBadge.className = detectedSheetVersion >= 6
+                    ? 'text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full'
+                    : 'text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full';
+            }
+            if (warnEl) {
+                warnEl.classList.toggle('hidden', detectedSheetVersion >= 6);
+            }
         }
 
         async function triggerCloudDatabaseMigration() {
@@ -3132,7 +3181,7 @@
                 return;
             }
             const auth = getSessionAuthPair();
-            showToast('⏳ ກຳລັງຍ້າຍຂໍ້ມູນເຂົ້າ database_01 & database_1...', 'info');
+            showToast('⏳ ກຳລັງປ່ຽນຊື່ & ຈັດລະບຽບເຂົ້າ KD_Database_Folder / KD_Workers_Sheet...', 'info');
             try {
                 const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=migrate&u=${encodeURIComponent(auth.u)}&p=${encodeURIComponent(auth.p)}&_t=${Date.now()}`;
                 let resJson = null;
@@ -3142,20 +3191,22 @@
                 } catch (e) {}
                 if (!resJson) resJson = await jsonpGetSheet(url);
                 if (resJson && resJson.status === 'migrated') {
-                    detectedSheetVersion = Number(resJson.version) || 5;
+                    detectedSheetVersion = Number(resJson.version) || 6;
+                    if (resJson.folderName) localStorage.setItem('kd_server_folder_name', resJson.folderName);
+                    if (resJson.sheetName) localStorage.setItem('kd_server_sheet_name', resJson.sheetName);
                     if (resJson.folderUrl) localStorage.setItem('kd_db01_folder_url', resJson.folderUrl);
                     if (resJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', resJson.sheetUrl);
                     refreshDatabaseDirectLinks();
-                    showToast(`✅ ຍ້າຍສຳເລັດ! ໂຟລເດີ database_01 & ຕາຕະລາງ database_1 (${resJson.totalRows} ຄົນ)`, 'success');
+                    showToast(`✅ ສຳເລັດ! ໂຟລເດີ "${resJson.folderName || 'KD_Database_Folder'}" & ຕາຕະລາງ "${resJson.sheetName || 'KD_Workers_Sheet'}" (${resJson.totalRows} ຄົນ)`, 'success');
                 } else if (resJson && resJson.status === 'unauthorized') {
                     showToast('🔒 ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ກ່ອນກົດຍ້າຍຖານຂໍ້ມູນ', 'warning');
                 } else if (resJson && resJson.status === 'forbidden') {
                     showToast('🔒 ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຍ້າຍຖານຂໍ້ມູນໄດ້', 'warning');
                 } else {
-                    showToast('⚠️ ກະລຸນາ Copy ໂຄ້ດ Apps Script v5 ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
+                    showToast('⚠️ ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
                 }
             } catch (err) {
-                showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v5 ໃນ Google Sheet ກ່ອນ', 'warning');
+                showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v6 ໃນ Google Sheet ກ່ອນ', 'warning');
             }
         }
 
@@ -3235,13 +3286,13 @@
         }
 
         function copyGoogleAppsScriptCode() {
-            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v5 - Centralized Master Auth + Config Distribution + database_01/database_1)
-var VERSION = 5;
+            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v6 - Master Auth + Cloud Folder Sync + KD_Database_Folder / KD_Workers_Sheet)
+var VERSION = 6;
 var MASTER_ROOM = 'KD-SYNC-4790';
-var SHEET_NAME = 'database_1';
-var LEGACY_SHEET_NAME = 'Workers';
-var PHOTO_FOLDER = 'database_01';
-var LEGACY_PHOTO_FOLDER = 'Passport_Worker_Photos';
+var SHEET_NAME = 'KD_Workers_Sheet';
+var LEGACY_SHEET_NAMES = ['database_1', 'Workers'];
+var PHOTO_FOLDER = 'KD_Database_Folder';
+var LEGACY_PHOTO_FOLDERS = ['database_01', 'Passport_Worker_Photos'];
 var HEADERS = ['ID', 'RoomID', 'QueueNo', 'PassportNo', 'FullNameEN', 'LaoName', 'Phone', 'Destination', 'ShirtSize', 'Couple', 'Status', 'PhotoLinks', 'RawJSON', 'UpdatedAt', 'Deleted'];
 var COL = { ID: 0, ROOM: 1, PHOTO_LINKS: 11, RAW: 12, UPDATED: 13, DELETED: 14 };
 var CACHE_TTL = 21600;
@@ -3265,6 +3316,19 @@ function getMasterCreds_() {
     companyJson: props.getProperty('kd_shared_company_json') || ''
   };
 }
+function getSharedFolders_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty('kd_shared_folders_json');
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(function(f){ return f && f.name; }) : [];
+  } catch (e) { return []; }
+}
+function saveSharedFolders_(list) {
+  var clean = (Array.isArray(list) ? list : []).filter(function(f){ return f && typeof f.name === 'string' && f.name.trim(); })
+    .map(function(f){ return { name: String(f.name).trim(), createdAt: Number(f.createdAt) || Date.now() }; });
+  PropertiesService.getScriptProperties().setProperty('kd_shared_folders_json', JSON.stringify(clean));
+  return clean;
+}
 function verifyRole_(u, p) {
   var user = String(u || '').trim().toLowerCase(), pass = String(p || '').trim();
   if (!user || !pass) return '';
@@ -3276,18 +3340,30 @@ function verifyRole_(u, p) {
 function getFolder_() {
   var it = DriveApp.getFoldersByName(PHOTO_FOLDER);
   if (it.hasNext()) return it.next();
-  var oldIt = DriveApp.getFoldersByName(LEGACY_PHOTO_FOLDER);
-  if (oldIt.hasNext()) { var mf = oldIt.next(); mf.setName(PHOTO_FOLDER); return mf; }
+  for (var k = 0; k < LEGACY_PHOTO_FOLDERS.length; k++) {
+    var oldIt = DriveApp.getFoldersByName(LEGACY_PHOTO_FOLDERS[k]);
+    if (oldIt.hasNext()) { var mf = oldIt.next(); mf.setName(PHOTO_FOLDER); return mf; }
+  }
   return DriveApp.createFolder(PHOTO_FOLDER);
 }
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME), legacy = ss.getSheetByName(LEGACY_SHEET_NAME);
-  if (!sheet && legacy) { legacy.setName(SHEET_NAME); sheet = legacy; }
-  else if (sheet && legacy && sheet.getLastRow() <= 1 && legacy.getLastRow() > 1) {
-    var ld = legacy.getDataRange().getValues(); sheet.clear();
-    sheet.getRange(1, 1, ld.length, ld[0].length).setValues(ld); sheet.setFrozenRows(1);
-  } else if (!sheet) { sheet = ss.insertSheet(SHEET_NAME); }
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    for (var k = 0; k < LEGACY_SHEET_NAMES.length; k++) {
+      var legacy = ss.getSheetByName(LEGACY_SHEET_NAMES[k]);
+      if (legacy) { legacy.setName(SHEET_NAME); sheet = legacy; break; }
+    }
+  } else if (sheet.getLastRow() <= 1) {
+    for (var m = 0; m < LEGACY_SHEET_NAMES.length; m++) {
+      var leg2 = ss.getSheetByName(LEGACY_SHEET_NAMES[m]);
+      if (leg2 && leg2.getLastRow() > 1) {
+        var ld = leg2.getDataRange().getValues(); sheet.clear();
+        sheet.getRange(1, 1, ld.length, ld[0].length).setValues(ld); sheet.setFrozenRows(1); break;
+      }
+    }
+  }
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS); sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#118a3f').setFontColor('#ffffff');
@@ -3297,31 +3373,38 @@ function getSheet_() {
   }
   try {
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty('db01_organized_v4') !== '1') {
+    if (props.getProperty('kd_organized_v6') !== '1') {
       var folder = getFolder_();
-      var extraOld = DriveApp.getFoldersByName(LEGACY_PHOTO_FOLDER);
-      while (extraOld.hasNext()) {
-        var oldF = extraOld.next(); if (oldF.getId() === folder.getId()) continue;
-        var files = oldF.getFiles(); while (files.hasNext()) { files.next().moveTo(folder); }
+      for (var fi = 0; fi < LEGACY_PHOTO_FOLDERS.length; fi++) {
+        var extraOld = DriveApp.getFoldersByName(LEGACY_PHOTO_FOLDERS[fi]);
+        while (extraOld.hasNext()) {
+          var oldF = extraOld.next(); if (oldF.getId() === folder.getId()) continue;
+          var files = oldF.getFiles(); while (files.hasNext()) { files.next().moveTo(folder); }
+        }
       }
       if (ss.getName() !== SHEET_NAME) ss.rename(SHEET_NAME);
       DriveApp.getFileById(ss.getId()).moveTo(folder);
-      props.setProperty('db01_organized_v4', '1');
-      props.setProperty('db01_folder_url', folder.getUrl());
-      props.setProperty('db1_sheet_url', ss.getUrl());
+      props.setProperty('kd_organized_v6', '1');
+      props.setProperty('kd_drive_folder_url', folder.getUrl());
+      props.setProperty('kd_workers_sheet_url', ss.getUrl());
     }
   } catch (e) {}
   return sheet;
 }
 function migrateNow() {
-  PropertiesService.getScriptProperties().deleteProperty('db01_organized_v4');
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty('kd_organized_v6');
   var folder = getFolder_(), sheet = getSheet_(), ss = SpreadsheetApp.getActiveSpreadsheet();
+  props.setProperty('kd_drive_folder_url', folder.getUrl());
+  props.setProperty('kd_workers_sheet_url', ss.getUrl());
   var values = sheet.getDataRange().getValues(), convertedRows = 0;
   for (var i = 1; i < values.length; i++) {
     var rawStr = values[i][COL.RAW];
     if (!rawStr || String(rawStr).indexOf('data:image') === -1) continue;
     try {
-      var r = JSON.parse(rawStr), prefix = String(r.passportNo || r.id || 'WK').replace(/[^\\w\\-]/g, '');
+      var r = JSON.parse(rawStr);
+      if (String(r.id).indexOf('__KD_META_') === 0) continue;
+      var prefix = String(r.passportNo || r.id || 'WK').replace(/[^\\w\\-]/g, '');
       r.workerPhoto = saveImage_(folder, r.workerPhoto, prefix, '3x4');
       r.passportImg = saveImage_(folder, r.passportImg, prefix, 'passport');
       r.interviewDayImg = saveImage_(folder, r.interviewDayImg, prefix, 'interview');
@@ -3367,35 +3450,49 @@ function doGet(e) {
   if (action === 'auth') {
     var creds = getMasterCreds_(), p2 = PropertiesService.getScriptProperties(), comp = null;
     try { if (creds.companyJson) comp = JSON.parse(creds.companyJson); } catch (e) {}
-    return json_({ status: 'ok', version: VERSION, role: role, masterRoom: MASTER_ROOM, geminiKey: creds.geminiKey || '', companySettings: comp, folderUrl: role === 'admin' ? (p2.getProperty('db01_folder_url') || '') : '', sheetUrl: role === 'admin' ? (p2.getProperty('db1_sheet_url') || '') : '', serverTime: now }, callback);
+    var fUrl = p2.getProperty('kd_drive_folder_url') || '', sUrl = p2.getProperty('kd_workers_sheet_url') || '';
+    if (role === 'admin' && (!fUrl || !sUrl)) {
+      try { var fl = getFolder_(); getSheet_(); fUrl = fl.getUrl(); sUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl(); p2.setProperty('kd_drive_folder_url', fUrl); p2.setProperty('kd_workers_sheet_url', sUrl); } catch (e2) {}
+    }
+    return json_({ status: 'ok', version: VERSION, role: role, masterRoom: MASTER_ROOM, geminiKey: creds.geminiKey || '', companySettings: comp, folders: getSharedFolders_(), folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, folderUrl: role === 'admin' ? fUrl : '', sheetUrl: role === 'admin' ? sUrl : '', serverTime: now }, callback);
   }
   if (action === 'migrate') {
     if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' }, callback);
     return json_(migrateNow(), callback);
   }
-  var room = normRoom_(p.roomId), since = Number(p.since || 0) || 0, rev = getRoomRev_(room);
-  if (since > 0 && rev !== null && rev <= since) return json_({ status: 'ok', version: VERSION, serverTime: since, full: false, records: [] }, callback);
+  var room = normRoom_(p.roomId), since = Number(p.since || 0) || 0, rev = getRoomRev_(room), sharedFolders = getSharedFolders_();
+  if (since > 0 && rev !== null && rev <= since) return json_({ status: 'ok', version: VERSION, folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, folders: sharedFolders, serverTime: since, full: false, records: [] }, callback);
   var sheet = getSheet_(), values = sheet.getDataRange().getValues(), records = [], maxTs = since;
   for (var i = 1; i < values.length; i++) {
     var row = values[i]; if (normRoom_(row[COL.ROOM]) !== room) continue;
     var updatedAt = Number(row[COL.UPDATED] || 0); if (since > 0 && updatedAt <= since) continue;
     if (updatedAt > maxTs) maxTs = updatedAt;
     if (String(row[COL.DELETED]) === '1' || row[COL.DELETED] === true) { if (since > 0) records.push({ id: String(row[COL.ID]), _deleted: true, _updatedAt: updatedAt }); continue; }
-    try { var rec = JSON.parse(row[COL.RAW]); rec._updatedAt = updatedAt; records.push(rec); } catch (err) {}
+    try {
+      var rec = JSON.parse(row[COL.RAW]); rec._updatedAt = updatedAt;
+      if (rec.id === '__KD_META_FOLDERS__' && Array.isArray(rec.folders)) sharedFolders = saveSharedFolders_(rec.folders);
+      records.push(rec);
+    } catch (err) {}
   }
   if (rev === null) bumpRoomRev_(room, maxTs || now);
-  return json_({ status: 'ok', version: VERSION, serverTime: maxTs, full: since === 0, records: records }, callback);
+  return json_({ status: 'ok', version: VERSION, folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, folders: sharedFolders, serverTime: maxTs, full: since === 0, records: records }, callback);
 }
 function doPost(e) {
   var payload; try { payload = JSON.parse(e.postData.contents); } catch (err) { return json_({ status: 'error', message: 'invalid JSON' }); }
   var role = verifyRole_(payload.u, payload.p);
   if (!role) return json_({ status: 'unauthorized', message: 'Invalid credentials' });
+  if (payload.action === 'saveFolders') {
+    if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' });
+    var rf = normRoom_(payload.roomId), sl = saveSharedFolders_(payload.folders || []), bt = Math.max(Date.now(), (getRoomRev_(rf) || 0) + 1);
+    bumpRoomRev_(rf, bt); return json_({ status: 'ok', version: VERSION, folders: sl, updatedAt: bt });
+  }
   if (payload.action === 'saveMasterConfig') {
     if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' });
     var sp = PropertiesService.getScriptProperties();
     if (payload.newAdminPass) sp.setProperty('kd_admin_pass', String(payload.newAdminPass).trim());
     if (payload.newStaffPass) sp.setProperty('kd_staff_pass', String(payload.newStaffPass).trim());
     if (typeof payload.geminiKey === 'string') sp.setProperty('kd_shared_gemini_key', payload.geminiKey.trim());
+    if (Array.isArray(payload.folders)) saveSharedFolders_(payload.folders);
     if (payload.companySettings) {
       var fl = getFolder_(), cs = payload.companySettings;
       if (cs.logo && String(cs.logo).indexOf('data:image/svg') !== 0) cs.logo = saveImage_(fl, cs.logo, 'COMPANY_LOGO', 'logo');
@@ -3417,6 +3514,13 @@ function doPost(e) {
     }
     if (payload.action === 'upsert') {
       var r = payload.record || {}; if (!r.id) return json_({ status: 'error', message: 'record.id required' }); delete r._updatedAt;
+      if (String(r.id) === '__KD_META_FOLDERS__') {
+        if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' });
+        if (Array.isArray(r.folders)) saveSharedFolders_(r.folders);
+        var mRow = [r.id, room, 'SYSTEM_FOLDERS', '', 'FOLDER REGISTRY', '', '', '', '', '', 'META', '', JSON.stringify(r), now, ''];
+        var mi = findRow_(values, r.id); if (mi > 0) sheet.getRange(mi + 1, 1, 1, mRow.length).setValues([mRow]); else sheet.appendRow(mRow);
+        bumpRoomRev_(room, now); r._updatedAt = now; return json_({ status: 'saved', id: r.id, updatedAt: now, record: r });
+      }
       var folder = getFolder_(), prefix = String(r.passportNo || r.id || 'WK').replace(/[^\\w\\-]/g, '');
       r.workerPhoto = saveImage_(folder, r.workerPhoto, prefix, '3x4');
       r.passportImg = saveImage_(folder, r.passportImg, prefix, 'passport');
@@ -3446,7 +3550,7 @@ function doPost(e) {
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('Copy ໂຄ້ດ Apps Script v5 (Master Auth + database_01) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
+            showToast('Copy ໂຄ້ດ Apps Script v6 (KD_Database_Folder + KD_Workers_Sheet) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
         }
 
         function exportPreconfiguredTeamHTML() {
@@ -6180,6 +6284,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         // FOLDERS / EXPORT BATCHES (synced via record.folderName)
         // ==========================================
         const FOLDER_REGISTRY_KEY = 'kd_folder_registry_v1';
+        const FOLDER_REGISTRY_TS_KEY = 'kd_folder_registry_ts_v1';
+        let lastLocalFolderMutationAt = 0;
 
         function kdEsc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6189,8 +6295,64 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             try { return JSON.parse(localStorage.getItem(FOLDER_REGISTRY_KEY) || '[]').filter(f => f && f.name); } catch (e) { return []; }
         }
 
-        function saveFolderRegistry(list) {
-            try { localStorage.setItem(FOLDER_REGISTRY_KEY, JSON.stringify(list)); } catch (e) {}
+        function saveFolderRegistry(list, syncToCloud = true) {
+            const clean = (Array.isArray(list) ? list : [])
+                .filter(f => f && typeof f.name === 'string' && f.name.trim())
+                .map(f => ({ name: f.name.trim(), createdAt: Number(f.createdAt) || Date.now() }));
+            try {
+                localStorage.setItem(FOLDER_REGISTRY_KEY, JSON.stringify(clean));
+                if (syncToCloud) {
+                    const nowTs = Date.now();
+                    lastLocalFolderMutationAt = nowTs;
+                    localStorage.setItem(FOLDER_REGISTRY_TS_KEY, String(nowTs));
+                    pushFoldersRegistryToCloud(clean, nowTs);
+                }
+            } catch (e) {}
+        }
+
+        window.applyCloudFoldersFromServer = function(serverFolders, serverTs = 0) {
+            if (!Array.isArray(serverFolders)) return false;
+            // Guard for 8 seconds after local Admin mutation so stale poll never overwrites fresh folder edit
+            if (Date.now() - lastLocalFolderMutationAt < 8000) return false;
+            const localTs = Number(localStorage.getItem(FOLDER_REGISTRY_TS_KEY) || 0);
+            if (serverTs && localTs && serverTs < localTs) return false;
+
+            const clean = serverFolders
+                .filter(f => f && typeof f.name === 'string' && f.name.trim())
+                .map(f => ({ name: String(f.name).trim(), createdAt: Number(f.createdAt) || 0 }));
+            const prevStr = JSON.stringify(loadFolderRegistry());
+            const nextStr = JSON.stringify(clean);
+            if (prevStr === nextStr) return false;
+
+            try {
+                localStorage.setItem(FOLDER_REGISTRY_KEY, nextStr);
+                if (serverTs) localStorage.setItem(FOLDER_REGISTRY_TS_KEY, String(serverTs));
+            } catch (e) {}
+            return true;
+        };
+
+        async function pushFoldersRegistryToCloud(folderList, ts = Date.now()) {
+            if (!isCurrentUserAdmin()) return;
+            const { roomId } = getSyncConfig();
+            // 1) Push via dedicated __KD_META_FOLDERS__ cloud record so BOTH v2 and v6 Google Sheets sync empty/renamed/deleted folders to ALL team devices immediately!
+            const metaRec = {
+                id: '__KD_META_FOLDERS__',
+                queueNo: 'SYSTEM_FOLDERS',
+                timestamp: ts,
+                folders: folderList
+            };
+            try {
+                await window.saveRecordToLocalOnly(metaRec);
+                if (typeof window.pushSingleRecordToCloud === 'function') {
+                    window.pushSingleRecordToCloud(metaRec);
+                }
+            } catch (e) {}
+            // 2) Also save into v6 ScriptProperties if server is already v6+
+            if (detectedSheetVersion >= 6) {
+                try {
+                    await postToGoogleSheet({ action: 'saveFolders', roomId, folders: folderList });
+                } catch (e2) {}
+            }
         }
 
         // Merge folders created on this device + folders found on synced records (other devices)
@@ -7881,16 +8043,16 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 // 1) Save 100% Restore-compatible JSON
                 root.file(`KD_Workers_Restore_Backup_${dateKey}.json`, JSON.stringify(savedRecords, null, 2));
 
-                // 2) Save Excel (.xlsx with tab named "database_1") & UTF-8 BOM CSV
+                // 2) Save Excel (.xlsx with tab named "KD_Workers_Sheet") & UTF-8 BOM CSV
                 const excelRows = buildBackupExcelRows(savedRecords);
                 if (window.XLSX) {
                     const ws = window.XLSX.utils.json_to_sheet(excelRows);
                     const wb = window.XLSX.utils.book_new();
-                    window.XLSX.utils.book_append_sheet(wb, ws, 'database_1');
+                    window.XLSX.utils.book_append_sheet(wb, ws, 'KD_Workers_Sheet');
                     const xlsxBuf = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                    root.file(`database_1_Workers_${dateKey}.xlsx`, xlsxBuf);
+                    root.file(`KD_Workers_Sheet_${dateKey}.xlsx`, xlsxBuf);
                     const csvText = '\uFEFF' + window.XLSX.utils.sheet_to_csv(ws);
-                    root.file(`database_1_Workers_${dateKey}.csv`, csvText);
+                    root.file(`KD_Workers_Sheet_${dateKey}.csv`, csvText);
                 }
 
                 // 3) Save current web app HTML source snapshot
