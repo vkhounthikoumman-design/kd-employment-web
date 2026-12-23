@@ -2,7 +2,7 @@
 <html lang="lo">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ - KD EMPLOYMENT SOLE CO., LTD</title>
     
     <!-- Tailwind CSS -->
@@ -56,22 +56,52 @@
                 background: #118a3f;
             }
         }
-        /* Prevent iOS Safari auto-zoom on input focus */
+        /* Prevent iOS Safari auto-zoom on input focus & optimize mobile touch ergonomics (70% Mobile / 30% PC) */
+        button, label[class*="cursor-pointer"], summary, [role="button"], a {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:not(:disabled), label[class*="cursor-pointer"] {
+            transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 120ms ease, box-shadow 140ms ease;
+        }
+        button:not(:disabled):active, label[class*="cursor-pointer"]:active {
+            opacity: 0.86;
+        }
         @media screen and (max-width: 768px) {
-            input[type="text"],
-            input[type="tel"],
-            input[type="number"],
-            input[type="url"],
-            input[type="date"],
-            select,
-            textarea {
+            main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(#queueNoInput),
+            main select:not(#moveToFolderSelect),
+            main textarea {
                 font-size: 16px !important;
+                min-height: 46px;
+            }
+            main input, main select, main textarea, main button {
+                scroll-margin-bottom: 160px;
+                scroll-margin-top: 80px;
             }
             .a4-page {
                 width: 100% !important;
                 min-height: auto !important;
                 padding: 10px !important;
                 overflow-x: auto;
+            }
+        }
+        /* Safe-area clearance for fixed mobile Bottom Nav & Quick-Save Bar */
+        #mobileBottomNav {
+            padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+        }
+        #mobileQuickSaveBar {
+            bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+        }
+        /* Collapsible Form Section Chevron Rotation */
+        .kd-sec-header[aria-expanded="false"] .kd-sec-chevron {
+            transform: rotate(-90deg);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
         }
         .font-mono-mrz {
@@ -184,7 +214,7 @@
         }
     </style>
 </head>
-<body class="pb-24 lg:pb-8">
+<body class="pb-44 lg:pb-8">
 
     <!-- ===================================================================== -->
     <!-- MINIMAL LOGIN SCREEN OVERLAY (3D KD LOGO + ADMIN / STAFF ROLES)       -->
@@ -238,38 +268,72 @@
     <!-- TOP NAVIGATION BAR (DIAGONAL WHITE & KD GREEN DESIGN)                 -->
     <!-- ===================================================================== -->
     <header class="kd-diagonal-header shadow-md border-b border-slate-200 sticky top-0 z-40 no-print">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1 bg-white sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-xl">
-                <img id="headerCompanyLogo" src="" alt="KD Logo" class="h-10 sm:h-12 w-auto object-contain shrink-0">
-                <div class="truncate">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 min-h-[64px] py-1.5 flex items-center justify-between gap-2 relative">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 bg-white sm:bg-transparent px-2.5 py-1.5 sm:p-0 rounded-xl shadow-xs sm:shadow-none">
+                <img id="headerCompanyLogo" src="" alt="KD Logo" width="48" height="48" class="h-9 sm:h-12 w-auto object-contain shrink-0">
+                <div class="truncate min-w-0">
                     <h1 id="headerCompanyTitle" class="font-bold text-xs sm:text-base text-[#118a3f] truncate leading-tight">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h1>
                     <p id="headerCompanySubtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">KD EMPLOYMENT SOLE CO., LTD</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0 flex-wrap">
-                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="bg-[#0a4d23]/85 hover:bg-[#083b1b] text-white text-xs font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 transition border border-white/20 shadow-sm" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
-                    <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="cloudSyncLabel" class="text-[11px] sm:text-xs max-w-[95px] sm:max-w-none truncate">Sync</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Always visible on both Mobile & PC: Live Cloud Sync -->
+                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="min-h-[42px] sm:min-h-[36px] bg-[#0a4d23]/90 hover:bg-[#083b1b] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/25 shadow-sm" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
+                    <span id="cloudSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0"></span>
+                    <span id="cloudSyncLabel" class="text-[11px] sm:text-xs max-w-[82px] sm:max-w-none truncate">Sync</span>
                 </button>
-                <button type="button" onclick="openQrQueueModal()" class="bg-white hover:bg-emerald-50 text-[#118a3f] text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-sm" title="QR ລົງທະບຽນຄິວ">
-                    <i class="fa-solid fa-qrcode"></i>
-                    <span class="hidden sm:inline">QR ລົງທະບຽນຄິວ</span>
+
+                <!-- Desktop / Tablet full button bar (sm:flex, untouched on PC 30%) -->
+                <button type="button" onclick="openQrQueueModal()" class="hidden sm:flex min-h-[36px] bg-white hover:bg-emerald-50 text-[#118a3f] text-xs font-bold px-3 py-1.5 rounded-xl items-center gap-1.5 shadow-sm" title="QR ລົງທະບຽນຄິວ">
+                    <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                    <span>QR ລົງທະບຽນຄິວ</span>
                 </button>
-                <button type="button" onclick="openCompanySettingsModal()" class="admin-only-control bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition border border-white/20 shadow-sm" title="ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ">
-                    <i class="fa-solid fa-building"></i>
+                <button type="button" onclick="openCompanySettingsModal()" class="hidden sm:flex admin-only-control min-h-[36px] bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold px-3 py-1.5 rounded-xl items-center gap-1.5 border border-white/20 shadow-sm" title="ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ">
+                    <i class="fa-solid fa-building" aria-hidden="true"></i>
                     <span class="hidden md:inline">ຕັ້ງຄ່າບໍລິສັດ</span>
                 </button>
-                <button type="button" onclick="exportAllToExcel()" class="hidden sm:flex bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold px-2.5 py-1.5 rounded-xl items-center gap-1.5 transition border border-white/20 shadow-sm">
-                    <i class="fa-solid fa-file-excel"></i>
+                <button type="button" onclick="exportAllToExcel()" class="hidden sm:flex min-h-[36px] bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold px-3 py-1.5 rounded-xl items-center gap-1.5 border border-white/20 shadow-sm">
+                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
                     <span>Excel</span>
                 </button>
-                <button type="button" onclick="openBackupModal()" class="admin-only-control bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition border border-white/30 shadow-sm" title="ສຳຮອງ / ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
-                    <i class="fa-solid fa-database"></i>
+                <button type="button" onclick="openBackupModal()" class="hidden sm:flex admin-only-control min-h-[36px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl items-center gap-1.5 border border-white/30 shadow-sm" title="ສຳຮອງ / ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
+                    <i class="fa-solid fa-database" aria-hidden="true"></i>
                     <span>Backup</span>
                 </button>
-                <button type="button" onclick="lockAppScreen()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition shadow-sm" title="ລັອກໜ້າຈໍ">
-                    <i class="fa-solid fa-lock"></i>
+
+                <!-- Mobile Secondary Menu Trigger ("ເພີ່ມເຕີມ ⋯" — 42x42px touch target, shown only on < 640px) -->
+                <div class="relative sm:hidden">
+                    <button type="button" id="mobileHeaderMoreBtn" onclick="toggleMobileHeaderMoreMenu(event)" aria-label="ເມນູເພີ່ມເຕີມ" aria-expanded="false" class="min-w-[42px] min-h-[42px] bg-white/15 hover:bg-white/25 text-white rounded-xl flex items-center justify-center border border-white/30 shadow-sm">
+                        <i class="fa-solid fa-ellipsis-vertical text-base" aria-hidden="true"></i>
+                    </button>
+                    <div id="mobileHeaderMoreMenu" class="hidden absolute right-0 top-[48px] w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 z-50 text-slate-800">
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openQrQueueModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-emerald-50 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
+                            <i class="fa-solid fa-qrcode text-[#118a3f] w-4 text-center" aria-hidden="true"></i>
+                            <span>QR ລົງທະບຽນຄິວແຮງງານ</span>
+                        </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openApiKeyModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-amber-50 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
+                            <i class="fa-solid fa-key text-amber-600 w-4 text-center" aria-hidden="true"></i>
+                            <span>ຕັ້ງຄ່າ Gemini AI Key</span>
+                        </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openCompanySettingsModal();" class="admin-only-control w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
+                            <i class="fa-solid fa-building text-emerald-700 w-4 text-center" aria-hidden="true"></i>
+                            <span>ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ</span>
+                        </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openBackupModal();" class="admin-only-control w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-emerald-50 flex items-center gap-2.5 text-xs font-bold text-emerald-800 text-left">
+                            <i class="fa-solid fa-database text-emerald-600 w-4 text-center" aria-hidden="true"></i>
+                            <span>Backup / Import ຂໍ້ມູນ</span>
+                        </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); manualForceCloudSync();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-sky-50 flex items-center gap-2.5 text-xs font-bold text-sky-800 text-left border-t border-slate-100">
+                            <i class="fa-solid fa-rotate text-sky-600 w-4 text-center" aria-hidden="true"></i>
+                            <span>Sync ດຶງຂໍ້ມູນກາງດຽວນີ້</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Always visible Lock button -->
+                <button type="button" onclick="lockAppScreen()" class="min-h-[42px] sm:min-h-[36px] bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm" title="ລັອກໜ້າຈໍ">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
                     <span>ລັອກ</span>
                 </button>
             </div>
@@ -283,41 +347,56 @@
             
             <!-- LEFT / MAIN COLUMN: SCANNER & FORM -->
             <div id="tabScanSection" class="lg:col-span-8 space-y-4">
+
+                <!-- Mobile Quick Expand/Collapse Bar (shown on <1024px for fast 1-hand form navigation) -->
+                <div class="lg:hidden flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-[#118a3f]" aria-hidden="true"></i>
+                        <span>ຟອມສຳພາດ 5 ໝວດ (ແຕະຫົວຂໍ້ເພື່ອພັບ/ກາງ)</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="setAllFormSectionsExpanded(true)" class="min-h-[36px] px-2.5 bg-emerald-50 hover:bg-emerald-100 text-[#118a3f] border border-emerald-200 rounded-xl text-[11px] font-bold">ກາງທັງໝົດ</button>
+                        <button type="button" onclick="setAllFormSectionsExpanded(false)" class="min-h-[36px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-bold">ພັບເກັບ</button>
+                    </div>
+                </div>
                 
                 <!-- 1. Passport Scanner Card (KD Green Header) -->
-                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-camera-retro text-emerald-100"></i>
-                            <h2 class="font-bold text-sm sm:text-base">1. ສະແກຣນພາສປອດອັດຕະໂນມັດ (AI + MRZ OCR)</h2>
+                <section data-form-sec="1" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFormSection(this);}" class="kd-sec-header bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between gap-2 cursor-pointer select-none min-h-[50px]">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-camera-retro text-emerald-100 shrink-0" aria-hidden="true"></i>
+                            <h2 class="font-bold text-sm sm:text-base truncate">1. ສະແກຣນພາສປອດອັດຕະໂນມັດ (AI + MRZ OCR)</h2>
                         </div>
-                        <button type="button" onclick="fillDemoData()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>ຂໍ້ມູນຕົວຢ່າງ
-                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="event.stopPropagation(); fillDemoData()" class="min-h-[34px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i><span class="hidden sm:inline">ຂໍ້ມູນ</span>ຕົວຢ່າງ
+                            </button>
+                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200" aria-hidden="true"></i>
+                        </div>
                     </div>
 
-                    <div class="p-4 space-y-3">
-                        <!-- Action Buttons -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm py-3 px-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition text-center">
-                                <i class="fa-solid fa-camera text-base"></i>
+                    <div class="kd-sec-body p-4 space-y-3">
+                        <!-- Action Buttons (48px thumb-friendly targets) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <label class="cursor-pointer min-h-[48px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-2 shadow-sm text-center">
+                                <i class="fa-solid fa-camera text-base" aria-hidden="true"></i>
                                 <span>ຖ່າຍຮູບພາສປອດ</span>
                                 <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePassportImageFile(event)">
                             </label>
 
-                            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-semibold text-xs sm:text-sm py-3 px-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-slate-300 transition text-center">
-                                <i class="fa-solid fa-image text-base text-blue-600"></i>
+                            <label class="cursor-pointer min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-2 border border-slate-300 text-center">
+                                <i class="fa-solid fa-image text-base text-blue-600" aria-hidden="true"></i>
                                 <span>ເລືອກຮູບ</span>
                                 <input type="file" accept="image/*" class="hidden" onchange="handlePassportImageFile(event)">
                             </label>
 
-                            <button type="button" onclick="toggleLiveCamera()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold text-xs sm:text-sm py-3 px-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-indigo-200 transition">
-                                <i class="fa-solid fa-video text-base"></i>
+                            <button type="button" onclick="toggleLiveCamera()" class="min-h-[48px] bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-2 border border-indigo-200">
+                                <i class="fa-solid fa-video text-base" aria-hidden="true"></i>
                                 <span id="liveCamBtnText">ກ້ອງສົດ</span>
                             </button>
 
-                            <button type="button" onclick="openApiKeyModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs sm:text-sm py-3 px-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-amber-300 transition" title="ຕັ້ງຄ່າ AI Key ເພື່ອຄວາມແມ່ນຍຳ 100%">
-                                <i class="fa-solid fa-key text-amber-600"></i>
+                            <button type="button" onclick="openApiKeyModal()" class="min-h-[48px] bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-2 border border-amber-300" title="ຕັ້ງຄ່າ AI Key ເພື່ອຄວາມແມ່ນຍຳ 100%">
+                                <i class="fa-solid fa-key text-amber-600" aria-hidden="true"></i>
                                 <span id="aiKeyStatusBtn">ຕັ້ງຄ່າ AI</span>
                             </button>
                         </div>
@@ -419,18 +498,21 @@
                     </div>
 
                     <!-- Passport Data Section -->
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between">
-                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold">2</span>
-                                ຂໍ້ມູນໜ້າພາສປອດ (Passport Details)
+                    <section data-form-sec="2" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFormSection(this);}" class="kd-sec-header bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between gap-2 cursor-pointer select-none min-h-[50px]">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">2</span>
+                                <span class="truncate">ຂໍ້ມູນໜ້າພາສປອດ (Passport Details)</span>
                             </h3>
-                            <span id="autoFillStatusLabel" class="hidden text-[11px] font-bold text-[#118a3f] bg-white px-2.5 py-0.5 rounded-full shadow-xs">
-                                <i class="fa-solid fa-check mr-1"></i>ອ່ານອັດຕະໂນມັດແລ້ວ
-                            </span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="autoFillStatusLabel" class="hidden text-[11px] font-bold text-[#118a3f] bg-white px-2.5 py-0.5 rounded-full shadow-xs">
+                                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>ອ່ານອັດຕະໂນມັດແລ້ວ
+                                </span>
+                                <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200" aria-hidden="true"></i>
+                            </div>
                         </div>
 
-                        <div class="p-4 space-y-3.5">
+                        <div class="kd-sec-body p-4 space-y-3.5">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">ເລກທີພາສປອດ (Passport No.) <span class="text-rose-500">*</span></label>
@@ -491,44 +573,46 @@
                     </section>
 
                     <!-- Worker Portrait & Personal Information -->
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between">
-                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold">3</span>
-                                ຂໍ້ມູນສ່ວນຕົວ, ຮູບຕິດບັດ ແລະ ທີ່ຢູ່ແຮງງານ
+                    <section data-form-sec="3" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFormSection(this);}" class="kd-sec-header bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between gap-2 cursor-pointer select-none min-h-[50px]">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">3</span>
+                                <span class="truncate">ຂໍ້ມູນສ່ວນຕົວ, ຮູບຕິດບັດ ແລະ ທີ່ຢູ່ແຮງງານ</span>
                             </h3>
+                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
                         </div>
 
-                        <div class="p-4 space-y-3.5">
+                        <div class="kd-sec-body p-4 space-y-3.5">
                         <!-- Worker 3x4 Portrait Photo + Name/Phone -->
                         <div class="flex flex-col sm:flex-row gap-4 items-start bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <div class="flex items-center gap-3 w-full sm:w-auto shrink-0">
-                                <div class="w-20 h-24 rounded-xl bg-white border-2 border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0 relative">
+                                <div class="w-24 h-32 sm:w-20 sm:h-24 rounded-xl bg-white border-2 border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0 relative">
                                     <img id="workerPhotoPreview" src="" alt="Worker" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບຕິດບັດ 3x4')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden w-full h-full object-cover cursor-zoom-in">
                                     <div id="workerPhotoPlaceholder" class="text-center text-slate-400 p-1">
-                                        <i class="fa-solid fa-user text-xl"></i>
-                                        <p class="text-[9px] mt-0.5 leading-tight">ຮູບຕິດບັດ 3x4</p>
+                                        <i class="fa-solid fa-user text-xl" aria-hidden="true"></i>
+                                        <p class="text-[10px] mt-0.5 leading-tight">ຮູບຕິດບັດ 3x4</p>
                                     </div>
                                     <div id="workerPhotoAiLoading" class="hidden absolute inset-0 bg-slate-900/70 text-white flex flex-col items-center justify-center p-1 text-center">
-                                        <i class="fa-solid fa-wand-magic-sparkles fa-spin text-amber-300 text-sm"></i>
+                                        <i class="fa-solid fa-wand-magic-sparkles fa-spin text-amber-300 text-sm" aria-hidden="true"></i>
                                         <span class="text-[9px] font-bold mt-1 leading-tight">AI 3x4...</span>
                                     </div>
                                 </div>
-                                <div class="flex flex-col gap-1.5">
-                                    <label class="cursor-pointer bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow-sm">
-                                        <i class="fa-solid fa-camera"></i> ຖ່າຍຮູບແຮງງານ
+                                <div class="flex flex-col gap-2 flex-1 sm:flex-initial">
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center justify-center sm:justify-start gap-2 shadow-sm">
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i> ຖ່າຍຮູບແຮງງານ
                                         <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleExtraPhotoUpload(event, 'worker')">
                                     </label>
-                                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                                        <i class="fa-solid fa-upload"></i> ເລືອກຮູບ
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center justify-center sm:justify-start gap-2">
+                                        <i class="fa-solid fa-upload" aria-hidden="true"></i> ເລືອກຮູບ
                                         <input type="file" accept="image/*" class="hidden" onchange="handleExtraPhotoUpload(event, 'worker')">
                                     </label>
-                                    <label class="flex items-center gap-1.5 text-[10px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg cursor-pointer select-none" title="ທົດລອງ: ຄອບ 3x4 + ປ່ຽນພື້ນຫຼັງຂາວ + ຈັດແສງດ້ວຍ AI ໂດຍຮັກສາໃບໜ້າ ແລະ ຊຸດເດີມ">
-                                        <input type="checkbox" id="workerAiPhotoToggle" onchange="saveWorkerAiToggle()" checked class="rounded text-indigo-600">
-                                        <span>✨ AI 3x4 ພື້ນຂາວ (Beta)</span>
+                                    <label class="min-h-[40px] sm:min-h-[32px] flex items-center gap-2 text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 rounded-xl cursor-pointer select-none" title="ທົດລອງ: ຄອບ 3x4 + ປ່ຽນພື້ນຫຼັງຂາວ + ຈັດແສງດ້ວຍ AI ໂດຍຮັກສາໃບໜ້າ ແລະ ຊຸດເດີມ">
+                                        <input type="checkbox" id="workerAiPhotoToggle" onchange="saveWorkerAiToggle()" checked class="w-4 h-4 rounded text-indigo-600">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600" aria-hidden="true"></i>
+                                        <span>AI 3x4 ພື້ນຂາວ (Beta)</span>
                                     </label>
-                                    <button type="button" id="reEnhanceWorkerPhotoBtn" onclick="reopenAiPhotoStudio()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold px-2 py-1 rounded-lg flex items-center justify-center gap-1 shadow-xs">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i> ປັບຮູບ AI ໃໝ່
+                                    <button type="button" id="reEnhanceWorkerPhotoBtn" onclick="reopenAiPhotoStudio()" class="hidden min-h-[40px] sm:min-h-[32px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+                                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ປັບຮູບ AI ໃໝ່
                                     </button>
                                 </div>
                             </div>
@@ -593,12 +677,12 @@
                         <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-xs font-bold text-blue-900"><i class="fa-solid fa-location-dot mr-1.5 text-blue-600"></i>ທີ່ຢູ່ປັດຈຸບັນ (ເລືອກ ແຂວງ - ເມືອງ - ບ້ານ ຫຼື ພິມແກ້ໄຂໄດ້)</p>
-                                <div id="queuePreviewBadge" class="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-[11px] font-bold px-2 py-1 rounded-xl shadow-xs">
-                                    <i class="fa-solid fa-ticket"></i>
+                                <div id="queuePreviewBadge" class="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-xs">
+                                    <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                                     <span>ຄິວ:</span>
                                     <input type="text" id="queueNoInput" oninput="onManualQueueInput()" placeholder="LAO-GEN-001"
-                                        class="w-28 bg-white text-indigo-900 font-bold uppercase text-[11px] px-2 py-0.5 rounded-lg border-0 outline-none" title="ສາມາດພິມແກ້ໄຂລະຫັດຄິວເອງໄດ້">
-                                    <button type="button" onclick="resetQueueToAuto()" class="bg-indigo-800 hover:bg-indigo-900 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-md transition" title="ສ້າງລະຫັດຄິວອັດຕະໂນມັດໃໝ່">Auto</button>
+                                        class="w-28 bg-white text-indigo-900 font-bold uppercase text-xs px-2 py-1 rounded-lg border-0 outline-none" title="ສາມາດພິມແກ້ໄຂລະຫັດຄິວເອງໄດ້">
+                                    <button type="button" onclick="resetQueueToAuto()" class="min-h-[30px] bg-indigo-800 hover:bg-indigo-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg" title="ສ້າງລະຫັດຄິວອັດຕະໂນມັດໃໝ່">Auto</button>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -694,7 +778,7 @@
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">ເລກພາສປອດ ຄູ່ຜົວ/ເມຍ</label>
                                     <div class="flex gap-1">
                                         <input type="text" id="spousePassportNo" placeholder="PA9876543" class="w-full px-2.5 py-2 text-xs font-bold uppercase border border-pink-300 rounded-xl bg-white focus:ring-2 focus:ring-pink-500 outline-none">
-                                        <button type="button" onclick="lookupSpouseFromSaved()" class="bg-pink-600 hover:bg-pink-700 text-white text-[10px] font-bold px-2.5 rounded-xl shrink-0" title="ຄົ້ນຫາຈາກລາຍຊື່ທີ່ບັນທຶກແລ້ວ">ດຶງຊື່</button>
+                                        <button type="button" onclick="lookupSpouseFromSaved()" class="min-h-[42px] sm:min-h-[36px] bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3 rounded-xl shrink-0" title="ຄົ້ນຫາຈາກລາຍຊື່ທີ່ບັນທຶກແລ້ວ">ດຶງຊື່</button>
                                     </div>
                                 </div>
                                 <div>
@@ -707,15 +791,16 @@
                     </section>
 
                     <!-- 4. Job Application, Health & Document Attachments -->
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between">
-                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold">4</span>
-                                ຂໍ້ມູນສະໝັກງານ, ສຸຂະພາບ & ເອກະສານແນບ
+                    <section data-form-sec="4" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFormSection(this);}" class="kd-sec-header bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between gap-2 cursor-pointer select-none min-h-[50px]">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">4</span>
+                                <span class="truncate">ຂໍ້ມູນສະໝັກງານ, ສຸຂະພາບ & ເອກະສານແນບ</span>
                             </h3>
+                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
                         </div>
 
-                        <div class="p-4 space-y-3.5">
+                        <div class="kd-sec-body p-4 space-y-3.5">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">ປະເທດປາຍທາງ (Country)</label>
@@ -774,106 +859,106 @@
                             </div>
                         </div>
 
-                        <!-- Document Checklist -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                            <p class="text-xs font-bold text-slate-700 mb-1.5">ເຊັກລິສເອກະສານທີ່ແຮງງານຍື່ນແລ້ວ (Document Checklist):</p>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="docCheck" value="ພາສປອດຕົວຈິງ" class="rounded text-blue-600"> ພາສປອດຕົວຈິງ</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="docCheck" value="ບັດປະຈຳຕົວ" class="rounded text-blue-600"> ບັດປະຈຳຕົວ</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="docCheck" value="ປຶ້ມສຳມະໂນຄົວ" class="rounded text-blue-600"> ປຶ້ມສຳມະໂນຄົວ</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="docCheck" value="ໃບຕາດິນ" class="rounded text-blue-600"> ໃບຕາດິນ</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="docCheck" value="ຮູບຕິດບັດ 3x4" class="rounded text-blue-600"> ຮູບຕິດບັດ 3x4</label>
+                        <!-- Document Checklist (44px touch rows on mobile) -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                            <p class="text-xs font-bold text-slate-700 mb-2">ເຊັກລິສເອກະສານທີ່ແຮງງານຍື່ນແລ້ວ (Document Checklist):</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-semibold">
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ພາສປອດຕົວຈິງ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ພາສປອດຕົວຈິງ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ບັດປະຈຳຕົວ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ບັດປະຈຳຕົວ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ປຶ້ມສຳມະໂນຄົວ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ປຶ້ມສຳມະໂນຄົວ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ໃບຕາດິນ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ໃບຕາດິນ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ຮູບຕິດບັດ 3x4" class="w-4 h-4 rounded text-[#118a3f]"> <span>ຮູບຕິດບັດ 3x4</span></label>
                             </div>
                         </div>
 
-                        <!-- Interview Day Photo, Multi-Page Family Book, Land Title & Facebook Profile (2x2 Grid) -->
+                        <!-- Interview Day Photo, Multi-Page Family Book, Land Title & Facebook Profile (2x2 Grid with 44px mobile touch buttons) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- 1. Interview Day Live Photo -->
-                            <div class="border border-teal-200 rounded-xl p-2.5 bg-teal-50/40 space-y-2">
+                            <div class="border border-teal-200 rounded-xl p-3 bg-teal-50/40 space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-teal-900"><i class="fa-solid fa-camera-retro text-teal-600 mr-1"></i>ຮູບຖ່າຍແຮງງານມື້ສຳພາດ</span>
-                                    <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden text-[11px] text-rose-600 font-semibold">ລຶບຮູບ</button>
+                                    <span class="text-xs font-bold text-teal-900"><i class="fa-solid fa-camera-retro text-teal-600 mr-1" aria-hidden="true"></i>ຮູບຖ່າຍແຮງງານມື້ສຳພາດ</span>
+                                    <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden min-h-[32px] px-2 text-xs text-rose-600 font-bold">ລຶບຮູບ</button>
                                 </div>
                                 <div class="h-32 bg-white border border-dashed border-teal-300 rounded-lg flex items-center justify-center overflow-hidden">
                                     <img id="interviewDayPreview" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
                                     <span id="interviewDayPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບຖ່າຍມື້ສຳພາດ</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <label class="cursor-pointer bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-camera mr-1"></i>ຖ່າຍຮູບ
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center shadow-xs">
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'interviewDay')">
                                     </label>
-                                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-upload mr-1"></i>ເລືອກຮູບ
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center">
+                                        <i class="fa-solid fa-upload" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*" class="hidden" onchange="handleExtraPhotoUpload(event, 'interviewDay')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 2. Multi-Page Family Book Album -->
-                            <div class="border border-indigo-200 rounded-xl p-2.5 bg-indigo-50/35 space-y-2">
+                            <div class="border border-indigo-200 rounded-xl p-3 bg-indigo-50/35 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-indigo-900">
-                                        <i class="fa-solid fa-book text-indigo-600 mr-1"></i>ປຶ້ມສຳມະໂນຄົວ
+                                        <i class="fa-solid fa-book text-indigo-600 mr-1" aria-hidden="true"></i>ປຶ້ມສຳມະໂນຄົວ
                                         <span id="familyBookCountBadge" class="ml-1 text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full font-bold">0 ໜ້າ</span>
                                     </span>
-                                    <button type="button" id="clearFamilyBookBtn" onclick="clearExtraPhoto('familyBook')" class="hidden text-[11px] text-rose-600 font-semibold">ລຶບທັງໝົດ</button>
+                                    <button type="button" id="clearFamilyBookBtn" onclick="clearExtraPhoto('familyBook')" class="hidden min-h-[32px] px-2 text-xs text-rose-600 font-bold">ລຶບທັງໝົດ</button>
                                 </div>
                                 <div id="familyBookGallery" class="min-h-[128px] max-h-40 overflow-y-auto bg-white border border-dashed border-indigo-300 rounded-lg p-1.5 flex items-center justify-center">
                                     <span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ເພີ່ມໄດ້ຫຼາຍໜ້າ)</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-camera mr-1"></i>ຖ່າຍເພີ່ມໜ້າ
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center shadow-xs">
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍເພີ່ມໜ້າ</span>
                                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'familyBook')">
                                     </label>
-                                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-images mr-1"></i>ເລືອກຫຼາຍໜ້າ
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center">
+                                        <i class="fa-solid fa-images" aria-hidden="true"></i><span>ເລືອກຫຼາຍໜ້າ</span>
                                         <input type="file" accept="image/*" multiple class="hidden" onchange="handleExtraPhotoUpload(event, 'familyBook')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 3. Land Title -->
-                            <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50 space-y-2">
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-map-location-dot text-emerald-600 mr-1"></i>ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ</span>
-                                    <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden text-[11px] text-rose-600 font-semibold">ລຶບຮູບ</button>
+                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-map-location-dot text-emerald-600 mr-1" aria-hidden="true"></i>ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ</span>
+                                    <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden min-h-[32px] px-2 text-xs text-rose-600 font-bold">ລຶບຮູບ</button>
                                 </div>
                                 <div class="h-32 bg-white border border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden">
                                     <img id="landTitlePreview" src="" alt="Land Title" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
                                     <span id="landTitlePlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໃບຕາດິນ</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-camera mr-1"></i>ຖ່າຍຮູບ
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center shadow-xs">
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'landTitle')">
                                     </label>
-                                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-upload mr-1"></i>ເລືອກຮູບ
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center">
+                                        <i class="fa-solid fa-upload" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*" class="hidden" onchange="handleExtraPhotoUpload(event, 'landTitle')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 4. Facebook Profile -->
-                            <div class="border border-blue-200 rounded-xl p-2.5 bg-blue-50/40 space-y-2">
+                            <div class="border border-blue-200 rounded-xl p-3 bg-blue-50/40 space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-blue-900"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>ຮູບໜ້າເຟສບຸກ (Facebook)</span>
-                                    <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden text-[11px] text-rose-600 font-semibold">ລຶບຮູບ</button>
+                                    <span class="text-xs font-bold text-blue-900"><i class="fa-brands fa-facebook text-blue-600 mr-1" aria-hidden="true"></i>ຮູບໜ້າເຟສບຸກ (Facebook)</span>
+                                    <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden min-h-[32px] px-2 text-xs text-rose-600 font-bold">ລຶບຮູບ</button>
                                 </div>
                                 <div class="h-24 bg-white border border-dashed border-blue-300 rounded-lg flex items-center justify-center overflow-hidden">
                                     <img id="facebookPreview" src="" alt="Facebook Profile" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບໜ້າເຟສບຸກ (Facebook)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
                                     <span id="facebookPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໜ້າເຟສບຸກ</span>
                                 </div>
-                                <input type="text" id="facebookName" placeholder="ຊື່ Facebook ຫຼື Link..." class="w-full px-2 py-1 text-[11px] border border-blue-200 rounded-lg bg-white focus:ring-1 focus:ring-blue-500 outline-none">
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-camera mr-1"></i>ຖ່າຍຮູບ
+                                <input type="text" id="facebookName" placeholder="ຊື່ Facebook ຫຼື Link..." class="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl bg-white focus:ring-1 focus:ring-blue-500 outline-none">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center shadow-xs">
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'facebook')">
                                     </label>
-                                    <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold py-1.5 px-2 rounded-lg text-center">
-                                        <i class="fa-solid fa-upload mr-1"></i>ເລືອກຮູບ
+                                    <label class="cursor-pointer min-h-[44px] sm:min-h-[36px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-center">
+                                        <i class="fa-solid fa-upload" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*" class="hidden" onchange="handleExtraPhotoUpload(event, 'facebook')">
                                     </label>
                                 </div>
@@ -883,15 +968,16 @@
                     </section>
 
                     <!-- 5. Interview Decision & Digital Signatures -->
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between">
-                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold">5</span>
-                                ຜົນການສຳພາດ & ລາຍເຊັນດິຈິຕອລ (Signatures)
+                    <section data-form-sec="5" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFormSection(this);}" class="kd-sec-header bg-[#118a3f] px-4 py-3 text-white flex items-center justify-between gap-2 cursor-pointer select-none min-h-[50px]">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">5</span>
+                                <span class="truncate">ຜົນການສຳພາດ & ລາຍເຊັນດິຈິຕອລ (Signatures)</span>
                             </h3>
+                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
                         </div>
 
-                        <div class="p-4 space-y-3.5">
+                        <div class="kd-sec-body p-4 space-y-3.5">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">ຜົນການສຳພາດ (Interview Result)</label>
@@ -918,38 +1004,38 @@
 
                         <!-- Digital Signature Pads -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50">
-                                <div class="flex justify-between items-center mb-1">
-                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-blue-600 mr-1"></i>ລາຍເຊັນແຮງງານ (Worker)</span>
-                                    <button type="button" onclick="clearSignature('worker')" class="text-[11px] text-rose-600 hover:underline font-semibold">ລ້າງລາຍເຊັນ</button>
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-blue-600 mr-1" aria-hidden="true"></i>ລາຍເຊັນແຮງງານ (Worker)</span>
+                                    <button type="button" onclick="clearSignature('worker')" class="min-h-[34px] px-2.5 bg-white hover:bg-rose-50 border border-slate-200 rounded-lg text-xs text-rose-600 font-bold">ລ້າງລາຍເຊັນ</button>
                                 </div>
-                                <canvas id="workerSigCanvas" class="sig-canvas w-full h-24 bg-white border border-slate-300 rounded-lg"></canvas>
+                                <canvas id="workerSigCanvas" class="sig-canvas w-full h-28 sm:h-24 bg-white border border-slate-300 rounded-lg"></canvas>
                             </div>
-                            <div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50">
-                                <div class="flex justify-between items-center mb-1">
-                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-emerald-600 mr-1"></i>ລາຍເຊັນຜູ້ສຳພາດ (Interviewer)</span>
-                                    <button type="button" onclick="clearSignature('interviewer')" class="text-[11px] text-rose-600 hover:underline font-semibold">ລ້າງລາຍເຊັນ</button>
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-emerald-600 mr-1" aria-hidden="true"></i>ລາຍເຊັນຜູ້ສຳພາດ (Interviewer)</span>
+                                    <button type="button" onclick="clearSignature('interviewer')" class="min-h-[34px] px-2.5 bg-white hover:bg-rose-50 border border-slate-200 rounded-lg text-xs text-rose-600 font-bold">ລ້າງລາຍເຊັນ</button>
                                 </div>
-                                <canvas id="interviewerSigCanvas" class="sig-canvas w-full h-24 bg-white border border-slate-300 rounded-lg"></canvas>
+                                <canvas id="interviewerSigCanvas" class="sig-canvas w-full h-28 sm:h-24 bg-white border border-slate-300 rounded-lg"></canvas>
                             </div>
                         </div>
                         </div>
                     </section>
 
-                    <!-- Action Buttons -->
+                    <!-- Action Buttons (50px primary CTAs) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                        <button type="submit" class="sm:col-span-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-file-pdf text-lg"></i>
+                        <button type="submit" class="sm:col-span-2 min-h-[50px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-lg" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ສົ່ງອອກໃບພິມ PDF</span>
                         </button>
-                        <button type="button" onclick="saveAndNextWorker()" class="bg-[#118a3f] hover:bg-[#0d6e32] active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-user-plus"></i>
+                        <button type="button" onclick="saveAndNextWorker()" class="min-h-[50px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
                         </button>
                     </div>
                     <div class="flex justify-center pt-1">
-                        <button type="button" onclick="resetForm(true)" class="text-xs text-slate-500 hover:text-rose-600 font-semibold py-1.5 px-3">
-                            <i class="fa-solid fa-rotate-left mr-1"></i>ລ້າງຟອມເພື່ອເລີ່ມໃໝ່
+                        <button type="button" onclick="resetForm(true)" class="min-h-[42px] text-xs text-slate-500 hover:text-rose-600 font-bold py-2 px-4 rounded-xl hover:bg-rose-50">
+                            <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>ລ້າງຟອມເພື່ອເລີ່ມໃໝ່
                         </button>
                     </div>
                 </form>
@@ -964,111 +1050,111 @@
                             ລາຍຊື່ແຮງງານທີ່ບັນທຶກ
                             <span id="desktopRecordsBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
                         </h2>
-                        <div class="flex items-center gap-1 flex-wrap justify-end">
-                            <button type="button" onclick="openBackupModal()" class="admin-only-control bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm" title="ສຳຮອງຂໍ້ມູນທັງໝົດ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ">
-                                <i class="fa-solid fa-file-zipper"></i> Backup / Import
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                            <button type="button" onclick="openBackupModal()" class="admin-only-control min-h-[38px] sm:min-h-[34px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-sm" title="ສຳຮອງຂໍ້ມູນທັງໝົດ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ">
+                                <i class="fa-solid fa-file-zipper" aria-hidden="true"></i> <span>Backup / Import</span>
                             </button>
-                            <button type="button" onclick="exportAllWorkersToBatchPowerPoint()" class="bg-orange-600 hover:bg-orange-500 text-white text-[11px] font-semibold px-2 py-1.5 rounded-lg flex items-center gap-1" title="ສົ່ງອອກ PowerPoint ລວມທຸກຄົນ">
-                                <i class="fa-solid fa-file-powerpoint"></i> PPTX ລວມ
+                            <button type="button" onclick="exportAllWorkersToBatchPowerPoint()" class="min-h-[38px] sm:min-h-[34px] bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs" title="ສົ່ງອອກ PowerPoint ລວມທຸກຄົນ">
+                                <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i> <span>PPTX ລວມ</span>
                             </button>
-                            <button type="button" onclick="openRosterPrintModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold px-2 py-1.5 rounded-lg flex items-center gap-1">
-                                <i class="fa-solid fa-table-list"></i> PDF ລວມ
+                            <button type="button" onclick="openRosterPrintModal()" class="min-h-[38px] sm:min-h-[34px] bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+                                <i class="fa-solid fa-table-list" aria-hidden="true"></i> <span>PDF ລວມ</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Folder / Export Batch Cards (v2.0.1) -->
+                    <!-- Folder / Export Batch Cards (v2.1.0 Touch Upgraded) -->
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-folder-tree text-amber-500" aria-hidden="true"></i>ໂຟນເດີ / ລອບສົ່ງອອກ</span>
-                            <button type="button" onclick="openFolderModal('create')" class="admin-only-control bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 min-h-[32px] rounded-lg flex items-center gap-1 shadow-sm">
-                                <i class="fa-solid fa-folder-plus" aria-hidden="true"></i> ສ້າງໂຟນເດີ
+                            <button type="button" onclick="openFolderModal('create')" class="admin-only-control bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-[11px] font-bold px-3 min-h-[40px] sm:min-h-[34px] rounded-xl flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-folder-plus" aria-hidden="true"></i> <span>ສ້າງໂຟນເດີ</span>
                             </button>
                         </div>
                         <div id="folderCardsRow" class="flex gap-2 overflow-x-auto pb-1 snap-x"></div>
-                        <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+                        <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                             <div class="min-w-0 flex items-center gap-1.5">
                                 <i class="fa-solid fa-folder-open text-amber-500" aria-hidden="true"></i>
                                 <span id="folderOpenName" class="text-xs font-bold text-amber-900 truncate">-</span>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" id="folderRenameBtn" onclick="openFolderModal('rename')" class="admin-only-control bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold px-2 min-h-[32px] rounded-lg" title="ປ່ຽນຊື່ໂຟນເດີ"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                                <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" class="admin-only-control bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-bold px-2 min-h-[32px] rounded-lg" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-                                <button type="button" onclick="openFolderView('ALL')" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 min-h-[32px] rounded-lg"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>ທັງໝົດ</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="folderRenameBtn" onclick="openFolderModal('rename')" aria-label="ປ່ຽນຊື່ໂຟນເດີ" class="admin-only-control bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold min-w-[40px] min-h-[40px] sm:min-h-[34px] px-2.5 rounded-xl flex items-center justify-center" title="ປ່ຽນຊື່ໂຟນເດີ"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" aria-label="ລຶບໂຟນເດີ" class="admin-only-control bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold min-w-[40px] min-h-[40px] sm:min-h-[34px] px-2.5 rounded-xl flex items-center justify-center" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                <button type="button" onclick="openFolderView('ALL')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 min-h-[40px] sm:min-h-[34px] rounded-xl flex items-center"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>ທັງໝົດ</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Stats Filter Bar -->
+                    <!-- Stats Filter Bar (52px touch boxes) -->
                     <div class="grid grid-cols-4 gap-1.5 text-center">
-                        <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="p-2 rounded-xl border border-blue-500 bg-blue-50 text-blue-900 transition">
-                            <div id="statTotal" class="text-sm font-bold">0</div>
-                            <div class="text-[10px] font-semibold">ທັງໝົດ</div>
+                        <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="min-h-[54px] p-2 rounded-xl border border-blue-500 bg-blue-50 text-blue-900">
+                            <div id="statTotal" class="text-base sm:text-sm font-bold leading-tight">0</div>
+                            <div class="text-[11px] sm:text-[10px] font-semibold">ທັງໝົດ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 transition">
-                            <div id="statPassed" class="text-sm font-bold text-emerald-600">0</div>
-                            <div class="text-[10px] font-semibold">ຜ່ານ</div>
+                        <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
+                            <div id="statPassed" class="text-base sm:text-sm font-bold text-emerald-600 leading-tight">0</div>
+                            <div class="text-[11px] sm:text-[10px] font-semibold">ຜ່ານ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 transition">
-                            <div id="statPending" class="text-sm font-bold text-amber-600">0</div>
-                            <div class="text-[10px] font-semibold">ລໍຖ້າ</div>
+                        <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
+                            <div id="statPending" class="text-base sm:text-sm font-bold text-amber-600 leading-tight">0</div>
+                            <div class="text-[11px] sm:text-[10px] font-semibold">ລໍຖ້າ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50 transition">
-                            <div id="statFailed" class="text-sm font-bold text-rose-600">0</div>
-                            <div class="text-[10px] font-semibold">ບໍ່ຜ່ານ</div>
+                        <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50">
+                            <div id="statFailed" class="text-base sm:text-sm font-bold text-rose-600 leading-tight">0</div>
+                            <div class="text-[11px] sm:text-[10px] font-semibold">ບໍ່ຜ່ານ</div>
                         </button>
                     </div>
 
                     <!-- Search & Country Filter Box -->
-                    <div class="flex gap-1.5">
+                    <div class="flex gap-2">
                         <div class="relative flex-1">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-2.5"></i>
-                            <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                            <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
-                        <select id="countryFilterSelect" onchange="renderRecordsList()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-28 sm:w-32 px-2 py-1.5 text-[11px] font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none">
+                        <select id="countryFilterSelect" onchange="renderRecordsList()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-32 px-2.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none">
                             <option value="ALL">ທຸກປະເທດ</option>
                         </select>
                     </div>
 
                     <!-- Multi-Select Helper Row -->
-                    <div class="flex items-center justify-between gap-2 text-[11px] px-0.5">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-slate-700 select-none">
-                            <input type="checkbox" id="selectAllFilteredCheckbox" onchange="toggleSelectAllFiltered(this.checked)" class="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 text-xs px-0.5">
+                        <label class="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 select-none">
+                            <input type="checkbox" id="selectAllFilteredCheckbox" onchange="toggleSelectAllFiltered(this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
                             <span>ເລືອກທັງໝົດ (<span id="filteredCountLabel">0</span>)</span>
                         </label>
                         <div class="flex items-center gap-2">
-                            <span id="selectedCountPill" class="hidden bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">ເລືອກ 0 ຄົນ</span>
-                            <button type="button" id="clearSelectionBtn" onclick="clearRecordSelection()" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">ຍົກເລີກເລືອກ</button>
+                            <span id="selectedCountPill" class="hidden bg-blue-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">ເລືອກ 0 ຄົນ</span>
+                            <button type="button" id="clearSelectionBtn" onclick="clearRecordSelection()" class="hidden min-h-[36px] px-2 text-xs text-rose-600 hover:underline font-bold">ຍົກເລີກເລືອກ</button>
                         </div>
                     </div>
 
-                    <!-- Batch Selection Export & Actions Bar (shown when >= 1 worker selected) -->
-                    <div id="batchSelectionBar" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-2">
+                    <!-- Batch Selection Export & Actions Bar (44px touch targets on mobile) -->
+                    <div id="batchSelectionBar" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold text-blue-900"><i class="fa-solid fa-check-double text-blue-600 mr-1"></i>ສົ່ງອອກແຍກສະເພາະ <span id="batchSelCountText">0</span> ຄົນທີ່ເລືອກ:</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fa-solid fa-check-double text-blue-600 mr-1" aria-hidden="true"></i>ສົ່ງອອກແຍກສະເພາະ <span id="batchSelCountText">0</span> ຄົນທີ່ເລືອກ:</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="exportSelectedWorkers('pptx')" class="bg-orange-600 hover:bg-orange-500 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 shadow-sm">
-                                <i class="fa-solid fa-file-powerpoint"></i> PPTX
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="exportSelectedWorkers('pptx')" class="min-h-[44px] sm:min-h-[36px] bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i> <span>PPTX</span>
                             </button>
-                            <button type="button" onclick="exportSelectedWorkers('pdf')" class="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 shadow-sm">
-                                <i class="fa-solid fa-table-list"></i> PDF ລາຍຊື່
+                            <button type="button" onclick="exportSelectedWorkers('pdf')" class="min-h-[44px] sm:min-h-[36px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-table-list" aria-hidden="true"></i> <span>PDF</span>
                             </button>
-                            <button type="button" onclick="exportSelectedWorkers('excel')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 shadow-sm">
-                                <i class="fa-solid fa-file-excel"></i> Excel
+                            <button type="button" onclick="exportSelectedWorkers('excel')" class="min-h-[44px] sm:min-h-[36px] bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-excel" aria-hidden="true"></i> <span>Excel</span>
                             </button>
                         </div>
-                        <div class="flex items-center gap-1.5 pt-1.5 border-t border-blue-200/80">
-                            <i class="fa-solid fa-folder-open text-amber-500 text-xs shrink-0" aria-hidden="true"></i>
-                            <select id="moveToFolderSelect" class="flex-1 min-w-0 px-2 min-h-[34px] text-[11px] font-semibold border border-amber-300 rounded-lg bg-white text-slate-700 outline-none"></select>
-                            <button type="button" onclick="moveSelectedToFolder()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 min-h-[34px] rounded-lg shrink-0 shadow-sm">ຍ້າຍເຂົ້າໂຟນເດີ</button>
+                        <div class="flex items-center gap-2 pt-2 border-t border-blue-200/80">
+                            <i class="fa-solid fa-folder-open text-amber-500 text-sm shrink-0" aria-hidden="true"></i>
+                            <select id="moveToFolderSelect" class="flex-1 min-w-0 px-2.5 min-h-[44px] sm:min-h-[36px] text-xs font-semibold border border-amber-300 rounded-xl bg-white text-slate-700 outline-none"></select>
+                            <button type="button" onclick="moveSelectedToFolder()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 min-h-[44px] sm:min-h-[36px] rounded-xl shrink-0 shadow-sm">ຍ້າຍເຂົ້າໂຟນເດີ</button>
                         </div>
-                        <div class="flex items-center justify-between gap-1 pt-1 border-t border-blue-200/80 text-[10px]">
-                            <span class="text-slate-600 font-semibold shrink-0">ປ່ຽນສະຖານະກຸ່ມ:</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" onclick="bulkUpdateSelectedStatus('ຜ່ານການສຳພາດ (PASSED)')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-2 py-0.5 rounded-md">✓ ຜ່ານ</button>
-                                <button type="button" onclick="bulkUpdateSelectedStatus('ລໍຖ້າພິຈາລະນາ (PENDING)')" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2 py-0.5 rounded-md">⏳ ລໍຖ້າ</button>
-                                <button type="button" onclick="bulkUpdateSelectedStatus('ບໍ່ຜ່ານ (FAILED)')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-2 py-0.5 rounded-md">✕ ບໍ່ຜ່ານ</button>
+                        <div class="space-y-1.5 pt-2 border-t border-blue-200/80">
+                            <span class="block text-[11px] text-slate-600 font-bold">ປ່ຽນສະຖານະກຸ່ມ:</span>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="bulkUpdateSelectedStatus('ຜ່ານການສຳພາດ (PASSED)')" class="min-h-[42px] sm:min-h-[32px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold px-2 py-1 rounded-xl flex items-center justify-center gap-1"><i class="fa-solid fa-check" aria-hidden="true"></i><span>ຜ່ານ</span></button>
+                                <button type="button" onclick="bulkUpdateSelectedStatus('ລໍຖ້າພິຈາລະນາ (PENDING)')" class="min-h-[42px] sm:min-h-[32px] bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-2 py-1 rounded-xl flex items-center justify-center gap-1"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>ລໍຖ້າ</span></button>
+                                <button type="button" onclick="bulkUpdateSelectedStatus('ບໍ່ຜ່ານ (FAILED)')" class="min-h-[42px] sm:min-h-[32px] bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold px-2 py-1 rounded-xl flex items-center justify-center gap-1"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>ບໍ່ຜ່ານ</span></button>
                             </div>
                         </div>
                     </div>
@@ -1087,29 +1173,43 @@
                     </div>
 
                     <!-- Records List -->
-                    <div id="recordsGrid" class="space-y-2.5 max-h-[65vh] overflow-y-auto pr-1"></div>
+                    <div id="recordsGrid" class="space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1"></div>
                 </section>
             </div>
         </div>
     </main>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 flex justify-around py-1.5 px-1 shadow-lg no-print">
-        <button type="button" onclick="switchMobileTab('scan')" id="mobNavScan" class="flex-1 flex flex-col items-center py-1 text-blue-600 font-bold">
-            <i class="fa-solid fa-passport text-base"></i>
-            <span class="text-[10px] mt-0.5">ສະແກຣນ</span>
+    <!-- Sticky Mobile Thumb-Zone Quick-Save Bar (shown on mobile only while on Scan/Form tab) -->
+    <div id="mobileQuickSaveBar" class="lg:hidden fixed inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 shadow-lg no-print">
+        <div class="max-w-xl mx-auto grid grid-cols-12 gap-2">
+            <button type="button" onclick="saveAndNextWorker()" class="col-span-7 min-h-[46px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
+                <i class="fa-solid fa-user-plus text-sm" aria-hidden="true"></i>
+                <span>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
+            </button>
+            <button type="button" onclick="saveAndGenerateDoc(event)" class="col-span-5 min-h-[46px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
+                <i class="fa-solid fa-file-pdf text-sm" aria-hidden="true"></i>
+                <span>ບັນທຶກ & PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (54px touch targets + safe-area inset) -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 flex justify-around pt-1.5 px-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] no-print">
+        <button type="button" onclick="switchMobileTab('scan')" id="mobNavScan" class="flex-1 min-h-[52px] rounded-xl flex flex-col items-center justify-center py-1 text-[#118a3f] bg-emerald-50 font-bold">
+            <i class="fa-solid fa-passport text-base" aria-hidden="true"></i>
+            <span class="text-[11px] mt-0.5 leading-none">ສະແກຣນ</span>
         </button>
-        <button type="button" onclick="switchMobileTab('records')" id="mobNavRecords" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-semibold relative">
-            <i class="fa-solid fa-users text-base"></i>
-            <span class="text-[10px] mt-0.5">ລາຍຊື່ (<span id="mobileNavCount">0</span>)</span>
+        <button type="button" onclick="switchMobileTab('records')" id="mobNavRecords" class="flex-1 min-h-[52px] rounded-xl flex flex-col items-center justify-center py-1 text-slate-500 font-semibold relative">
+            <i class="fa-solid fa-users text-base" aria-hidden="true"></i>
+            <span class="text-[11px] mt-0.5 leading-none">ລາຍຊື່ (<span id="mobileNavCount">0</span>)</span>
         </button>
-        <button type="button" onclick="openCurrentFormPrintPreview()" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-semibold">
-            <i class="fa-solid fa-file-pdf text-base"></i>
-            <span class="text-[10px] mt-0.5">ໃບພິມ A4</span>
+        <button type="button" onclick="openCurrentFormPrintPreview()" class="flex-1 min-h-[52px] rounded-xl flex flex-col items-center justify-center py-1 text-slate-600 font-semibold">
+            <i class="fa-solid fa-file-pdf text-base text-rose-600" aria-hidden="true"></i>
+            <span class="text-[11px] mt-0.5 leading-none">ໃບພິມ A4</span>
         </button>
-        <button type="button" onclick="exportAllToExcel()" class="flex-1 flex flex-col items-center py-1 text-emerald-600 font-semibold">
-            <i class="fa-solid fa-file-excel text-base"></i>
-            <span class="text-[10px] mt-0.5">Excel</span>
+        <button type="button" onclick="exportAllToExcel()" class="flex-1 min-h-[52px] rounded-xl flex flex-col items-center justify-center py-1 text-emerald-700 font-semibold">
+            <i class="fa-solid fa-file-excel text-base text-emerald-600" aria-hidden="true"></i>
+            <span class="text-[11px] mt-0.5 leading-none">Excel</span>
         </button>
     </nav>
 
@@ -2015,8 +2115,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.0.6';
-        const KD_APP_BUILD = 206;
+        const KD_APP_VERSION = '2.1.0';
+        const KD_APP_BUILD = 210;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -6124,6 +6224,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             loadSignatureImageToCanvas('interviewer', rec.interviewerSig || '');
 
             calculateAgeAndValidity();
+            if (typeof setAllFormSectionsExpanded === 'function') setAllFormSectionsExpanded(true);
             switchMobileTab('scan');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast(`ໂຫຼດຂໍ້ມູນ ${rec.givenNames} ${rec.surname} ເພື່ອແກ້ໄຂ`, 'info');
@@ -6511,13 +6612,13 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             }
             const unassigned = savedRecords.filter(r => !(r.folderName || '').trim()).length;
             const pill = (key, label, icon, count, extra, active) => `
-                <button type="button" data-f="${kdEsc(key)}" onclick="openFolderView(this.dataset.f)"
-                    class="snap-start shrink-0 min-w-[132px] max-w-[180px] text-left rounded-xl border px-2.5 py-2 transition ${active ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-300' : 'border-slate-200 bg-white hover:bg-amber-50/50'}">
-                    <div class="flex items-center gap-1.5">
-                        <i class="fa-solid ${icon} ${active ? 'text-amber-500' : 'text-slate-400'}" aria-hidden="true"></i>
+                <button type="button" data-f="${kdEsc(key)}" onclick="openFolderView(this.dataset.f)" title="${kdEsc(label)}"
+                    class="snap-start shrink-0 min-h-[60px] min-w-[144px] max-w-[205px] text-left rounded-2xl border px-3 py-2.5 ${active ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-300 shadow-xs' : 'border-slate-200 bg-white hover:bg-amber-50/50'}">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <i class="fa-solid ${icon} ${active ? 'text-amber-500' : 'text-slate-400'} shrink-0" aria-hidden="true"></i>
                         <span class="text-xs font-bold text-slate-800 truncate">${kdEsc(label)}</span>
                     </div>
-                    <div class="text-[11px] font-bold text-slate-600 mt-0.5">${count} ຄົນ</div>
+                    <div class="text-xs sm:text-[11px] font-bold text-slate-600 mt-0.5">${count} ຄົນ</div>
                     ${extra}
                 </button>`;
             let html = pill('ALL', 'ທັງໝົດ', 'fa-layer-group', savedRecords.length, '', currentFolderView === 'ALL');
@@ -6739,36 +6840,41 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 }
 
                 return `
-                    <div class="border ${isSel ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-300' : 'border-slate-200 bg-slate-50/70'} rounded-xl p-2.5 hover:bg-white transition space-y-2">
+                    <div class="border ${isSel ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-300' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 hover:bg-white transition space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0">
-                                <div class="w-10 h-10 rounded-lg bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-                                    ${r.workerPhoto ? `<img src="${r.workerPhoto}" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400"></i>`}
+                                <label class="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 -ml-2 sm:ml-0 flex items-center justify-center cursor-pointer shrink-0" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ">
+                                    <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                </label>
+                                <div class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/80">
+                                    ${r.workerPhoto ? `<img src="${r.workerPhoto}" alt="${kdEsc(r.givenNames || 'Worker')}" loading="lazy" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        <button type="button" onclick="openEditQueueModal('${r.id}')" class="bg-blue-600 hover:bg-indigo-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer transition" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ">${r.queueNo || 'Q-001'} <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-80"></i></button>
+                                        <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[28px] sm:min-h-0 bg-blue-600 hover:bg-indigo-700 text-white text-[11px] sm:text-[10px] font-bold px-2 py-0.5 rounded-lg cursor-pointer" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ">${r.queueNo || 'Q-001'} <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-85" aria-hidden="true"></i></button>
                                         <span class="font-bold text-xs text-slate-900 truncate">${r.givenNames} ${r.surname}</span>
-                                        ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-heart mr-0.5"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
+                                        ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-heart mr-0.5" aria-hidden="true"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
                                     </div>
-                                    <p class="text-[11px] text-slate-600 truncate">${r.laoFullname || '-'} | <strong class="text-slate-800">${r.passportNo}</strong> | ເສື້ອ: <strong>${r.shirtSize || 'M'}</strong></p>
-                                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[10px] font-semibold">
-                                        ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full max-w-[150px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
-                                        ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
+                                    <p class="text-xs sm:text-[11px] text-slate-600 truncate mt-0.5">${r.laoFullname || '-'} | <strong class="text-slate-800">${r.passportNo}</strong> | ເສື້ອ: <strong>${r.shirtSize || 'M'}</strong></p>
+                                    <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-semibold">
+                                        ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full max-w-[160px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
+                                        ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
                                         <span class="text-slate-500"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${formatDateDDMMYYYY(r.interviewDate || r.createdDate || (r.timestamp ? new Date(r.timestamp) : ''))}</span>
                                     </div>
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badgeClass}">${statusShort}</span>
+                            <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badgeClass}">${statusShort}</span>
                         </div>
-                        <div class="flex items-center justify-between pt-1 border-t border-slate-200/80 text-[11px]">
-                            <span class="text-slate-500 truncate">${r.destinationCountry || '-'}</span>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="openEditQueueModal('${r.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded-lg" title="ຍ້າຍ / ສະຫຼັບຄິວ">ຍ້າຍຄິວ</button>
-                                <button type="button" onclick="viewRecordPDF('${r.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-2 py-1 rounded-lg">PDF</button>
-                                <button type="button" onclick="editRecord('${r.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded-lg">ແກ້ໄຂ</button>
-                                ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteRecord('${r.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 py-1" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-[11px]">
+                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                <span class="text-slate-600 font-medium truncate"><i class="fa-solid fa-earth-asia text-slate-400 mr-1 sm:hidden" aria-hidden="true"></i>${r.destinationCountry || '-'}</span>
+                                ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="sm:hidden min-w-[38px] min-h-[38px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
+                            </div>
+                            <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto shrink-0">
+                                <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 sm:border-0 text-indigo-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[11px]" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
+                                <button type="button" onclick="viewRecordPDF('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-rose-50 hover:bg-rose-100 border border-rose-200/80 sm:border-0 text-rose-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-file-pdf text-[11px]" aria-hidden="true"></i><span>PDF</span></button>
+                                <button type="button" onclick="editRecord('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-blue-50 hover:bg-blue-100 border border-blue-200/80 sm:border-0 text-blue-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-pen-to-square text-[11px]" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
+                                ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="hidden sm:inline-flex text-slate-400 hover:text-rose-600 px-1.5 py-1 items-center justify-center" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
                             </div>
                         </div>
                     </div>
@@ -6781,20 +6887,153 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const recSec = document.getElementById('tabRecordsSection');
             const navScan = document.getElementById('mobNavScan');
             const navRec = document.getElementById('mobNavRecords');
+            const quickSaveBar = document.getElementById('mobileQuickSaveBar');
             if (!scanSec || !recSec) return;
 
             if (tab === 'records') {
                 scanSec.classList.add('hidden', 'lg:block');
                 recSec.classList.remove('hidden');
-                navRec.classList.add('text-blue-600', 'font-bold');
-                navScan.classList.remove('text-blue-600', 'font-bold');
+                if (navRec) {
+                    navRec.classList.add('text-[#118a3f]', 'bg-emerald-50', 'font-bold');
+                    navRec.classList.remove('text-slate-500');
+                }
+                if (navScan) {
+                    navScan.classList.remove('text-[#118a3f]', 'bg-emerald-50', 'font-bold');
+                    navScan.classList.add('text-slate-500');
+                }
+                if (quickSaveBar) quickSaveBar.classList.add('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 recSec.classList.add('hidden', 'lg:block');
                 scanSec.classList.remove('hidden');
-                navScan.classList.add('text-blue-600', 'font-bold');
-                navRec.classList.remove('text-blue-600', 'font-bold');
+                if (navScan) {
+                    navScan.classList.add('text-[#118a3f]', 'bg-emerald-50', 'font-bold');
+                    navScan.classList.remove('text-slate-500');
+                }
+                if (navRec) {
+                    navRec.classList.remove('text-[#118a3f]', 'bg-emerald-50', 'font-bold');
+                    navRec.classList.add('text-slate-500');
+                }
+                if (quickSaveBar) quickSaveBar.classList.remove('hidden');
             }
         }
+
+        // ==========================================
+        // MOBILE-FIRST (70% PHONE / 30% PC) UX HELPERS (v2.1.0)
+        // ==========================================
+        function toggleFormSection(headerEl) {
+            if (!headerEl) return;
+            const sec = headerEl.closest('section');
+            const body = sec ? sec.querySelector('.kd-sec-body') : null;
+            if (!body) return;
+            const isExpanded = headerEl.getAttribute('aria-expanded') !== 'false';
+            if (isExpanded) {
+                body.classList.add('hidden');
+                headerEl.setAttribute('aria-expanded', 'false');
+            } else {
+                body.classList.remove('hidden');
+                headerEl.setAttribute('aria-expanded', 'true');
+                // Re-sync signature canvas dimensions if Section 5 was just expanded
+                if (sec.dataset.formSec === '5' && typeof initSignaturePads === 'function') {
+                    setTimeout(() => {
+                        ['workerSigCanvas', 'interviewerSigCanvas'].forEach(cid => {
+                            const c = document.getElementById(cid);
+                            if (c && !c.width) { c.width = 400; c.height = 130; }
+                        });
+                    }, 30);
+                }
+            }
+        }
+
+        function setAllFormSectionsExpanded(expand) {
+            document.querySelectorAll('#tabScanSection section[data-form-sec]').forEach(sec => {
+                const header = sec.querySelector('.kd-sec-header');
+                const body = sec.querySelector('.kd-sec-body');
+                if (!header || !body) return;
+                if (expand) {
+                    body.classList.remove('hidden');
+                    header.setAttribute('aria-expanded', 'true');
+                } else {
+                    // Keep Section 1 (Scanner) open when folding on mobile unless explicitly toggled individually
+                    if (sec.dataset.formSec === '1') {
+                        body.classList.remove('hidden');
+                        header.setAttribute('aria-expanded', 'true');
+                    } else {
+                        body.classList.add('hidden');
+                        header.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+        }
+
+        function initResponsiveFormSections() {
+            const isMobile = window.innerWidth < 1024;
+            const isEditing = !!(document.getElementById('editingRecordId')?.value || '').trim();
+            if (isMobile && !isEditing) {
+                // On mobile (70% usage): keep Sections 1–3 open upfront; fold Sections 4–5 until tapped so form feels fast & focused!
+                document.querySelectorAll('#tabScanSection section[data-form-sec]').forEach(sec => {
+                    const num = Number(sec.dataset.formSec || 0);
+                    const header = sec.querySelector('.kd-sec-header');
+                    const body = sec.querySelector('.kd-sec-body');
+                    if (!header || !body) return;
+                    if (num >= 4) {
+                        body.classList.add('hidden');
+                        header.setAttribute('aria-expanded', 'false');
+                    } else {
+                        body.classList.remove('hidden');
+                        header.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            } else {
+                // On PC / Desktop (30% usage): keep ALL 5 sections expanded!
+                setAllFormSectionsExpanded(true);
+            }
+            // Auto-expand any collapsed section if browser native required-field validation triggers inside it
+            const formEl = document.getElementById('workerForm');
+            if (formEl && !formEl.dataset.accordionInvalidWired) {
+                formEl.dataset.accordionInvalidWired = '1';
+                formEl.addEventListener('invalid', (ev) => {
+                    const sec = ev.target && ev.target.closest ? ev.target.closest('section[data-form-sec]') : null;
+                    if (sec) {
+                        const header = sec.querySelector('.kd-sec-header');
+                        const body = sec.querySelector('.kd-sec-body');
+                        if (body && body.classList.contains('hidden')) {
+                            body.classList.remove('hidden');
+                            if (header) header.setAttribute('aria-expanded', 'true');
+                        }
+                    }
+                }, true);
+            }
+        }
+
+        function toggleMobileHeaderMoreMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById('mobileHeaderMoreMenu');
+            const btn = document.getElementById('mobileHeaderMoreBtn');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+
+        function closeMobileHeaderMoreMenu() {
+            const menu = document.getElementById('mobileHeaderMoreMenu');
+            const btn = document.getElementById('mobileHeaderMoreBtn');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (ev) => {
+            const menu = document.getElementById('mobileHeaderMoreMenu');
+            const btn = document.getElementById('mobileHeaderMoreBtn');
+            if (!menu || menu.classList.contains('hidden')) return;
+            if (!menu.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
+                closeMobileHeaderMoreMenu();
+            }
+        });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') closeMobileHeaderMoreMenu();
+        });
 
         // ==========================================
         // PDF PREVIEW, EXPORT PDF & POWERPOINT
@@ -8383,6 +8622,9 @@ Output ONLY the retouched 3:4 studio portrait image.`;
 
             if (typeof applyRolePermissionsUI === 'function') {
                 applyRolePermissionsUI();
+            }
+            if (typeof initResponsiveFormSections === 'function') {
+                initResponsiveFormSections();
             }
             if (typeof window.startCloudRoomListener === 'function') {
                 // Force a full reconcile (since=0) on initial page load so existing logged-in PCs immediately pull folders & records!
