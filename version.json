@@ -1,6 +1,6 @@
 {
-  "version": "2.3.0",
-  "build": 230,
-  "releasedAt": "2026-12-24T10:44:00+07:00",
-  "notes": "Apps Script v7: per-worker Google Drive subfolders (PAxxxx_NAME / NO_PASSPORT_QUEUE_NAME / [DELETED]_), automatic batch reorganization of all existing 400+ photos without breaking links, and WorkerFolderLink column in Google Sheets"
+  "version": "2.3.1",
+  "build": 231,
+  "releasedAt": "2026-12-24T10:57:00+07:00",
+  "notes": "Fix Microsoft Edge Tracking Prevention blocking Google Apps Script 302 redirect by using credentials: 'omit' CORS requests"
 }
