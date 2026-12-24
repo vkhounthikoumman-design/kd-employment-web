@@ -2219,8 +2219,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.2.0';
-        const KD_APP_BUILD = 220;
+        const KD_APP_VERSION = '2.2.1';
+        const KD_APP_BUILD = 221;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2491,20 +2491,29 @@
 
         const recentlySavedLocalAt = new Map();
         const latestLocalRecordCache = new Map();
+        let nextOutboxRetryAt = 0;
+        let outboxRetryTimer = null;
 
-        window.flushSyncOutbox = async function() {
+        window.flushSyncOutbox = async function(forceNow = false) {
             const { sheetUrl, roomId } = getSyncConfig();
             if (!sheetUrl || !navigator.onLine || isFlushingOutbox) return;
+            if (!forceNow && nextOutboxRetryAt && Date.now() < nextOutboxRetryAt) return;
             let list = readOutbox();
             if (!list.length) return;
 
+            clearTimeout(outboxRetryTimer);
             isFlushingOutbox = true;
             updateCloudUI('syncing', `ກຳລັງສົ່ງ ${list.length} ລາຍການຂຶ້ນ Google Sheets & Drive...`);
-            const syncProcId = 'sync_' + Date.now();
-            if (window.kdProcess) window.kdProcess.start(syncProcId, { title: 'ກຳລັງ Sync ຂໍ້ມູນຂຶ້ນ Cloud', detail: `ກຳລັງສົ່ງ ${list.length} ລາຍການ`, where: `IndexedDB → Google Sheets (${roomId})`, progress: 30 });
+            // Use a stable proc ID per batch so retries don't spam the Activity Log!
+            const syncProcId = 'sync_outbox_active';
+            if (window.kdProcess && (forceNow || !nextOutboxRetryAt)) {
+                window.kdProcess.start(syncProcId, { title: 'ກຳລັງ Sync ຂໍ້ມູນຂຶ້ນ Cloud', detail: `ກຳລັງສົ່ງ ${list.length} ລາຍການ`, where: `IndexedDB → Google Sheets (${roomId})`, progress: 30 });
+            }
             let hadError = false;
+            let lastFailedLabel = '';
             try {
                 for (const item of [...list]) {
+                    lastFailedLabel = item.id || '';
                     if (item.op === 'delete') {
                         await postToGoogleSheet({ action: 'delete', roomId, id: item.id });
                     } else {
@@ -2515,6 +2524,7 @@
                         }
                         if (!rec) rec = latestLocalRecordCache.get(item.id) || (window.savedRecords || []).find(r => r.id === item.id);
                         if (!rec) { writeOutbox(readOutbox().filter(x => x.id !== item.id)); continue; }
+                        lastFailedLabel = rec.queueNo || rec.id || '';
 
                         const payload = await preparePayloadWithOptimizedImages(rec, roomId);
                         const res = await postToGoogleSheet({ action: 'upsert', roomId, record: payload });
@@ -2546,21 +2556,31 @@
                     writeOutbox(readOutbox().filter(x => !(x.id === item.id && x.queuedAt === item.queuedAt)));
                 }
                 syncRetryDelay = SYNC_CFG.retryBaseMs;
+                nextOutboxRetryAt = 0;
                 lastSyncOkAt = Date.now();
                 updateCloudUI('online', `ເຊື່ອມຕໍ່ Google Sheets & Drive ສຳເລັດ (ຫ້ອງ: ${roomId})`);
                 if (window.kdProcess) window.kdProcess.done(syncProcId, { title: 'Sync ຂໍ້ມູນສຳເລັດ', detail: `ສົ່ງຂໍ້ມູນ ${list.length} ລາຍການແລ້ວ`, where: `Google Sheets & Drive (${roomId})` });
             } catch (e) {
                 hadError = true;
+                const errMsg = (e && e.message) ? String(e.message).slice(0, 80) : 'ການເຊື່ອມຕໍ່ຂັດຂ້ອງ';
                 console.warn('Sheet push error (queued for retry):', e);
-                updateCloudUI('offline', `ລໍຖ້າສົ່ງໃໝ່ (${readOutbox().length} ລາຍການ)`);
-                if (window.kdProcess) window.kdProcess.error(syncProcId, { title: 'Sync ລໍຖ້າສົ່ງໃໝ່', detail: `ເກັບໄວ້ໃນເຄື່ອງແລ້ວ (${readOutbox().length} ລາຍການ)`, where: 'IndexedDB (ຈະສົ່ງເມື່ອມີເນັດ)' });
-                setTimeout(() => window.flushSyncOutbox(), syncRetryDelay);
+                updateCloudUI('offline', `ລໍຖ້າສົ່ງໃໝ່ (${readOutbox().length} ລາຍການ • ${errMsg})`);
+                nextOutboxRetryAt = Date.now() + syncRetryDelay;
+                const retrySecs = Math.round(syncRetryDelay / 1000);
+                if (window.kdProcess) {
+                    window.kdProcess.error(syncProcId, {
+                        title: `Sync ລໍຖ້າສົ່ງໃໝ່ (${retrySecs}s)`,
+                        detail: `${lastFailedLabel ? lastFailedLabel + ' • ' : ''}${errMsg}`,
+                        where: `IndexedDB (${readOutbox().length} ລາຍການຄ້າງ)`
+                    });
+                }
+                outboxRetryTimer = setTimeout(() => window.flushSyncOutbox(false), syncRetryDelay);
                 syncRetryDelay = Math.min(syncRetryDelay * 2, SYNC_CFG.retryMaxMs);
             } finally {
                 isFlushingOutbox = false;
                 // If new edits were queued while we were uploading, flush them immediately
                 if (!hadError && readOutbox().length > 0 && navigator.onLine) {
-                    setTimeout(() => window.flushSyncOutbox(), 150);
+                    setTimeout(() => window.flushSyncOutbox(true), 150);
                 }
             }
         };
@@ -2570,10 +2590,11 @@
             latestLocalRecordCache.set(rec.id, { ...rec });
             recentlySavedLocalAt.set(rec.id, Date.now());
             enqueueSyncOp('upsert', rec.id);
+            nextOutboxRetryAt = 0;
             const { sheetUrl } = getSyncConfig();
             if (!sheetUrl) { updateCloudUI('disconnected', 'ຍັງບໍ່ທັນໄດ້ໃສ່ລິ້ງ Google Sheets (ເກັບຂໍ້ມູນສະເພາະເຄື່ອງນີ້)'); return; }
             if (!navigator.onLine) { updateCloudUI('offline', 'ບໍ່ມີເນັດ - ບັນທຶກໄວ້ໃນເຄື່ອງແລ້ວ (ຈະ Sync ເມື່ອມີເນັດ)'); return; }
-            await window.flushSyncOutbox();
+            await window.flushSyncOutbox(true);
         };
 
         window.deleteSingleRecordFromCloud = async function(id) {
@@ -2762,7 +2783,7 @@
             const delay = document.hidden ? SYNC_CFG.pollHiddenMs : SYNC_CFG.pollVisibleMs;
             googleSheetPollTimer = setTimeout(async () => {
                 if (navigator.onLine) {
-                    if (readOutbox().length) await window.flushSyncOutbox();
+                    if (readOutbox().length && Date.now() >= nextOutboxRetryAt) await window.flushSyncOutbox(false);
                     await window.pullFromGoogleSheetsNow(true);
                 }
                 scheduleNextSyncPoll();
