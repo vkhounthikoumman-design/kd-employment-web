@@ -2219,8 +2219,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.2.1';
-        const KD_APP_BUILD = 221;
+        const KD_APP_VERSION = '2.2.2';
+        const KD_APP_BUILD = 222;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2322,6 +2322,9 @@
         async function preparePayloadWithOptimizedImages(rec, roomId) {
             const copy = sanitizeRecordForCloud(rec, true);
             copy.roomId = roomId;
+            if (String(copy.id || '').startsWith('__KD_META_')) {
+                return copy;
+            }
             copy.workerPhoto = await recompressBase64ForCloud(copy.workerPhoto, 600, 0.85);
             copy.passportImg = await recompressBase64ForCloud(copy.passportImg, 900, 0.74);
 
@@ -2531,19 +2534,20 @@
                         if (res && (res.updatedAt || res.record)) {
                             if (res.updatedAt) rec._updatedAt = res.updatedAt;
                             // Adopt Drive https:// URLs returned by server (without losing high-res local pages on v2!)
-                            if (res.record && typeof res.record === 'object') {
+                            if (res.record && typeof res.record === 'object' && !String(rec.id || '').startsWith('__KD_META_')) {
                                 ['workerPhoto', 'passportImg', 'interviewDayImg', 'familyBookImg', 'landTitleImg', 'facebookImg'].forEach(k => {
                                     if (typeof res.record[k] === 'string' && res.record[k].startsWith('http')) {
                                         rec[k] = res.record[k];
                                     }
                                 });
-                                if (Array.isArray(res.record.familyBookImgs) && res.record.familyBookImgs.length === (rec.familyBookImgs || []).length) {
-                                    rec.familyBookImgs = rec.familyBookImgs.map((localImg, idx) => {
+                                const localFbArr = Array.isArray(rec.familyBookImgs) ? rec.familyBookImgs : [];
+                                if (Array.isArray(res.record.familyBookImgs) && localFbArr.length > 0 && res.record.familyBookImgs.length === localFbArr.length) {
+                                    rec.familyBookImgs = localFbArr.map((localImg, idx) => {
                                         const srvImg = res.record.familyBookImgs[idx];
                                         return (typeof srvImg === 'string' && srvImg.startsWith('http')) ? srvImg : localImg;
                                     });
-                                } else if (typeof rec.familyBookImg === 'string' && rec.familyBookImg.startsWith('http') && Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length > 0) {
-                                    rec.familyBookImgs[0] = rec.familyBookImg;
+                                } else if (typeof rec.familyBookImg === 'string' && rec.familyBookImg.startsWith('http') && localFbArr.length > 0) {
+                                    rec.familyBookImgs = [rec.familyBookImg, ...localFbArr.slice(1)];
                                 }
                             }
                             if (typeof window.saveRecordToLocalOnly === 'function') {
