@@ -1,6 +1,6 @@
 {
-  "version": "2.2.4",
-  "build": 224,
-  "releasedAt": "2026-12-24T10:21:00+07:00",
-  "notes": "Self-heal Sync credentials after v6 upgrade, fix stuck Syncing state, and auto-fetch exact 98-worker Master Sheet & Drive URLs"
+  "version": "2.3.0",
+  "build": 230,
+  "releasedAt": "2026-12-24T10:44:00+07:00",
+  "notes": "Apps Script v7: per-worker Google Drive subfolders (PAxxxx_NAME / NO_PASSPORT_QUEUE_NAME / [DELETED]_), automatic batch reorganization of all existing 400+ photos without breaking links, and WorkerFolderLink column in Google Sheets"
 }

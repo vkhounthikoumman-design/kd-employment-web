@@ -1931,15 +1931,15 @@
                 <input type="url" id="googleSheetWebhookInput" placeholder="ວາງລິ້ງ https://script.google.com/macros/s/..../exec" class="w-full px-3 py-2 text-xs border border-emerald-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 
                 <div id="googleSheetGuideBox" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 space-y-2 text-[11px] text-slate-700">
-                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v6 (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026):</p>
+                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v7 (ແຍກໂຟລເດີຍ່ອຍແຮງງານແຕ່ລະຄົນ PAxxxx_NAME + ຖັນ WorkerFolderLink):</p>
                     <ol class="list-decimal pl-4 space-y-1">
                         <li>ເປີດ <strong>Google Sheets ໄຟລ໌ແມ່</strong> -> ກົດເມນູ <strong>Extensions (ส่วนขยาย)</strong> -> <strong>Apps Script</strong>.</li>
-                        <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"Copy ໂຄ້ດ Apps Script v6"</strong> ດ້ານລຸ່ມໄປວາງໃສ່ ແລ້ວກົດ Save.</li>
-                        <li>ເລືອກຟັງຊັນ <strong>migrateNow</strong> ດ້ານເທິງ ແລ້ວກົດ <strong>Run (เรียกใช้)</strong> 1 ຄັ້ງ ເພື່ອອະນຸຍາດສິດ Google Drive & ປ່ຽນຊື່ອັດຕະໂນມັດ.</li>
+                        <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"1) Copy ໂຄ້ດ v7"</strong> ດ້ານລຸ່ມໄປວາງໃສ່ ແລ້ວກົດ Save (💾).</li>
                         <li>ກົດ <strong>Deploy -> Manage deployments -> ຮູບສໍ (✏️) -> New version -> Deploy</strong>.</li>
+                        <li>ກັບມາໜ້າເວັບນີ້ ແລ້ວກົດປຸ່ມສີສົ້ມ <strong>"2) ຈັດໂຟລເດີຍ່ອຍແຮງງານທັງໝົດ"</strong> 1 ຄັ້ງ.</li>
                     </ol>
                     <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-lg">
-                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v6 (Drive & Sheet 24-12-2026)
+                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v7 (ແຍກໂຟລເດີຍ່ອຍລາຍຄົນ)
                     </button>
                 </div>
             </div>
@@ -1968,9 +1968,10 @@
                     <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">ກຳລັງກວດສອບເວີຊັນ...</span>
                 </div>
                 <div class="bg-white border border-amber-200 rounded-lg p-2 text-[11px] text-slate-700 space-y-1 leading-snug">
-                    <div class="break-all"><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຮູບ & ເອກະສານໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">Drive_KD_database_001_24-12-2026</strong></div>
+                    <div class="break-all"><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຫຼັກໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">Drive_KD_database_001_24-12-2026</strong></div>
+                    <div class="break-all"><i class="fa-solid fa-folder-tree text-indigo-600 mr-1"></i>ໂຟລເດີຍ່ອຍແຕ່ລະຄົນ: <strong class="text-indigo-800">PA0551110_NAMFON_SY_AKHASONE</strong> <span class="text-slate-500">(+ ຖັນ WorkerFolderLink)</span></div>
                     <div class="break-all"><i class="fa-solid fa-table text-green-700 mr-1"></i>ໄຟລ໌ & ແທັບ Google Sheets: <strong id="dbSheetNameDisplay" class="text-green-800">Sheet_KD_database_001_24-12-2026</strong></div>
-                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ຫາກຍັງເປັນ v2 ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ໃນ Google Sheet ແລ້ວກົດປຸ່ມ "2) ປ່ຽນຊື່ & ຈັດລະບຽບ" ດ້ານລຸ່ມ 1 ຄັ້ງ.</div>
+                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ກົດປຸ່ມ "1) Copy ໂຄ້ດ v7" ໄປວາງ & Deploy New Version ໃນ Apps Script ແລ້ວກົດປຸ່ມ "2) ຈັດໂຟລເດີຍ່ອຍລາຍຄົນ" ດ້ານລຸ່ມ 1 ຄັ້ງ ເພື່ອຍ້າຍຮູບເກົ່າທັງ 400+ ຮູບເຂົ້າໂຟລເດີຂອງແຕ່ລະຄົນອັດຕະໂນມັດ.</div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/search?q=Drive_KD_database_001_24-12-2026" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm text-center">
@@ -1982,10 +1983,10 @@
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="copyGoogleAppsScriptCode()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
-                        <i class="fa-solid fa-copy mr-1"></i>1) Copy ໂຄ້ດ v6
+                        <i class="fa-solid fa-copy mr-1"></i>1) Copy ໂຄ້ດ v7
                     </button>
-                    <button type="button" onclick="triggerCloudDatabaseMigration()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>2) ປ່ຽນຊື່ Drive & Sheet (24-12-2026)
+                    <button type="button" id="triggerOrganizeWorkersBtn" onclick="triggerCloudDatabaseMigration()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
+                        <i class="fa-solid fa-folder-tree mr-1"></i>2) ຈັດໂຟລເດີຍ່ອຍລາຍຄົນ (v7)
                     </button>
                 </div>
             </div>
@@ -2219,8 +2220,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.2.4';
-        const KD_APP_BUILD = 224;
+        const KD_APP_VERSION = '2.3.0';
+        const KD_APP_BUILD = 230;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -2553,6 +2554,12 @@
                             if (res.updatedAt) rec._updatedAt = res.updatedAt;
                             // Adopt Drive https:// URLs returned by server (without losing high-res local pages on v2!)
                             if (res.record && typeof res.record === 'object' && !String(rec.id || '').startsWith('__KD_META_')) {
+                                if (typeof res.record.workerFolderUrl === 'string' && res.record.workerFolderUrl) {
+                                    rec.workerFolderUrl = res.record.workerFolderUrl;
+                                }
+                                if (typeof res.record.workerFolderId === 'string' && res.record.workerFolderId) {
+                                    rec.workerFolderId = res.record.workerFolderId;
+                                }
                                 ['workerPhoto', 'passportImg', 'interviewDayImg', 'familyBookImg', 'landTitleImg', 'facebookImg'].forEach(k => {
                                     if (typeof res.record[k] === 'string' && res.record[k].startsWith('http')) {
                                         rec[k] = res.record[k];
@@ -2835,7 +2842,7 @@
                             }).catch(() => {});
                     }
                     if (typeof refreshDatabaseDirectLinks === 'function') refreshDatabaseDirectLinks();
-                    const verTag = detectedSheetVersion >= 6 ? `⚡ Master v6 (${KD_TARGET_SHEET_NAME})` : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v6 ໃນຕັ້ງຄ່າ Sync)')));
+                    const verTag = detectedSheetVersion >= 7 ? `⚡ Master v7 (ແຍກໂຟລເດີລາຍຄົນ)` : (detectedSheetVersion >= 6 ? `⚡ Master v6 (${KD_TARGET_SHEET_NAME})` : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v7 ໃນຕັ້ງຄ່າ Sync)'))));
                     const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     lastSyncOkAt = Date.now();
                     updateCloudUI('online', `ຖານຂໍ້ມູນແມ່ (${verTag} • ${roomId}) • ອັບເດດ ${nowTime}`);
@@ -3547,7 +3554,7 @@
         function refreshDatabaseDirectLinks() {
             const srvFolder = localStorage.getItem('kd_server_folder_name') || '';
             const srvSheet = localStorage.getItem('kd_server_sheet_name') || '';
-            const isNamedLatest = detectedSheetVersion >= 6 && (!srvFolder || srvFolder === KD_TARGET_DRIVE_FOLDER);
+            const isPerWorkerV7 = detectedSheetVersion >= 7 && (!srvFolder || srvFolder === KD_TARGET_DRIVE_FOLDER);
             const fUrl = localStorage.getItem('kd_db01_folder_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? KD_TARGET_DRIVE_FOLDER : 'Passport_Worker_Photos')}`;
             const sUrl = localStorage.getItem('kd_db1_sheet_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? KD_TARGET_SHEET_NAME : 'type:spreadsheet')}`;
             const fBtn = document.getElementById('db01FolderLinkBtn');
@@ -3558,61 +3565,136 @@
             const warnEl = document.getElementById('dbLegacyWarningText');
             if (fBtn) fBtn.href = fUrl;
             if (sBtn) sBtn.href = sUrl;
-            if (fDisp) fDisp.textContent = detectedSheetVersion >= 6 ? (srvFolder || KD_TARGET_DRIVE_FOLDER) : `${KD_TARGET_DRIVE_FOLDER} (ປັດຈຸບັນໃນ Drive ຍັງເປັນຊື່ເກົ່າ v2 — ລໍຖ້າອັບເກຣດ v6)`;
-            if (sDisp) sDisp.textContent = detectedSheetVersion >= 6 ? (srvSheet || KD_TARGET_SHEET_NAME) : `${KD_TARGET_SHEET_NAME} (ປັດຈຸບັນໃນ Sheet ຍັງເປັນຊື່ເກົ່າ v2 — ລໍຖ້າອັບເກຣດ v6)`;
+            if (fDisp) fDisp.textContent = detectedSheetVersion >= 6 ? (srvFolder || KD_TARGET_DRIVE_FOLDER) : `${KD_TARGET_DRIVE_FOLDER} (ລໍຖ້າອັບເກຣດ v7)`;
+            if (sDisp) sDisp.textContent = detectedSheetVersion >= 6 ? (srvSheet || KD_TARGET_SHEET_NAME) : `${KD_TARGET_SHEET_NAME} (ລໍຖ້າອັບເກຣດ v7)`;
             if (vBadge) {
-                vBadge.textContent = isNamedLatest
-                    ? `✅ Master v6 • ${KD_TARGET_DRIVE_FOLDER}`
-                    : `⚠️ Server v${detectedSheetVersion || 2} (ກົດ Copy v6 ເພື່ອປ່ຽນຊື່ໃໝ່)`;
-                vBadge.className = isNamedLatest
+                vBadge.textContent = isPerWorkerV7
+                    ? `✅ Master v7 • ແຍກໂຟລເດີລາຍຄົນແລ້ວ`
+                    : `⚠️ Server v${detectedSheetVersion || 2} (ກົດ Copy v7 ເພື່ອແຍກໂຟລເດີລາຍຄົນ)`;
+                vBadge.className = isPerWorkerV7
                     ? 'text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full'
                     : 'text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full';
             }
             if (warnEl) {
-                warnEl.classList.toggle('hidden', isNamedLatest);
+                warnEl.classList.toggle('hidden', isPerWorkerV7);
             }
         }
 
+        let isOrganizingWorkerFolders = false;
         async function triggerCloudDatabaseMigration() {
+            if (isOrganizingWorkerFolders) {
+                showToast('⏳ ລະບົບກຳລັງຈັດໂຟລເດີຍ່ອຍແຮງງານຢູ່ ກະລຸນາລໍຖ້າຈົນຄົບ 100%...', 'info');
+                return;
+            }
             const sheetUrl = (document.getElementById('googleSheetWebhookInput')?.value || localStorage.getItem('lao_google_sheet_url') || '').trim();
             if (!sheetUrl) {
                 showToast('ກະລຸນາໃສ່ລິ້ງ Google Apps Script ກ່ອນ', 'warning');
                 return;
             }
             const auth = getSessionAuthPair();
-            const migProcId = 'mig_' + Date.now();
-            if (window.kdProcess) window.kdProcess.start(migProcId, { title: 'ກຳລັງປ່ຽນຊື່ Google Drive & Sheets', detail: `${KD_TARGET_DRIVE_FOLDER} / ${KD_TARGET_SHEET_NAME}`, where: 'Google Drive & Google Sheets API', progress: 40 });
-            showToast(`⏳ ກຳລັງປ່ຽນຊື່ & ຈັດລະບຽບເຂົ້າ ${KD_TARGET_DRIVE_FOLDER}...`, 'info');
+            const migBtn = document.getElementById('triggerOrganizeWorkersBtn');
+            const origBtnHtml = migBtn ? migBtn.innerHTML : '';
+            if (migBtn) {
+                migBtn.disabled = true;
+                migBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>ກຳລັງຈັດໂຟລເດີ...';
+            }
+            isOrganizingWorkerFolders = true;
+            const migProcId = 'mig_v7_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(migProcId, { title: 'ກຳລັງສ້າງໂຟລເດີຍ່ອຍແຮງງານແຕ່ລະຄົນ (v7)', detail: 'ກຳລັງເລີ່ມຈັດລະບຽບຮູບເຂົ້າໂຟລເດີ PAxxxx_NAME...', where: `Google Drive (${KD_TARGET_DRIVE_FOLDER})`, progress: 8 });
+            showToast(`⏳ ກຳລັງສ້າງໂຟລເດີຍ່ອຍລາຍຄົນ & ຍ້າຍຮູບເຂົ້າໂຟລເດີຂອງແຕ່ລະຄົນ...`, 'info');
             try {
-                const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=migrate&u=${encodeURIComponent(auth.u)}&p=${encodeURIComponent(auth.p)}&_t=${Date.now()}`;
-                let resJson = null;
-                try {
-                    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-                    if (res.ok) resJson = await res.json();
-                } catch (e) {}
-                if (!resJson) resJson = await jsonpGetSheet(url);
-                if (resJson && resJson.status === 'migrated') {
-                    detectedSheetVersion = Number(resJson.version) || 6;
-                    if (resJson.folderName) localStorage.setItem('kd_server_folder_name', resJson.folderName);
-                    if (resJson.sheetName) localStorage.setItem('kd_server_sheet_name', resJson.sheetName);
-                    if (resJson.folderUrl) localStorage.setItem('kd_db01_folder_url', resJson.folderUrl);
-                    if (resJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', resJson.sheetUrl);
+                let cursor = 1;
+                let totalMovedFiles = 0;
+                let totalOrganizedWorkers = 0;
+                let safetyLoops = 0;
+                let finalRes = null;
+
+                while (safetyLoops < 30) {
+                    safetyLoops++;
+                    const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=organizeWorkers&cursor=${cursor}&limit=16&u=${encodeURIComponent(auth.u)}&p=${encodeURIComponent(auth.p)}&_t=${Date.now()}`;
+                    let resJson = null;
+                    try {
+                        const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+                        if (res.ok) resJson = await res.json();
+                    } catch (e) {}
+                    if (!resJson) resJson = await jsonpGetSheet(url);
+
+                    if (!resJson) {
+                        throw new Error('ບໍ່ໄດ້ຮັບສັນຍານຕອບກັບຈາກ Google Apps Script');
+                    }
+                    if (resJson.status === 'unauthorized') {
+                        if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ບໍ່ໄດ້ຮັບອະນຸຍາດ', detail: 'ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ໃໝ່', where: 'Google Sheets API' });
+                        showToast('🔒 ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ກ່ອນກົດຈັດໂຟລເດີ', 'warning');
+                        return;
+                    }
+                    if (resJson.status === 'forbidden') {
+                        if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ສະເພາະ Admin ເທົ່ານັ້ນ', detail: 'ບັນຊີ Staff ບໍ່ສາມາດຈັດໂຟລເດີ Drive ໄດ້', where: 'Google Sheets API' });
+                        showToast('🔒 ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຈັດລະບຽບຖານຂໍ້ມູນໄດ້', 'warning');
+                        return;
+                    }
+                    // Detect if user hasn't pasted/deployed v7 yet (v6 returns action=list records array for unknown action=organizeWorkers)
+                    if (Array.isArray(resJson.records) && Number(resJson.version || 0) < 7) {
+                        if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'Apps Script ຍັງເປັນ v6 ຢູ່', detail: 'ກະລຸນາກົດ "1) Copy ໂຄ້ດ v7" ໄປວາງ & Deploy New Version ກ່ອນ', where: 'Google Apps Script' });
+                        showToast('⚠️ ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v7" ໄປວາງ & Deploy New Version ໃນ Apps Script ກ່ອນກົດປຸ່ມນີ້!', 'warning');
+                        return;
+                    }
+                    if (resJson.status === 'error') {
+                        throw new Error(resJson.message || 'Server busy');
+                    }
+
+                    totalMovedFiles += Number(resJson.movedFilesInBatch || 0);
+                    totalOrganizedWorkers += Number(resJson.organizedInBatch || 0);
+                    finalRes = resJson;
+
+                    const doneRows = Number(resJson.completedRows || 0);
+                    const totRows = Math.max(1, Number(resJson.totalRows || 100));
+                    const pct = Math.min(98, Math.max(12, Math.round((doneRows / totRows) * 100)));
+                    if (migBtn) {
+                        migBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i>ຈັດແລ້ວ ${doneRows}/${totRows} ແຖວ (${pct}%)`;
+                    }
+                    if (window.kdProcess) {
+                        window.kdProcess.update(migProcId, {
+                            title: `ກຳລັງຈັດໂຟລເດີຍ່ອຍລາຍຄົນ (${pct}%)`,
+                            detail: `ຈັດແລ້ວ ${doneRows}/${totRows} ແຖວ • ຍ້າຍຮູບເຂົ້າໂຟລເດີແລ້ວ ${totalMovedFiles} ໄຟລ໌`,
+                            where: `Google Drive (${KD_TARGET_DRIVE_FOLDER})`,
+                            progress: pct
+                        });
+                    }
+
+                    if (resJson.done || resJson.status === 'migrated' || !resJson.nextCursor) {
+                        break;
+                    }
+                    cursor = Number(resJson.nextCursor);
+                }
+
+                if (finalRes) {
+                    detectedSheetVersion = Number(finalRes.version) || 7;
+                    if (finalRes.folderName) localStorage.setItem('kd_server_folder_name', finalRes.folderName);
+                    if (finalRes.sheetName) localStorage.setItem('kd_server_sheet_name', finalRes.sheetName);
+                    if (finalRes.folderUrl) localStorage.setItem('kd_db01_folder_url', finalRes.folderUrl);
+                    if (finalRes.sheetUrl) localStorage.setItem('kd_db1_sheet_url', finalRes.sheetUrl);
                     refreshDatabaseDirectLinks();
-                    if (window.kdProcess) window.kdProcess.done(migProcId, { title: 'ປ່ຽນຊື່ Drive & Sheets ສຳເລັດ!', detail: `${resJson.folderName} (${resJson.totalRows} ຄົນ)`, where: 'Google Drive & Google Sheets' });
-                    showToast(`✅ ສຳເລັດ! ໂຟລເດີ "${resJson.folderName || KD_TARGET_DRIVE_FOLDER}" & ຕາຕະລາງ "${resJson.sheetName || KD_TARGET_SHEET_NAME}" (${resJson.totalRows} ຄົນ)`, 'success');
-                } else if (resJson && resJson.status === 'unauthorized') {
-                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ບໍ່ໄດ້ຮັບອະນຸຍາດ', detail: 'ກະລຸນາເຂົ້າສູ່ລະບົບ Admin', where: 'Google Sheets API' });
-                    showToast('🔒 ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ກ່ອນກົດຍ້າຍຖານຂໍ້ມູນ', 'warning');
-                } else if (resJson && resJson.status === 'forbidden') {
-                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ສະເພາະ Admin ເທົ່ານັ້ນ', detail: 'ບັນຊີ Staff ບໍ່ສາມາດຍ້າຍຖານຂໍ້ມູນໄດ້', where: 'Google Sheets API' });
-                    showToast('🔒 ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຍ້າຍຖານຂໍ້ມູນໄດ້', 'warning');
-                } else {
-                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'Google Sheet ຍັງເປັນໂຄ້ດ v2 ເກົ່າ', detail: 'ກະລຸນາກົດ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ກ່ອນ', where: 'Google Apps Script' });
-                    showToast('⚠️ ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
+                    if (window.kdProcess) {
+                        window.kdProcess.done(migProcId, {
+                            title: 'ຈັດໂຟລເດີຍ່ອຍລາຍຄົນສຳເລັດ 100%!',
+                            detail: `ຈັດຄົບ ${totalOrganizedWorkers} ໂຟລເດີ • ຍ້າຍຮູບ ${totalMovedFiles} ໄຟລ໌ + ຖັນ WorkerFolderLink`,
+                            where: `Google Drive (${KD_TARGET_DRIVE_FOLDER})`
+                        });
+                    }
+                    showToast(`✅ ສຳເລັດ 100%! ຈັດໂຟລເດີຍ່ອຍແຮງງານຄົບ ${totalOrganizedWorkers} ໂຟລເດີ (ຍ້າຍຮູບ ${totalMovedFiles} ໄຟລ໌) + ເພີ່ມຖັນ WorkerFolderLink ໃນ Sheet ແລ້ວ!`, 'success');
+                    if (typeof window.resetSyncCursor === 'function') window.resetSyncCursor();
+                    if (typeof window.pullFromGoogleSheetsNow === 'function') window.pullFromGoogleSheetsNow(true, true);
                 }
             } catch (err) {
-                if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ຍັງບໍ່ໄດ້ອັບເດດ Apps Script v6', detail: 'ກະລຸນາວາງໂຄ້ດ v6 ໃນ Google Sheet ກ່ອນ', where: 'Google Apps Script' });
-                showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v6 ໃນ Google Sheet ກ່ອນ', 'warning');
+                const em = (err && err.message) ? err.message : 'ກະລຸນາວາງໂຄ້ດ v7 ໃນ Google Sheet ກ່ອນ';
+                if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ຈັດໂຟລເດີບໍ່ສຳເລັດ', detail: em, where: 'Google Apps Script' });
+                showToast(`⚠️ ${em}`, 'warning');
+            } finally {
+                isOrganizingWorkerFolders = false;
+                if (migBtn) {
+                    migBtn.disabled = false;
+                    migBtn.innerHTML = origBtnHtml || '<i class="fa-solid fa-folder-tree mr-1"></i>2) ຈັດໂຟລເດີຍ່ອຍລາຍຄົນ (v7)';
+                }
             }
         }
 
@@ -3695,16 +3777,16 @@
         }
 
         function copyGoogleAppsScriptCode() {
-            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v6 - Master Auth + Cloud Folder Sync + Drive_KD_database_001_24-12-2026 / Sheet_KD_database_001_24-12-2026)
-var VERSION = 6;
+            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v7 - Per-Worker Subfolders PAxxxx_NAME + WorkerFolderLink + Master Auth)
+var VERSION = 7;
 var MASTER_ROOM = 'KD-SYNC-4790';
 var SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
 var LEGACY_SHEET_NAMES = ['KD_Workers_Sheet', 'database_1', 'Workers'];
 var PHOTO_FOLDER = 'Drive_KD_database_001_24-12-2026';
 var LEGACY_PHOTO_FOLDERS = ['KD_Database_Folder', 'database_01', 'Passport_Worker_Photos'];
-var ORG_PROP_KEY = 'kd_organized_v6_2412';
-var HEADERS = ['ID', 'RoomID', 'QueueNo', 'PassportNo', 'FullNameEN', 'LaoName', 'Phone', 'Destination', 'ShirtSize', 'Couple', 'Status', 'PhotoLinks', 'RawJSON', 'UpdatedAt', 'Deleted'];
-var COL = { ID: 0, ROOM: 1, PHOTO_LINKS: 11, RAW: 12, UPDATED: 13, DELETED: 14 };
+var ORG_PROP_KEY = 'kd_organized_v7_2412';
+var HEADERS = ['ID', 'RoomID', 'QueueNo', 'PassportNo', 'FullNameEN', 'LaoName', 'Phone', 'Destination', 'ShirtSize', 'Couple', 'Status', 'PhotoLinks', 'RawJSON', 'UpdatedAt', 'Deleted', 'WorkerFolderLink'];
+var COL = { ID: 0, ROOM: 1, PHOTO_LINKS: 11, RAW: 12, UPDATED: 13, DELETED: 14, WORKER_FOLDER: 15 };
 var CACHE_TTL = 21600;
 
 function json_(obj, callback) {
@@ -3756,9 +3838,83 @@ function getFolder_() {
   }
   return DriveApp.createFolder(PHOTO_FOLDER);
 }
+function isRealPassportNo_(rawPass) {
+  var clean = String(rawPass || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!clean || clean.length < 4 || /^0+$/.test(clean) || /^(NONE|NULL|UNDEFINED|NOPASSPORT|NA)$/.test(clean)) return false;
+  return true;
+}
+function buildWorkerFilePrefix_(r) {
+  if (isRealPassportNo_(r && r.passportNo)) return String(r.passportNo).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  var q = String((r && r.queueNo) || (r && r.id) || 'WK').replace(/[^\\w\\-]/g, '').toUpperCase();
+  return q || 'WK';
+}
+function buildWorkerFolderName_(r, isDeleted) {
+  var rawPass = String((r && r.passportNo) || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  var hasRealPass = isRealPassportNo_(rawPass);
+  var fullEn = (((r && r.givenNames) || '') + ' ' + ((r && r.surname) || '')).trim();
+  if (!fullEn && r && r.fullName) fullEn = String(r.fullName).trim();
+  var cleanEn = fullEn.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  var cleanLao = String((r && (r.laoFullname || r.laoName)) || '').trim().replace(/[\\\\\\/:*?"<>|\\s]+/g, '_').replace(/^_+|_+$/g, '');
+  var nameSlug = cleanEn || cleanLao || 'WORKER';
+  var queueSlug = String((r && r.queueNo) || (r && r.id) || 'NOQ').trim().toUpperCase().replace(/[^A-Z0-9\\-]+/g, '_').replace(/^_+|_+$/g, '');
+  var baseName = hasRealPass ? (rawPass + '_' + nameSlug) : ('NO_PASSPORT_' + queueSlug + '_' + nameSlug);
+  return isDeleted ? ('[DELETED]_' + baseName) : baseName;
+}
+function extractDriveIdFromUrl_(url) {
+  if (!url || typeof url !== 'string') return '';
+  var s = url.trim();
+  var m = s.match(/googleusercontent\\.com\\/d\\/([A-Za-z0-9_-]{15,})/) || s.match(/\\/folders\\/([A-Za-z0-9_-]{15,})/) || s.match(/\\/file\\/d\\/([A-Za-z0-9_-]{15,})/) || s.match(/[?&]id=([A-Za-z0-9_-]{15,})/);
+  return m ? m[1] : '';
+}
+function ensureWorkerSubfolder_(rootFolder, r, existingFolderUrl, isDeleted) {
+  var targetName = buildWorkerFolderName_(r, !!isDeleted), workerFolder = null, candidateIds = [];
+  if (r && r.workerFolderId) candidateIds.push(String(r.workerFolderId).trim());
+  var fromRecUrl = extractDriveIdFromUrl_(r && r.workerFolderUrl); if (fromRecUrl) candidateIds.push(fromRecUrl);
+  var fromColUrl = extractDriveIdFromUrl_(existingFolderUrl); if (fromColUrl) candidateIds.push(fromColUrl);
+  for (var i = 0; i < candidateIds.length; i++) {
+    if (!candidateIds[i]) continue;
+    try { var f = DriveApp.getFolderById(candidateIds[i]); if (f && !f.isTrashed()) { workerFolder = f; break; } } catch (eId) {}
+  }
+  if (!workerFolder) {
+    var baseV = buildWorkerFolderName_(r, false), delV = '[DELETED]_' + baseV;
+    var tryNames = isDeleted ? [delV, baseV] : [baseV, delV];
+    for (var n = 0; n < tryNames.length; n++) {
+      var subIt = rootFolder.getFoldersByName(tryNames[n]);
+      if (subIt.hasNext()) { workerFolder = subIt.next(); break; }
+    }
+  }
+  if (!workerFolder) {
+    workerFolder = rootFolder.createFolder(targetName);
+  } else {
+    if (workerFolder.getName() !== targetName) workerFolder.setName(targetName);
+    try {
+      var parents = workerFolder.getParents(), inRoot = false;
+      while (parents.hasNext()) { if (parents.next().getId() === rootFolder.getId()) { inRoot = true; break; } }
+      if (!inRoot) workerFolder.moveTo(rootFolder);
+    } catch (em) {}
+  }
+  return workerFolder;
+}
+function moveExistingWorkerPhotosIntoFolder_(workerFolder, r) {
+  var movedCount = 0; if (!workerFolder || !r) return 0;
+  var wfId = workerFolder.getId();
+  var urls = [r.workerPhoto, r.passportImg, r.interviewDayImg, r.familyBookImg, r.landTitleImg, r.facebookImg];
+  if (Array.isArray(r.familyBookImgs)) { for (var k = 0; k < r.familyBookImgs.length; k++) urls.push(r.familyBookImgs[k]); }
+  var seen = {};
+  for (var i = 0; i < urls.length; i++) {
+    var fid = extractDriveIdFromUrl_(urls[i]);
+    if (!fid || seen[fid]) continue;
+    seen[fid] = true;
+    try {
+      var file = DriveApp.getFileById(fid), parents = file.getParents(), inside = false;
+      while (parents.hasNext()) { if (parents.next().getId() === wfId) { inside = true; break; } }
+      if (!inside) { file.moveTo(workerFolder); movedCount++; }
+    } catch (ef) {}
+  }
+  return movedCount;
+}
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     for (var k = 0; k < LEGACY_SHEET_NAMES.length; k++) {
       var legacy = ss.getSheetByName(LEGACY_SHEET_NAMES[k]);
@@ -3778,8 +3934,8 @@ function getSheet_() {
     sheet.appendRow(HEADERS); sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#118a3f').setFontColor('#ffffff');
   } else if (sheet.getLastColumn() < HEADERS.length) {
-    var lc = sheet.getLastColumn();
-    sheet.getRange(1, lc + 1, 1, HEADERS.length - lc).setValues([HEADERS.slice(lc)]);
+    var lc = sheet.getLastColumn(), mh = HEADERS.slice(lc);
+    sheet.getRange(1, lc + 1, 1, mh.length).setValues([mh]).setFontWeight('bold').setBackground('#118a3f').setFontColor('#ffffff');
   }
   try {
     var props = PropertiesService.getScriptProperties();
@@ -3801,43 +3957,80 @@ function getSheet_() {
   } catch (e) {}
   return sheet;
 }
-function migrateNow() {
-  var props = PropertiesService.getScriptProperties();
-  props.deleteProperty(ORG_PROP_KEY);
-  var folder = getFolder_(), sheet = getSheet_(), ss = SpreadsheetApp.getActiveSpreadsheet();
-  props.setProperty('kd_drive_folder_url', folder.getUrl());
+function organizeWorkersBatch_(cursorRow, batchLimit) {
+  var props = PropertiesService.getScriptProperties(), rootFolder = getFolder_(), sheet = getSheet_(), ss = SpreadsheetApp.getActiveSpreadsheet();
+  props.setProperty('kd_drive_folder_url', rootFolder.getUrl());
   props.setProperty('kd_workers_sheet_url', ss.getUrl());
-  var values = sheet.getDataRange().getValues(), convertedRows = 0;
-  for (var i = 1; i < values.length; i++) {
-    var rawStr = values[i][COL.RAW];
-    if (!rawStr || String(rawStr).indexOf('data:image') === -1) continue;
-    try {
-      var r = JSON.parse(rawStr);
-      if (String(r.id).indexOf('__KD_META_') === 0) continue;
-      var prefix = String(r.passportNo || r.id || 'WK').replace(/[^\\w\\-]/g, '');
-      r.workerPhoto = saveImage_(folder, r.workerPhoto, prefix, '3x4');
-      r.passportImg = saveImage_(folder, r.passportImg, prefix, 'passport');
-      r.interviewDayImg = saveImage_(folder, r.interviewDayImg, prefix, 'interview');
-      if (Array.isArray(r.familyBookImgs) && r.familyBookImgs.length) {
-        r.familyBookImgs = r.familyBookImgs.map(function(img, idx){ return saveImage_(folder, img, prefix, 'family_' + (idx + 1)); }).filter(Boolean);
-        r.familyBookImg = r.familyBookImgs[0] || '';
-      } else if (r.familyBookImg) {
-        r.familyBookImg = saveImage_(folder, r.familyBookImg, prefix, 'family');
-        r.familyBookImgs = r.familyBookImg ? [r.familyBookImg] : [];
+  var values = sheet.getDataRange().getValues(), totalDataRows = Math.max(0, values.length - 1);
+  var startIdx = Math.max(1, Number(cursorRow) || 1), limit = Math.max(1, Math.min(35, Number(batchLimit) || 18)), startedMs = Date.now();
+  var processed = 0, movedFiles = 0, organized = 0, nextIdx = startIdx;
+  for (var i = startIdx; i < values.length; i++) {
+    nextIdx = i + 1;
+    if (processed >= limit || (Date.now() - startedMs > 24000 && processed > 0)) { nextIdx = i; break; }
+    var row = values[i], rowId = String(row[COL.ID] || '');
+    if (!rowId || rowId.indexOf('__KD_META_') === 0) continue;
+    var isDeleted = (String(row[COL.DELETED]) === '1' || row[COL.DELETED] === true);
+    var existingLink = row.length > COL.WORKER_FOLDER ? String(row[COL.WORKER_FOLDER] || '') : '';
+    var rawStr = String(row[COL.RAW] || '');
+    if (isDeleted && !rawStr) {
+      var exId = extractDriveIdFromUrl_(existingLink);
+      if (exId) {
+        var stub = { id: rowId, queueNo: row[2] || '', passportNo: row[3] || '', fullName: row[4] || '', laoFullname: row[5] || '' };
+        var df = ensureWorkerSubfolder_(rootFolder, stub, existingLink, true);
+        sheet.getRange(i + 1, COL.WORKER_FOLDER + 1).setValue(df.getUrl());
       }
-      r.landTitleImg = saveImage_(folder, r.landTitleImg, prefix, 'land');
-      r.facebookImg = saveImage_(folder, r.facebookImg, prefix, 'fb');
-      var allImgs = [r.workerPhoto, r.passportImg, r.interviewDayImg, r.landTitleImg, r.facebookImg].concat(r.familyBookImgs || []);
-      var photoLinks = allImgs.filter(function(x){ return x && x.indexOf('http') === 0; }).join(' | ');
-      sheet.getRange(i + 1, COL.PHOTO_LINKS + 1, 1, 3).setValues([[photoLinks, JSON.stringify(r), Date.now() + i]]);
-      convertedRows++;
-    } catch (e) {}
+      processed++; continue;
+    }
+    if (!rawStr) { processed++; continue; }
+    try {
+      var r = JSON.parse(rawStr), wf = ensureWorkerSubfolder_(rootFolder, r, existingLink, isDeleted);
+      var wfUrl = wf.getUrl(), wfId = wf.getId(), prefix = buildWorkerFilePrefix_(r), rawChanged = false;
+      if (rawStr.indexOf('data:image') !== -1) {
+        r.workerPhoto = saveImage_(wf, r.workerPhoto, prefix, '3x4');
+        r.passportImg = saveImage_(wf, r.passportImg, prefix, 'passport');
+        r.interviewDayImg = saveImage_(wf, r.interviewDayImg, prefix, 'interview');
+        if (Array.isArray(r.familyBookImgs) && r.familyBookImgs.length) {
+          r.familyBookImgs = r.familyBookImgs.map(function(img, idx){ return saveImage_(wf, img, prefix, 'family_' + (idx + 1)); }).filter(Boolean);
+          r.familyBookImg = r.familyBookImgs[0] || '';
+        } else if (r.familyBookImg) {
+          r.familyBookImg = saveImage_(wf, r.familyBookImg, prefix, 'family');
+          r.familyBookImgs = r.familyBookImg ? [r.familyBookImg] : [];
+        }
+        r.landTitleImg = saveImage_(wf, r.landTitleImg, prefix, 'land');
+        r.facebookImg = saveImage_(wf, r.facebookImg, prefix, 'fb');
+        rawChanged = true;
+      }
+      movedFiles += moveExistingWorkerPhotosIntoFolder_(wf, r);
+      if (r.workerFolderUrl !== wfUrl || r.workerFolderId !== wfId) { r.workerFolderUrl = wfUrl; r.workerFolderId = wfId; rawChanged = true; }
+      if (rawChanged) {
+        var allImgs = [r.workerPhoto, r.passportImg, r.interviewDayImg, r.landTitleImg, r.facebookImg].concat(r.familyBookImgs || []);
+        var photoLinks = allImgs.filter(function(x){ return x && x.indexOf('http') === 0; }).join(' | ');
+        var nextTs = Math.max(Number(row[COL.UPDATED] || 0), Date.now());
+        sheet.getRange(i + 1, COL.PHOTO_LINKS + 1, 1, 2).setValues([[photoLinks, JSON.stringify(r)]]);
+        sheet.getRange(i + 1, COL.UPDATED + 1).setValue(nextTs);
+        bumpRoomRev_(normRoom_(row[COL.ROOM]), nextTs);
+      }
+      if (existingLink !== wfUrl) sheet.getRange(i + 1, COL.WORKER_FOLDER + 1).setValue(wfUrl);
+      organized++;
+    } catch (eRow) {}
+    processed++;
   }
-  return { status: 'migrated', version: VERSION, folderName: PHOTO_FOLDER, folderUrl: folder.getUrl(), sheetName: SHEET_NAME, sheetUrl: ss.getUrl(), totalRows: Math.max(0, values.length - 1), convertedInlinePhotoRows: convertedRows };
+  var isDone = nextIdx >= values.length;
+  return { status: isDone ? 'migrated' : 'partial', done: isDone, version: VERSION, folderName: PHOTO_FOLDER, folderUrl: rootFolder.getUrl(), sheetName: SHEET_NAME, sheetUrl: ss.getUrl(), nextCursor: isDone ? 0 : nextIdx, completedRows: Math.min(totalDataRows, Math.max(0, nextIdx - 1)), totalRows: totalDataRows, organizedInBatch: organized, movedFilesInBatch: movedFiles };
+}
+function migrateNow() {
+  PropertiesService.getScriptProperties().deleteProperty(ORG_PROP_KEY);
+  var cursor = 1, totM = 0, totO = 0, lastRes = null, st = Date.now();
+  while (true) {
+    lastRes = organizeWorkersBatch_(cursor, 25); totM += (lastRes.movedFilesInBatch || 0); totO += (lastRes.organizedInBatch || 0);
+    if (lastRes.done || !lastRes.nextCursor || Date.now() - st > 270000) break;
+    cursor = lastRes.nextCursor;
+  }
+  lastRes.totalMovedFiles = totM; lastRes.totalOrganizedWorkers = totO; return lastRes;
 }
 function getRoomRev_(room) { var v = CacheService.getScriptCache().get('rev_' + room); return v ? Number(v) : null; }
 function bumpRoomRev_(room, ts) { CacheService.getScriptCache().put('rev_' + room, String(ts), CACHE_TTL); }
-function saveImage_(folder, dataUrl, prefix, kind) {
+function saveImage_(targetFolder, dataUrl, prefix, kind) {
   if (!dataUrl || typeof dataUrl !== 'string') return '';
   if (dataUrl.indexOf('data:image') !== 0) return dataUrl;
   try {
@@ -3845,8 +4038,8 @@ function saveImage_(folder, dataUrl, prefix, kind) {
     var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes);
     var hash = digest.slice(0, 6).map(function(b){ return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
     var name = prefix + '_' + kind + '_' + hash + '.jpg';
-    var existing = folder.getFilesByName(name);
-    var file = existing.hasNext() ? existing.next() : folder.createFile(Utilities.newBlob(bytes, mime, name));
+    var existing = targetFolder.getFilesByName(name);
+    var file = existing.hasNext() ? existing.next() : targetFolder.createFile(Utilities.newBlob(bytes, mime, name));
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return 'https://lh3.googleusercontent.com/d/' + file.getId();
   } catch (e) { return ''; }
@@ -3854,7 +4047,7 @@ function saveImage_(folder, dataUrl, prefix, kind) {
 function findRow_(values, id) { for (var i = 1; i < values.length; i++) { if (String(values[i][COL.ID]) === String(id)) return i; } return -1; }
 function doGet(e) {
   var p = (e && e.parameter) || {}, action = p.action || 'list', callback = p.callback || '', now = Date.now();
-  if (action === 'ping') return json_({ status: 'ok', version: VERSION, authRequired: true, masterRoom: MASTER_ROOM, folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, serverTime: now }, callback);
+  if (action === 'ping') return json_({ status: 'ok', version: VERSION, authRequired: true, perWorkerFolders: true, masterRoom: MASTER_ROOM, folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, serverTime: now }, callback);
   var role = verifyRole_(p.u, p.p);
   if (!role) return json_({ status: 'unauthorized', version: VERSION, message: 'Unauthorized' }, callback);
   if (action === 'auth') {
@@ -3866,9 +4059,13 @@ function doGet(e) {
     }
     return json_({ status: 'ok', version: VERSION, role: role, masterRoom: MASTER_ROOM, geminiKey: creds.geminiKey || '', companySettings: comp, folders: getSharedFolders_(), folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, folderUrl: role === 'admin' ? fUrl : '', sheetUrl: role === 'admin' ? sUrl : '', serverTime: now }, callback);
   }
-  if (action === 'migrate') {
+  if (action === 'migrate' || action === 'organizeWorkers') {
     if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' }, callback);
-    return json_(migrateNow(), callback);
+    var cur = Number(p.cursor || 1) || 1, lim = Number(p.limit || 18) || 18;
+    if (cur <= 1) PropertiesService.getScriptProperties().deleteProperty(ORG_PROP_KEY);
+    var lm = LockService.getScriptLock();
+    if (!lm.tryLock(25000)) return json_({ status: 'error', message: 'busy, retry' }, callback);
+    try { return json_(organizeWorkersBatch_(cur, lim), callback); } finally { lm.releaseLock(); }
   }
   var room = normRoom_(p.roomId), since = Number(p.since || 0) || 0, rev = getRoomRev_(room), sharedFolders = getSharedFolders_();
   if (since > 0 && rev !== null && rev <= since) return json_({ status: 'ok', version: VERSION, folderName: PHOTO_FOLDER, sheetName: SHEET_NAME, folders: sharedFolders, serverTime: since, full: false, records: [] }, callback);
@@ -3880,6 +4077,7 @@ function doGet(e) {
     if (String(row[COL.DELETED]) === '1' || row[COL.DELETED] === true) { if (since > 0) records.push({ id: String(row[COL.ID]), _deleted: true, _updatedAt: updatedAt }); continue; }
     try {
       var rec = JSON.parse(row[COL.RAW]); rec._updatedAt = updatedAt;
+      if (!rec.workerFolderUrl && row.length > COL.WORKER_FOLDER && row[COL.WORKER_FOLDER]) rec.workerFolderUrl = String(row[COL.WORKER_FOLDER]);
       if (rec.id === '__KD_META_FOLDERS__' && Array.isArray(rec.folders)) sharedFolders = saveSharedFolders_(rec.folders);
       records.push(rec);
     } catch (err) {}
@@ -3917,37 +4115,56 @@ function doPost(e) {
     var now = Math.max(Date.now(), (getRoomRev_(room) || 0) + 1);
     if (payload.action === 'delete') {
       if (role !== 'admin') return json_({ status: 'forbidden', message: 'Admin only' });
-      var di = findRow_(values, payload.id);
-      if (di > 0) sheet.getRange(di + 1, COL.RAW + 1, 1, 3).setValues([['', now, 1]]);
-      else { var tomb = new Array(HEADERS.length).fill(''); tomb[COL.ID] = String(payload.id); tomb[COL.ROOM] = room; tomb[COL.UPDATED] = now; tomb[COL.DELETED] = 1; sheet.appendRow(tomb); }
-      bumpRoomRev_(room, now); return json_({ status: 'deleted', id: payload.id, updatedAt: now });
+      var di = findRow_(values, payload.id), delUrl = '';
+      if (di > 0) {
+        var dRow = values[di], pUrl = dRow.length > COL.WORKER_FOLDER ? String(dRow[COL.WORKER_FOLDER] || '') : '', pRec = null;
+        try { if (dRow[COL.RAW]) pRec = JSON.parse(String(dRow[COL.RAW])); } catch (ed) {}
+        if (!pRec) pRec = { id: payload.id, queueNo: dRow[2] || '', passportNo: dRow[3] || '', fullName: dRow[4] || '', laoFullname: dRow[5] || '' };
+        try {
+          var rDel = getFolder_(), exFid = extractDriveIdFromUrl_(pUrl) || (pRec && pRec.workerFolderId) || extractDriveIdFromUrl_(pRec && pRec.workerFolderUrl);
+          if (exFid) { delUrl = ensureWorkerSubfolder_(rDel, pRec, pUrl, true).getUrl(); }
+          else { var bTry = buildWorkerFolderName_(pRec, false), sTry = rDel.getFoldersByName(bTry); if (sTry.hasNext()) { var fd = sTry.next(); fd.setName('[DELETED]_' + bTry); delUrl = fd.getUrl(); } }
+        } catch (er) {}
+        sheet.getRange(di + 1, COL.RAW + 1, 1, 4).setValues([['', now, 1, delUrl || pUrl]]);
+      } else {
+        var tomb = new Array(HEADERS.length).fill(''); tomb[COL.ID] = String(payload.id); tomb[COL.ROOM] = room; tomb[COL.UPDATED] = now; tomb[COL.DELETED] = 1; sheet.appendRow(tomb);
+      }
+      bumpRoomRev_(room, now); return json_({ status: 'deleted', id: payload.id, updatedAt: now, workerFolderUrl: delUrl });
     }
     if (payload.action === 'upsert') {
       var r = payload.record || {}; if (!r.id) return json_({ status: 'error', message: 'record.id required' }); delete r._updatedAt;
       if (String(r.id) === '__KD_META_FOLDERS__') {
         if (Array.isArray(r.folders)) saveSharedFolders_(r.folders);
-        var mRow = [r.id, room, 'SYSTEM_FOLDERS', '', 'FOLDER REGISTRY', '', '', '', '', '', 'META', '', JSON.stringify(r), now, ''];
+        var mRow = [r.id, room, 'SYSTEM_FOLDERS', '', 'FOLDER REGISTRY', '', '', '', '', '', 'META', '', JSON.stringify(r), now, '', ''];
         var mi = findRow_(values, r.id); if (mi > 0) sheet.getRange(mi + 1, 1, 1, mRow.length).setValues([mRow]); else sheet.appendRow(mRow);
         bumpRoomRev_(room, now); r._updatedAt = now; return json_({ status: 'saved', id: r.id, updatedAt: now, record: r });
       }
-      var folder = getFolder_(), prefix = String(r.passportNo || r.id || 'WK').replace(/[^\\w\\-]/g, '');
-      r.workerPhoto = saveImage_(folder, r.workerPhoto, prefix, '3x4');
-      r.passportImg = saveImage_(folder, r.passportImg, prefix, 'passport');
-      r.interviewDayImg = saveImage_(folder, r.interviewDayImg, prefix, 'interview');
+      var rootFolder = getFolder_(), ui = findRow_(values, r.id);
+      var exColUrl = (ui > 0 && values[ui].length > COL.WORKER_FOLDER) ? String(values[ui][COL.WORKER_FOLDER] || '') : '';
+      if (!r.workerFolderId && ui > 0 && values[ui][COL.RAW]) {
+        try { var op = JSON.parse(String(values[ui][COL.RAW])); if (op && op.workerFolderId) r.workerFolderId = op.workerFolderId; if (!r.workerFolderUrl && op && op.workerFolderUrl) r.workerFolderUrl = op.workerFolderUrl; } catch (eop) {}
+      }
+      var wf = ensureWorkerSubfolder_(rootFolder, r, exColUrl, false), wfUrl = wf.getUrl();
+      r.workerFolderId = wf.getId(); r.workerFolderUrl = wfUrl;
+      var prefix = buildWorkerFilePrefix_(r);
+      r.workerPhoto = saveImage_(wf, r.workerPhoto, prefix, '3x4');
+      r.passportImg = saveImage_(wf, r.passportImg, prefix, 'passport');
+      r.interviewDayImg = saveImage_(wf, r.interviewDayImg, prefix, 'interview');
       if (Array.isArray(r.familyBookImgs) && r.familyBookImgs.length) {
-        r.familyBookImgs = r.familyBookImgs.map(function(img, idx){ return saveImage_(folder, img, prefix, 'family_' + (idx + 1)); }).filter(Boolean);
+        r.familyBookImgs = r.familyBookImgs.map(function(img, idx){ return saveImage_(wf, img, prefix, 'family_' + (idx + 1)); }).filter(Boolean);
         r.familyBookImg = r.familyBookImgs[0] || '';
       } else {
-        r.familyBookImg = saveImage_(folder, r.familyBookImg, prefix, 'family');
+        r.familyBookImg = saveImage_(wf, r.familyBookImg, prefix, 'family');
         r.familyBookImgs = r.familyBookImg ? [r.familyBookImg] : [];
       }
-      r.landTitleImg = saveImage_(folder, r.landTitleImg, prefix, 'land');
-      r.facebookImg = saveImage_(folder, r.facebookImg, prefix, 'fb');
+      r.landTitleImg = saveImage_(wf, r.landTitleImg, prefix, 'land');
+      r.facebookImg = saveImage_(wf, r.facebookImg, prefix, 'fb');
+      moveExistingWorkerPhotosIntoFolder_(wf, r);
       var allImgs = [r.workerPhoto, r.passportImg, r.interviewDayImg, r.landTitleImg, r.facebookImg].concat(r.familyBookImgs || []);
       var photoLinks = allImgs.filter(function(x){ return x && x.indexOf('http') === 0; }).join(' | ');
       var raw = JSON.stringify(r); if (raw.length > 49000) { r.workerSig = ''; r.interviewerSig = ''; raw = JSON.stringify(r); }
-      var rowData = [r.id, room, r.queueNo || '', r.passportNo || '', ((r.givenNames || '') + ' ' + (r.surname || '')).trim(), r.laoFullname || '', r.phone || '', r.destinationCountry || '', r.shirtSize || '', r.coupleType || '', r.interviewStatus || '', photoLinks, raw, now, ''];
-      var ui = findRow_(values, r.id); if (ui > 0) sheet.getRange(ui + 1, 1, 1, rowData.length).setValues([rowData]); else sheet.appendRow(rowData);
+      var rowData = [r.id, room, r.queueNo || '', r.passportNo || '', ((r.givenNames || '') + ' ' + (r.surname || '')).trim(), r.laoFullname || '', r.phone || '', r.destinationCountry || '', r.shirtSize || '', r.coupleType || '', r.interviewStatus || '', photoLinks, raw, now, '', wfUrl];
+      if (ui > 0) sheet.getRange(ui + 1, 1, 1, rowData.length).setValues([rowData]); else sheet.appendRow(rowData);
       bumpRoomRev_(room, now); r._updatedAt = now; return json_({ status: 'saved', id: r.id, updatedAt: now, record: r });
     }
     return json_({ status: 'error', message: 'unknown action' });
@@ -3959,7 +4176,7 @@ function doPost(e) {
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('Copy ໂຄ້ດ Apps Script v6 (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
+            showToast('Copy ໂຄ້ດ Apps Script v7 (ແຍກໂຟລເດີຍ່ອຍແຮງງານແຕ່ລະຄົນ PAxxxx_NAME + ຖັນ WorkerFolderLink) ສຳເລັດ!', 'success');
         }
 
         function exportPreconfiguredTeamHTML() {
