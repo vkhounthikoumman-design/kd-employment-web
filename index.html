@@ -31,11 +31,29 @@
         .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands {
             font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
         }
+        html {
+            max-width: 100%;
+            overflow-x: clip;
+            -webkit-text-size-adjust: 100%;
+        }
         body {
             background-color: #f1f5f9;
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
+            max-width: 100%;
+            overflow-x: clip;
+        }
+        @supports not (overflow-x: clip) {
+            html, body { overflow-x: hidden; }
+        }
+        /* Prevent grid/flex children, iOS date inputs, and selects from pushing mobile width +10-20px right */
+        main, main section, main form, #tabScanSection, #tabRecordsSection {
+            min-width: 0;
+            max-width: 100%;
+        }
+        input[type="date"], select {
+            max-width: 100%;
+            min-width: 0;
         }
         /* Diagonal KD White-Green Header */
         .kd-diagonal-header {
@@ -62,10 +80,11 @@
             -webkit-tap-highlight-color: transparent;
         }
         button:not(:disabled), label[class*="cursor-pointer"] {
-            transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 120ms ease, box-shadow 140ms ease;
+            transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 120ms ease, box-shadow 140ms ease;
         }
         button:not(:disabled):active, label[class*="cursor-pointer"]:active {
-            opacity: 0.86;
+            opacity: 0.9;
+            transform: scale(0.98);
         }
         @media screen and (max-width: 768px) {
             main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(#queueNoInput),
@@ -88,13 +107,71 @@
         /* Safe-area clearance for fixed mobile Bottom Nav & Quick-Save Bar */
         #mobileBottomNav {
             padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
         }
         #mobileQuickSaveBar {
             bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
         }
-        /* Collapsible Form Section Chevron Rotation */
+        body.kd-keyboard-open #mobileQuickSaveBar {
+            transform: translateY(150%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* Collapsible Form Section Chevron Rotation & Smooth 220ms Accordion */
+        .kd-sec-header .kd-sec-chevron {
+            transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
         .kd-sec-header[aria-expanded="false"] .kd-sec-chevron {
             transform: rotate(-90deg);
+        }
+        .kd-sec-body {
+            transition: opacity 180ms ease;
+        }
+        /* Subtle Micro-Animations (Modal Zoom+Fade 180ms, Card Entrance, Bottom Sheet, Field Error Shake) */
+        @keyframes kdModalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes kdSheetUp {
+            from { opacity: 0; transform: translateY(100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes kdCardReveal {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes kdPopCheck {
+            0% { opacity: 0; transform: scale(0.84); }
+            65% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .fixed.inset-0:not(.hidden):not(#appLockOverlay) > div:first-child {
+            animation: kdModalIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #mobileMoreSheetPanel {
+            animation: kdSheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        }
+        .kd-record-card {
+            animation: kdCardReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            content-visibility: auto;
+            contain-intrinsic-size: 132px;
+        }
+        .kd-pop-overlay-card {
+            animation: kdPopCheck 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kd-field-invalid {
+            border-color: #e11d48 !important;
+            background-color: #fff1f2 !important;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16) !important;
+        }
+        mark.kd-hl {
+            background-color: #fef08a;
+            color: #713f12;
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: 700;
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -265,23 +342,34 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TOP NAVIGATION BAR (DIAGONAL WHITE & KD GREEN DESIGN)                 -->
+    <!-- SMART OFFLINE / RECONNECTED TOP BANNER (v2.4.0)                       -->
+    <!-- ===================================================================== -->
+    <div id="kdNetworkStatusBanner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold px-3 py-2 text-center shadow-sm no-print transition-all duration-200" role="status" aria-live="polite">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+            <i id="kdNetBannerIcon" class="fa-solid fa-wifi-slash shrink-0" aria-hidden="true"></i>
+            <span id="kdNetBannerText">⚠️ ອິນເຕີເນັດຫຼຸດ — ລະບົບຍັງບັນທຶກລົງເຄື່ອງໄດ້ປົກກະຕິ ແລະ ຈະ Sync ຂຶ້ນ Google ອັດຕະໂນມັດເມື່ອເນັດກັບມາ</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR (DIAGONAL WHITE & KD GREEN DESIGN — 0px OVERFLOW)  -->
     <!-- ===================================================================== -->
     <header class="kd-diagonal-header shadow-md border-b border-slate-200 sticky top-0 z-40 no-print">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 min-h-[64px] py-1.5 flex items-center justify-between gap-2 relative">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1 bg-white sm:bg-transparent px-2.5 py-1.5 sm:p-0 rounded-xl shadow-xs sm:shadow-none">
-                <img id="headerCompanyLogo" src="" alt="KD Logo" width="48" height="48" class="h-9 sm:h-12 w-auto object-contain shrink-0">
-                <div class="truncate min-w-0">
-                    <h1 id="headerCompanyTitle" class="font-bold text-xs sm:text-base text-[#118a3f] truncate leading-tight">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h1>
-                    <p id="headerCompanySubtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-600 truncate">KD EMPLOYMENT SOLE CO., LTD</p>
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 min-h-[60px] sm:min-h-[64px] py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 relative">
+            <div class="flex items-center gap-2 min-w-0 flex-1 bg-white sm:bg-transparent px-2 py-1 sm:p-0 rounded-xl shadow-xs sm:shadow-none">
+                <img id="headerCompanyLogo" src="" alt="KD Logo" width="44" height="44" class="h-8 sm:h-12 w-auto object-contain shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h1 id="headerCompanyTitle" class="font-bold text-[11px] sm:text-base text-[#118a3f] truncate leading-tight">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h1>
+                    <p id="headerCompanySubtitle" class="hidden xs:block sm:block text-[9.5px] sm:text-[11px] font-bold text-slate-600 truncate">KD EMPLOYMENT SOLE CO., LTD</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Always visible on both Mobile & PC: Live Cloud Sync -->
-                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="min-h-[42px] sm:min-h-[36px] bg-[#0a4d23]/90 hover:bg-[#083b1b] text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/25 shadow-sm" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Always visible on both Mobile & PC: Live Cloud Sync + Outbox Queue Counter -->
+                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="min-h-[40px] sm:min-h-[36px] bg-[#0a4d23]/95 hover:bg-[#083b1b] text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/25 shadow-sm" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
                     <span id="cloudSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0"></span>
-                    <span id="cloudSyncLabel" class="text-[11px] sm:text-xs max-w-[82px] sm:max-w-none truncate">Sync</span>
+                    <span id="cloudSyncLabel" class="text-[10.5px] sm:text-xs max-w-[68px] sm:max-w-none truncate">Sync</span>
+                    <span id="cloudOutboxCountBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full leading-tight shrink-0">0</span>
                 </button>
 
                 <!-- Desktop / Tablet full button bar (sm:flex, untouched on PC 30%) -->
@@ -302,42 +390,10 @@
                     <span>Backup</span>
                 </button>
 
-                <!-- Mobile Secondary Menu Trigger ("ເພີ່ມເຕີມ ⋯" — 42x42px touch target, shown only on < 640px) -->
-                <div class="relative sm:hidden">
-                    <button type="button" id="mobileHeaderMoreBtn" onclick="toggleMobileHeaderMoreMenu(event)" aria-label="ເມນູເພີ່ມເຕີມ" aria-expanded="false" class="min-w-[42px] min-h-[42px] bg-white/15 hover:bg-white/25 text-white rounded-xl flex items-center justify-center border border-white/30 shadow-sm">
-                        <i class="fa-solid fa-ellipsis-vertical text-base" aria-hidden="true"></i>
-                    </button>
-                    <div id="mobileHeaderMoreMenu" class="hidden absolute right-0 top-[48px] w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 space-y-1 z-50 text-slate-800">
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openQrQueueModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-emerald-50 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
-                            <i class="fa-solid fa-qrcode text-[#118a3f] w-4 text-center" aria-hidden="true"></i>
-                            <span>QR ລົງທະບຽນຄິວແຮງງານ</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openApiKeyModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-amber-50 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
-                            <i class="fa-solid fa-key text-amber-600 w-4 text-center" aria-hidden="true"></i>
-                            <span>ຕັ້ງຄ່າ Gemini AI Key</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openCompanySettingsModal();" class="admin-only-control w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
-                            <i class="fa-solid fa-building text-emerald-700 w-4 text-center" aria-hidden="true"></i>
-                            <span>ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openBackupModal();" class="admin-only-control w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-emerald-50 flex items-center gap-2.5 text-xs font-bold text-emerald-800 text-left">
-                            <i class="fa-solid fa-database text-emerald-600 w-4 text-center" aria-hidden="true"></i>
-                            <span>Backup / Import ຂໍ້ມູນ</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); manualForceCloudSync();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-sky-50 flex items-center gap-2.5 text-xs font-bold text-sky-800 text-left border-t border-slate-100">
-                            <i class="fa-solid fa-rotate text-sky-600 w-4 text-center" aria-hidden="true"></i>
-                            <span>Sync ດຶງຂໍ້ມູນກາງດຽວນີ້</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openActivityLogModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-indigo-50 flex items-center gap-2.5 text-xs font-bold text-indigo-800 text-left">
-                            <i class="fa-solid fa-clock-rotate-left text-indigo-600 w-4 text-center" aria-hidden="true"></i>
-                            <span>ປະຫວັດ & ສະຖານະ (Activity Log)</span>
-                        </button>
-                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openShortcutsModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
-                            <i class="fa-solid fa-keyboard text-slate-600 w-4 text-center" aria-hidden="true"></i>
-                            <span>ຄີລັດ & ວິທີໃຊ້ງານດ່ວນ</span>
-                        </button>
-                    </div>
-                </div>
+                <!-- Mobile Bottom-Sheet Trigger ("ເພີ່ມເຕີມ ⋮" — opens thumb-friendly Bottom Sheet, 0px right overflow) -->
+                <button type="button" id="mobileHeaderMoreBtn" onclick="toggleMobileHeaderMoreMenu(event)" aria-label="ເມນູເພີ່ມເຕີມ" aria-expanded="false" class="sm:hidden min-w-[40px] min-h-[40px] bg-white/15 hover:bg-white/25 text-white rounded-xl flex items-center justify-center border border-white/30 shadow-sm">
+                    <i class="fa-solid fa-ellipsis-vertical text-base" aria-hidden="true"></i>
+                </button>
 
                 <button type="button" onclick="openActivityLogModal()" class="hidden sm:flex min-h-[36px] bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl items-center gap-1.5 border border-white/25 shadow-sm" title="ປະຫວັດການເຮັດວຽກ & ດາວໂຫຼດ (What / When / Where)">
                     <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
@@ -346,14 +402,57 @@
                 <button type="button" onclick="openShortcutsModal()" class="hidden sm:flex min-w-[36px] min-h-[36px] bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2 py-1.5 rounded-xl items-center justify-center border border-white/25 shadow-sm" title="ຄີລັດ (Shortcuts: Ctrl+K ຫຼື ?)" aria-label="ຄີລັດ">
                     <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
                 </button>
-                <!-- Always visible Lock button -->
-                <button type="button" onclick="lockAppScreen()" class="min-h-[42px] sm:min-h-[36px] bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm" title="ລັອກໜ້າຈໍ">
+                <!-- Compact Lock button on mobile, full label on sm+ -->
+                <button type="button" onclick="lockAppScreen()" class="min-w-[40px] min-h-[40px] sm:min-h-[36px] bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm" title="ລັອກໜ້າຈໍ" aria-label="ລັອກໜ້າຈໍ">
                     <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                    <span>ລັອກ</span>
+                    <span class="hidden sm:inline">ລັອກ</span>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- MOBILE BOTTOM-SHEET OVERFLOW MENU (Thumb-zone friendly, zero right overflow) -->
+    <div id="mobileHeaderMoreMenu" class="hidden sm:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-[95] flex flex-col justify-end no-print" onclick="if(event.target===this) closeMobileHeaderMoreMenu()">
+        <div id="mobileMoreSheetPanel" class="bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 px-4 pt-3 space-y-2 text-slate-800 max-h-[82vh] overflow-y-auto">
+            <div class="w-11 h-1.5 bg-slate-300 rounded-full mx-auto mb-1"></div>
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <span class="text-sm font-bold text-slate-800"><i class="fa-solid fa-grip text-[#118a3f] mr-1.5" aria-hidden="true"></i>ເມນູຈັດການລະບົບ</span>
+                <button type="button" onclick="closeMobileHeaderMoreMenu()" class="min-w-[36px] min-h-[36px] rounded-full bg-slate-100 text-slate-600 flex items-center justify-center" aria-label="ປິດເມນູ">
+                    <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); manualForceCloudSync();" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 flex items-center gap-3 text-xs font-bold text-sky-900 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-rotate" aria-hidden="true"></i></span>
+                    <div><div>Sync ດຶງຂໍ້ມູນກາງດຽວນີ້</div><div class="text-[10px] font-normal text-sky-700">ອັບເດດຂໍ້ມູນກັບ Google Sheets & Drive ທັນທີ</div></div>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); openActivityLogModal();" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 flex items-center gap-3 text-xs font-bold text-indigo-900 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+                    <div><div>ປະຫວັດ & ສະຖານະການເຮັດວຽກ</div><div class="text-[10px] font-normal text-indigo-700">ກວດສອບ What / When / Where ຍ້ອນຫຼັງ</div></div>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); openQrQueueModal();" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl hover:bg-emerald-50 border border-slate-200/80 flex items-center gap-3 text-xs font-bold text-slate-800 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-[#118a3f] flex items-center justify-center shrink-0"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
+                    <span>QR ລົງທະບຽນຄິວແຮງງານລ່ວງໜ້າ</span>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); openBackupModal();" class="admin-only-control w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl hover:bg-emerald-50 border border-slate-200/80 flex items-center gap-3 text-xs font-bold text-emerald-900 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-database" aria-hidden="true"></i></span>
+                    <span>Backup / Import ສຳຮອງຂໍ້ມູນທັງໝົດ (.ZIP)</span>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); openCompanySettingsModal();" class="admin-only-control w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl hover:bg-slate-100 border border-slate-200/80 flex items-center gap-3 text-xs font-bold text-slate-800 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+                    <span>ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ</span>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); openApiKeyModal();" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl hover:bg-amber-50 border border-slate-200/80 flex items-center gap-3 text-xs font-bold text-slate-800 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                    <span>ຕັ້ງຄ່າ Gemini AI Key</span>
+                </button>
+                <button type="button" onclick="closeMobileHeaderMoreMenu(); lockAppScreen();" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center gap-3 text-xs font-bold text-amber-950 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                    <span>ລັອກໜ້າຈໍ / ສະຫຼັບບັນຊີຜູ້ໃຊ້</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
@@ -361,17 +460,22 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             
             <!-- LEFT / MAIN COLUMN: SCANNER & FORM -->
-            <div id="tabScanSection" class="lg:col-span-8 space-y-4">
+            <div id="tabScanSection" class="lg:col-span-8 min-w-0 space-y-4">
 
-                <!-- Mobile Quick Expand/Collapse Bar (shown on <1024px for fast 1-hand form navigation) -->
-                <div class="lg:hidden flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
-                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders text-[#118a3f]" aria-hidden="true"></i>
-                        <span>ຟອມສຳພາດ 5 ໝວດ (ແຕະຫົວຂໍ້ເພື່ອພັບ/ກາງ)</span>
-                    </span>
+                <!-- Mobile Quick Expand/Collapse Bar + Auto-Save Draft Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 truncate">
+                            <i class="fa-solid fa-sliders text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">ຟອມ 5 ໝວດ</span>
+                        </span>
+                        <span id="draftSavedStatusPill" class="hidden text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full truncate">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1" aria-hidden="true"></i>ບັນທຶກຮ່າງແລ້ວ
+                        </span>
+                    </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="setAllFormSectionsExpanded(true)" class="min-h-[36px] px-2.5 bg-emerald-50 hover:bg-emerald-100 text-[#118a3f] border border-emerald-200 rounded-xl text-[11px] font-bold">ກາງທັງໝົດ</button>
-                        <button type="button" onclick="setAllFormSectionsExpanded(false)" class="min-h-[36px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-bold">ພັບເກັບ</button>
+                        <button type="button" onclick="setAllFormSectionsExpanded(true)" class="min-h-[34px] px-2.5 bg-emerald-50 hover:bg-emerald-100 text-[#118a3f] border border-emerald-200 rounded-xl text-[11px] font-bold">ກາງທັງໝົດ</button>
+                        <button type="button" onclick="setAllFormSectionsExpanded(false)" class="min-h-[34px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[11px] font-bold">ພັບເກັບ</button>
                     </div>
                 </div>
                 
@@ -519,9 +623,10 @@
                                 <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">2</span>
                                 <span class="truncate">ຂໍ້ມູນໜ້າພາສປອດ (Passport Details)</span>
                             </h3>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="secSummaryBadge2" class="text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">ລໍຖ້າປ້ອນ</span>
                                 <span id="autoFillStatusLabel" class="hidden text-[11px] font-bold text-[#118a3f] bg-white px-2.5 py-0.5 rounded-full shadow-xs">
-                                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>ອ່ານອັດຕະໂນມັດແລ້ວ
+                                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>ອ່ານແລ້ວ
                                 </span>
                                 <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200" aria-hidden="true"></i>
                             </div>
@@ -594,7 +699,10 @@
                                 <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">3</span>
                                 <span class="truncate">ຂໍ້ມູນສ່ວນຕົວ, ຮູບຕິດບັດ ແລະ ທີ່ຢູ່ແຮງງານ</span>
                             </h3>
-                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="secSummaryBadge3" class="text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">ລໍຖ້າປ້ອນ</span>
+                                <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            </div>
                         </div>
 
                         <div class="kd-sec-body p-4 space-y-3.5">
@@ -812,7 +920,10 @@
                                 <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">4</span>
                                 <span class="truncate">ຂໍ້ມູນສະໝັກງານ, ສຸຂະພາບ & ເອກະສານແນບ</span>
                             </h3>
-                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="secSummaryBadge4" class="text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">0 ຮູບແນບ</span>
+                                <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            </div>
                         </div>
 
                         <div class="kd-sec-body p-4 space-y-3.5">
@@ -989,7 +1100,10 @@
                                 <span class="w-6 h-6 rounded-lg bg-white/20 text-white text-xs flex items-center justify-center font-bold shrink-0">5</span>
                                 <span class="truncate">ຜົນການສຳພາດ & ລາຍເຊັນດິຈິຕອລ (Signatures)</span>
                             </h3>
-                            <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="secSummaryBadge5" class="text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">ຜ່ານ</span>
+                                <i class="fa-solid fa-chevron-down kd-sec-chevron text-sm text-emerald-100 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                            </div>
                         </div>
 
                         <div class="kd-sec-body p-4 space-y-3.5">
@@ -1037,30 +1151,30 @@
                         </div>
                     </section>
 
-                    <!-- Action Buttons (50px primary CTAs + Desktop Shortcut Hints) -->
+                    <!-- Action Buttons (50px primary CTAs + Loading/Success states + Desktop Shortcut Hints) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                        <button type="submit" class="sm:col-span-2 min-h-[50px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                        <button type="submit" id="desktopSavePdfBtn" class="sm:col-span-2 min-h-[50px] bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-file-pdf text-lg" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ສົ່ງອອກໃບພິມ PDF</span>
                             <kbd class="hidden sm:inline-block text-[10px] font-mono bg-white/20 border border-white/30 px-1.5 py-0.5 rounded-md">Ctrl+P</kbd>
                         </button>
-                        <button type="button" onclick="saveAndNextWorker()" class="min-h-[50px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                        <button type="button" id="desktopSaveNextBtn" onclick="saveAndNextWorker()" class="min-h-[50px] bg-[#118a3f] hover:bg-[#0d6e32] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
                             <kbd class="hidden sm:inline-block text-[10px] font-mono bg-white/20 border border-white/30 px-1.5 py-0.5 rounded-md">Ctrl+S</kbd>
                         </button>
                     </div>
                     <div class="flex justify-center pt-1">
-                        <button type="button" onclick="resetForm(true)" class="min-h-[42px] text-xs text-slate-500 hover:text-rose-600 font-bold py-2 px-4 rounded-xl hover:bg-rose-50">
+                        <button type="button" onclick="confirmBeforeResetForm()" class="min-h-[42px] text-xs text-slate-500 hover:text-rose-600 font-bold py-2 px-4 rounded-xl hover:bg-rose-50">
                             <i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>ລ້າງຟອມເພື່ອເລີ່ມໃໝ່
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- RIGHT COLUMN: SAVED RECORDS LIST & STATS -->
-            <div id="tabRecordsSection" class="hidden lg:block lg:col-span-4 space-y-4">
-                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sticky top-20 space-y-3">
+            <!-- RIGHT COLUMN: SAVED RECORDS LIST & STATS (min-w-0 prevents horizontal grid blowout on mobile!) -->
+            <div id="tabRecordsSection" class="hidden lg:block lg:col-span-4 min-w-0 space-y-4">
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 sticky top-20 space-y-3 overflow-hidden">
                     <div class="flex items-center justify-between">
                         <h2 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-users text-[#118a3f]"></i>
@@ -1122,15 +1236,25 @@
                         </button>
                     </div>
 
-                    <!-- Search & Country Filter Box -->
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-                            <input type="text" id="searchInput" oninput="renderRecordsList()" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    <!-- Search (350ms Debounced + Spinner + 1-Tap Clear ✕) & Country Filter Box -->
+                    <div class="space-y-1.5">
+                        <div class="flex gap-2 min-w-0">
+                            <div class="relative flex-1 min-w-0">
+                                <i id="searchMagnifierIcon" class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                                <i id="searchSpinnerIcon" class="hidden fa-solid fa-circle-notch fa-spin text-blue-600 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                                <input type="text" id="searchInput" oninput="onSearchInputDebounced(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();runImmediateSearch();}" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-8 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                <button type="button" id="searchClearBtn" onclick="clearSearchInputNow()" aria-label="ລ້າງຄຳຄົ້ນຫາ" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+                                    <i class="fa-solid fa-circle-xmark text-sm" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <select id="countryFilterSelect" onchange="onFilterDropdownChanged()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-28 sm:w-32 shrink-0 px-2.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none">
+                                <option value="ALL">ທຸກປະເທດ</option>
+                            </select>
                         </div>
-                        <select id="countryFilterSelect" onchange="renderRecordsList()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-32 px-2.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none">
-                            <option value="ALL">ທຸກປະເທດ</option>
-                        </select>
+                        <div id="searchResultSummaryPill" class="hidden text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 rounded-xl px-2.5 py-1 flex items-center justify-between gap-2">
+                            <span id="searchResultSummaryText">ພົບ 0 ຄົນ</span>
+                            <button type="button" onclick="clearSearchInputNow()" class="text-rose-600 hover:underline text-[10.5px] font-bold shrink-0">ລ້າງຄົ້ນຫາ</button>
+                        </div>
                     </div>
 
                     <!-- Multi-Select Helper Row -->
@@ -1189,24 +1313,67 @@
                         <p class="text-[11px] mt-0.5">ສະແກຣນພາສປອດ ແລ້ວກົດບັນທຶກເພື່ອເລີ່ມຕົ້ນ</p>
                     </div>
 
-                    <!-- Records List -->
-                    <div id="recordsGrid" class="space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1"></div>
+                    <!-- Records List (Chunked 25 at a time for 60fps mobile scroll) -->
+                    <div id="recordsGrid" onscroll="onRecordsGridScroll(this)" class="space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1"></div>
+                    <div id="recordsLoadMoreWrap" class="hidden pt-1 text-center">
+                        <button type="button" onclick="loadMoreRenderedRecords()" id="recordsLoadMoreBtn" class="w-full min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl py-2 px-3">
+                            ສະແດງເພີ່ມເຕີມ...
+                        </button>
+                    </div>
                 </section>
             </div>
         </div>
     </main>
 
-    <!-- Sticky Mobile Thumb-Zone Quick-Save Bar (shown on mobile only while on Scan/Form tab) -->
+    <!-- Sticky Mobile Thumb-Zone Quick-Save Bar (auto-hides smoothly when mobile keyboard opens) -->
     <div id="mobileQuickSaveBar" class="lg:hidden fixed inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 shadow-lg no-print">
         <div class="max-w-xl mx-auto grid grid-cols-12 gap-2">
-            <button type="button" onclick="saveAndNextWorker()" class="col-span-7 min-h-[46px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
+            <button type="button" id="mobileSaveNextBtn" onclick="saveAndNextWorker()" class="col-span-7 min-h-[46px] bg-[#118a3f] hover:bg-[#0d6e32] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
                 <i class="fa-solid fa-user-plus text-sm" aria-hidden="true"></i>
                 <span>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
             </button>
-            <button type="button" onclick="saveAndGenerateDoc(event)" class="col-span-5 min-h-[46px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
+            <button type="button" id="mobileSavePdfBtn" onclick="saveAndGenerateDoc(event)" class="col-span-5 min-h-[46px] bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 px-2">
                 <i class="fa-solid fa-file-pdf text-sm" aria-hidden="true"></i>
                 <span>ບັນທຶກ & PDF</span>
             </button>
+        </div>
+    </div>
+
+    <!-- CENTER 1.2s SAVE CONFIRMATION OVERLAY + DUPLICATE PASSPORT GUARD MODAL (v2.4.0) -->
+    <div id="saveSuccessCenterOverlay" class="hidden fixed inset-0 z-[125] pointer-events-none flex items-center justify-center p-4 no-print" aria-live="assertive">
+        <div class="kd-pop-overlay-card bg-slate-900/92 backdrop-blur-md text-white rounded-3xl px-6 py-5 shadow-2xl border border-emerald-400/40 max-w-xs w-full text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg">
+                <i class="fa-solid fa-check text-2xl" aria-hidden="true"></i>
+            </div>
+            <p id="saveOverlayTitle" class="text-sm font-bold text-emerald-300">ບັນທຶກຂໍ້ມູນສຳເລັດ!</p>
+            <p id="saveOverlaySubtitle" class="text-xs text-slate-200 font-semibold">-</p>
+            <p id="saveOverlayCloudHint" class="text-[10.5px] text-emerald-200/90"><i class="fa-solid fa-cloud-arrow-up mr-1" aria-hidden="true"></i>ກຳລັງ Sync ຂຶ້ນ Google Sheets & Drive...</p>
+        </div>
+    </div>
+
+    <div id="duplicatePassportModal" class="hidden fixed inset-0 bg-slate-900/75 z-[120] flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeDuplicatePassportModal()">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-bold text-sm text-slate-900">ພົບເລກພາສປອດນີ້ໃນລະບົບແລ້ວ!</h3>
+                    <p id="dupModalDesc" class="text-xs text-slate-600 mt-1 leading-relaxed">-</p>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <button type="button" id="dupOpenExistingBtn" class="w-full min-h-[46px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-xs rounded-xl px-3 py-2.5 shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    <span>ເປີດແກ້ໄຂຂໍ້ມູນຄົນເດີມ (ແນະນຳ — ບໍ່ສ້າງຊ້ຳ)</span>
+                </button>
+                <button type="button" id="dupSaveAnywayBtn" class="w-full min-h-[44px] bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs rounded-xl px-3 py-2">
+                    ບັນທຶກເພີ່ມເປັນຄິວໃໝ່ (ອະນຸຍາດຊ້ຳ)
+                </button>
+                <button type="button" onclick="closeDuplicatePassportModal()" class="w-full min-h-[40px] bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl px-3 py-2">
+                    ຍົກເລີກ
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2220,8 +2387,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.3.2';
-        const KD_APP_BUILD = 232;
+        const KD_APP_VERSION = '2.4.0';
+        const KD_APP_BUILD = 240;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -2273,11 +2440,45 @@
         window.resetSyncCursor = function() { localStorage.removeItem(getSyncConfig().cursorKey); };
 
         function readOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); } catch (e) { return []; } }
-        function writeOutbox(list) { localStorage.setItem(OUTBOX_KEY, JSON.stringify(list)); }
+        function refreshOutboxBadgeUI() {
+            const count = readOutbox().filter(x => x && x.id && !String(x.id).startsWith('__KD_META_')).length;
+            const badge = document.getElementById('cloudOutboxCountBadge');
+            if (badge) {
+                badge.textContent = count;
+                badge.classList.toggle('hidden', count === 0);
+                badge.title = count > 0 ? `ລໍຖ້າສົ່ງຂຶ້ນ Cloud ${count} ລາຍການ` : '';
+            }
+        }
+        function writeOutbox(list) {
+            localStorage.setItem(OUTBOX_KEY, JSON.stringify(list));
+            refreshOutboxBadgeUI();
+        }
         function enqueueSyncOp(op, id) {
             const list = readOutbox().filter(x => x.id !== id);
             list.push({ op, id, roomId: getSyncConfig().roomId, queuedAt: Date.now() });
             writeOutbox(list);
+        }
+
+        let kdNetBannerHideTimer = null;
+        function updateNetworkTopBanner(mode, extraCount = 0) {
+            const bar = document.getElementById('kdNetworkStatusBanner');
+            const icon = document.getElementById('kdNetBannerIcon');
+            const txt = document.getElementById('kdNetBannerText');
+            if (!bar || !txt) return;
+            clearTimeout(kdNetBannerHideTimer);
+            if (mode === 'offline' || !navigator.onLine) {
+                bar.className = 'bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 text-center shadow-sm no-print transition-all duration-200';
+                if (icon) icon.className = 'fa-solid fa-wifi shrink-0 opacity-60';
+                const q = readOutbox().filter(x => x && x.id && !String(x.id).startsWith('__KD_META_')).length;
+                txt.textContent = `⚠️ ອິນເຕີເນັດຫຼຸດ — ລະບົບຍັງບັນທຶກລົງເຄື່ອງໄດ້ປົກກະຕິ${q ? ` (ຄ້າງສົ່ງ ${q} ຄົນ)` : ''} ແລະ ຈະ Sync ຂຶ້ນ Google ອັດຕະໂນມັດເມື່ອເນັດກັບມາ`;
+            } else if (mode === 'reconnected') {
+                bar.className = 'bg-emerald-600 text-white text-xs font-bold px-3 py-2 text-center shadow-sm no-print transition-all duration-200';
+                if (icon) icon.className = 'fa-solid fa-circle-check shrink-0';
+                txt.textContent = `✅ ອິນເຕີເນັດກັບມາແລ້ວ — ກຳລັງ Sync ຂໍ້ມູນຂຶ້ນ Google Sheets & Drive ອັດຕະໂນມັດ${extraCount ? ` (${extraCount} ລາຍການ)` : ''}...`;
+                kdNetBannerHideTimer = setTimeout(() => bar.classList.add('hidden'), 4200);
+            } else {
+                bar.classList.add('hidden');
+            }
         }
 
         function updateCloudUI(state, detailMsg) {
@@ -2287,19 +2488,21 @@
             const { roomId } = getSyncConfig();
 
             if (detail && detailMsg) detail.textContent = detailMsg;
+            refreshOutboxBadgeUI();
+            if (!navigator.onLine) updateNetworkTopBanner('offline');
 
             if (!dot || !label) return;
             if (state === 'online') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0';
                 label.textContent = `Live: ${roomId || 'Sheet'}`;
             } else if (state === 'offline') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                label.textContent = `Offline (${roomId || 'Local'})`;
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                label.textContent = `Offline`;
             } else if (state === 'syncing') {
-                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-                label.textContent = 'ກຳລັງ Sync...';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping motion-reduce:animate-none shrink-0';
+                label.textContent = 'Syncing...';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
                 label.textContent = 'Sync';
             }
         }
@@ -2625,12 +2828,14 @@
                 nextOutboxRetryAt = 0;
                 lastSyncOkAt = Date.now();
                 updateCloudUI('online', `ເຊື່ອມຕໍ່ Google Sheets & Drive ສຳເລັດ (ຫ້ອງ: ${roomId})`);
+                if (typeof window.refreshCardCloudBadgesInDOM === 'function') window.refreshCardCloudBadgesInDOM();
                 if (window.kdProcess) window.kdProcess.done(syncProcId, { title: 'Sync ຂໍ້ມູນສຳເລັດ', detail: `ສົ່ງຂໍ້ມູນ ${list.length} ລາຍການແລ້ວ`, where: `Google Sheets & Drive (${roomId})` });
             } catch (e) {
                 hadError = true;
                 const errMsg = (e && e.message) ? String(e.message).slice(0, 80) : 'ການເຊື່ອມຕໍ່ຂັດຂ້ອງ';
                 console.warn('Sheet push error (queued for retry):', e);
                 updateCloudUI('offline', `ລໍຖ້າສົ່ງໃໝ່ (${readOutbox().length} ລາຍການ • ${errMsg})`);
+                if (typeof window.refreshCardCloudBadgesInDOM === 'function') window.refreshCardCloudBadgesInDOM();
                 nextOutboxRetryAt = Date.now() + syncRetryDelay;
                 const retrySecs = Math.round(syncRetryDelay / 1000);
                 if (window.kdProcess) {
@@ -2904,13 +3109,16 @@
         };
 
         window.addEventListener('online', () => {
+            updateNetworkTopBanner('reconnected', readOutbox().filter(x => x && x.id && !String(x.id).startsWith('__KD_META_')).length);
             if (getSyncConfig().sheetUrl) {
                 window.startCloudRoomListener();
                 if (typeof window.showToast === 'function') window.showToast('ກັບມາມີອິນເຕີເນັດແລ້ວ! ກຳລັງ Sync ຂໍ້ມູນ...', 'success');
             }
         });
         window.addEventListener('offline', () => {
+            updateNetworkTopBanner('offline');
             if (getSyncConfig().sheetUrl) updateCloudUI('offline', `ຫ້ອງ ${getSyncConfig().roomId} (Offline - ເກັບໃນເຄື່ອງໄວ້ກ່ອນ)`);
+            if (typeof window.refreshCardCloudBadgesInDOM === 'function') window.refreshCardCloudBadgesInDOM();
         });
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && getSyncConfig().sheetUrl) {
@@ -4289,6 +4497,8 @@ function doPost(e) {
                 img.src = dataUrl;
                 container.classList.remove('hidden');
             }
+            if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+            if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
         }
 
         function rotatePassportImage(deg) {
@@ -6067,6 +6277,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     }
                 }
             }
+            if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+            if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
         }
 
         // Gemini AI Key Modal Functions (Admin sets centrally -> auto-distributed to all Staff!)
@@ -6534,90 +6746,291 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 workerSig: getSignatureDataUrl('worker'),
                 interviewerSig: getSignatureDataUrl('interviewer'),
                 folderName: prevRec?.folderName || '',
-                folderCreatedAt: prevRec?.folderCreatedAt || 0
+                folderCreatedAt: prevRec?.folderCreatedAt || 0,
+                workerFolderUrl: prevRec?.workerFolderUrl || '',
+                workerFolderId: prevRec?.workerFolderId || '',
+                _updatedAt: prevRec?._updatedAt || 0
             };
+        }
+
+        // =========================================================================
+        // v2.4.0 INSTANT SAVE UX (0.1s Local + Validation Expand + Duplicate Guard)
+        // =========================================================================
+        let isSavingWorkerInFlight = false;
+        let pendingDuplicateSaveCallback = null;
+        let saveCenterOverlayTimer = null;
+
+        function clearInlineFieldError(el) {
+            if (!el) return;
+            el.classList.remove('kd-field-invalid');
+            el.removeAttribute('aria-invalid');
+            const msgEl = el.parentElement?.querySelector('.kd-inline-err-msg');
+            if (msgEl) msgEl.remove();
+        }
+
+        function showInlineFieldError(el, msg) {
+            if (!el) return;
+            el.classList.add('kd-field-invalid');
+            el.setAttribute('aria-invalid', 'true');
+            let msgEl = el.parentElement?.querySelector('.kd-inline-err-msg');
+            if (!msgEl && el.parentElement) {
+                msgEl = document.createElement('p');
+                msgEl.className = 'kd-inline-err-msg text-[11px] font-bold text-rose-600 mt-1 flex items-center gap-1';
+                el.parentElement.appendChild(msgEl);
+            }
+            if (msgEl) {
+                msgEl.innerHTML = `<i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i><span>${kdEsc(msg)}</span>`;
+            }
+            if (!el.dataset.errClearWired) {
+                el.dataset.errClearWired = '1';
+                el.addEventListener('input', () => {
+                    if ((el.value || '').trim()) clearInlineFieldError(el);
+                    if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+                });
+            }
+        }
+
+        function validateRequiredWorkerFields() {
+            const rules = [
+                { id: 'passportNo', msg: 'ກະລຸນາປ້ອນເລກທີພາສປອດ (Passport No.)' },
+                { id: 'givenNames', msg: 'ກະລຸນາປ້ອນຊື່ພາສາອັງກິດ (Given Names)' },
+                { id: 'surname', msg: 'ກະລຸນາປ້ອນນາມສະກຸນພາສາອັງກິດ (Surname)' },
+                { id: 'phone', msg: 'ກະລຸນາປ້ອນເບີໂທລະສັບ / WhatsApp' }
+            ];
+            let firstBadEl = null;
+            let firstBadMsg = '';
+            for (const r of rules) {
+                const el = document.getElementById(r.id);
+                if (!el) continue;
+                const val = (el.value || '').trim();
+                if (!val) {
+                    showInlineFieldError(el, r.msg);
+                    if (!firstBadEl) { firstBadEl = el; firstBadMsg = r.msg; }
+                } else {
+                    clearInlineFieldError(el);
+                }
+            }
+            if (firstBadEl) {
+                // Auto-expand the folded form section containing the missing field!
+                const sec = firstBadEl.closest('section[data-form-sec]');
+                if (sec) {
+                    const hdr = sec.querySelector('.kd-sec-header');
+                    const body = sec.querySelector('.kd-sec-body');
+                    if (body && body.classList.contains('hidden')) {
+                        expandSectionSmooth(hdr, body, true);
+                    }
+                }
+                if (window.innerWidth < 1024) switchMobileTab('scan');
+                setTimeout(() => {
+                    firstBadEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => firstBadEl.focus({ preventScroll: true }), 220);
+                }, 60);
+                showToast(`⚠️ ${firstBadMsg}`, 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function findDuplicatePassportRecord(passportNo, currentEditingId) {
+            const clean = String(passportNo || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            if (!clean || clean.length < 4 || /^0+$/.test(clean) || /^(NONE|NA|NOPASSPORT)$/.test(clean)) return null;
+            return (savedRecords || []).find(r => {
+                if (!r || !r.id || r.id === currentEditingId) return false;
+                const rClean = String(r.passportNo || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                return rClean === clean;
+            }) || null;
+        }
+
+        function openDuplicatePassportModal(existingRec, onSaveAnyway) {
+            const modal = document.getElementById('duplicatePassportModal');
+            const desc = document.getElementById('dupModalDesc');
+            const openBtn = document.getElementById('dupOpenExistingBtn');
+            const saveBtn = document.getElementById('dupSaveAnywayBtn');
+            if (!modal) { onSaveAnyway(); return; }
+            pendingDuplicateSaveCallback = onSaveAnyway;
+            if (desc) {
+                desc.innerHTML = `ເລກພາສປອດ <strong>${kdEsc(existingRec.passportNo)}</strong> ມີຢູ່ແລ້ວໃນຊື່ <strong>${kdEsc((existingRec.givenNames || '') + ' ' + (existingRec.surname || ''))}</strong> (ຄິວ <strong>${kdEsc(existingRec.queueNo || '-')}</strong>). ຕ້ອງການເປີດແກ້ໄຂຄົນເດີມ ຫຼື ບັນທຶກຊ້ຳ?`;
+            }
+            if (openBtn) {
+                openBtn.onclick = () => {
+                    closeDuplicatePassportModal();
+                    editRecord(existingRec.id);
+                };
+            }
+            if (saveBtn) {
+                saveBtn.onclick = () => {
+                    const cb = pendingDuplicateSaveCallback;
+                    closeDuplicatePassportModal();
+                    if (typeof cb === 'function') cb();
+                };
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeDuplicatePassportModal() {
+            pendingDuplicateSaveCallback = null;
+            document.getElementById('duplicatePassportModal')?.classList.add('hidden');
+        }
+
+        function triggerSaveSuccessFeedback(record, modeLabel) {
+            // Subtle 1-pulse mobile haptic feedback (supported on Android Chrome)
+            try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+
+            // Flash green "ບັນທຶກສຳເລັດ ✓" on all Save buttons briefly
+            const btnIds = modeLabel === 'pdf'
+                ? ['desktopSavePdfBtn', 'mobileSavePdfBtn']
+                : ['desktopSaveNextBtn', 'mobileSaveNextBtn'];
+            btnIds.forEach(bid => {
+                const b = document.getElementById(bid);
+                if (!b) return;
+                if (!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
+                b.innerHTML = `<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>ບັນທຶກສຳເລັດ ✓ (${kdEsc(record.queueNo)})</span>`;
+                setTimeout(() => {
+                    if (b.dataset.origHtml) b.innerHTML = b.dataset.origHtml;
+                }, 1300);
+            });
+
+            // Show 1.2s center confirmation overlay on "Save & Next" so User is 100% confident it saved!
+            if (modeLabel === 'next') {
+                const ov = document.getElementById('saveSuccessCenterOverlay');
+                const tEl = document.getElementById('saveOverlayTitle');
+                const sEl = document.getElementById('saveOverlaySubtitle');
+                const cEl = document.getElementById('saveOverlayCloudHint');
+                if (ov) {
+                    if (tEl) tEl.textContent = `✅ ບັນທຶກຄິວ ${record.queueNo} ສຳເລັດ!`;
+                    if (sEl) sEl.textContent = `${record.givenNames} ${record.surname} (${record.passportNo})`;
+                    if (cEl) {
+                        cEl.innerHTML = navigator.onLine
+                            ? '<i class="fa-solid fa-cloud-arrow-up mr-1" aria-hidden="true"></i>ບັນທຶກໃນເຄື່ອງແລ້ວ • ກຳລັງອັບໂຫຼດຂຶ້ນ Google Drive...'
+                            : '<i class="fa-solid fa-hard-drive mr-1" aria-hidden="true"></i>ບັນທຶກໃນເຄື່ອງແລ້ວ • ຈະ Sync ອັດຕະໂນມັດເມື່ອມີເນັດ';
+                    }
+                    ov.classList.remove('hidden');
+                    clearTimeout(saveCenterOverlayTimer);
+                    saveCenterOverlayTimer = setTimeout(() => ov.classList.add('hidden'), 1250);
+                }
+            }
+        }
+
+        function setSaveButtonsBusy(busy) {
+            isSavingWorkerInFlight = busy;
+            ['desktopSavePdfBtn', 'desktopSaveNextBtn', 'mobileSaveNextBtn', 'mobileSavePdfBtn'].forEach(id => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                b.disabled = busy;
+                b.setAttribute('aria-busy', busy ? 'true' : 'false');
+            });
+        }
+
+        async function executeInstantWorkerSave(mode, bypassDuplicateCheck = false) {
+            if (isSavingWorkerInFlight) return;
+            if (!validateRequiredWorkerFields()) return;
+
+            const editingId = (document.getElementById('editingRecordId')?.value || '').trim();
+            const passVal = (document.getElementById('passportNo')?.value || '').trim();
+            if (!editingId && !bypassDuplicateCheck) {
+                const dup = findDuplicatePassportRecord(passVal, editingId);
+                if (dup) {
+                    openDuplicatePassportModal(dup, () => executeInstantWorkerSave(mode, true));
+                    return;
+                }
+            }
+
+            setSaveButtonsBusy(true);
+            try {
+                const record = collectFormData();
+                // 1) Save locally to IndexedDB in < 0.1s and kick off non-blocking background Cloud Sync
+                await saveRecordToDB(record);
+
+                const initDateInp = document.getElementById('interviewDateInput');
+                if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
+
+                updateBadgesAndStats();
+                renderRecordsList({ preserveFiltersDOM: false });
+                triggerSaveSuccessFeedback(record, mode);
+
+                if (mode === 'pdf') {
+                    document.getElementById('editingRecordId').value = record.id;
+                    document.getElementById('editingQueueNo').value = record.queueNo;
+                    clearFormDraft();
+                    openPrintPreviewModal(record);
+                    showToast(`✅ ບັນທຶກຄິວ ${record.queueNo} ແລ້ວ (ກຳລັງ Sync ຂຶ້ນ Cloud...)`, 'success');
+                } else {
+                    const keepInterviewer = record.interviewer;
+                    resetForm(false);
+                    document.getElementById('interviewer').value = keepInterviewer;
+                    if (typeof initResponsiveFormSections === 'function') initResponsiveFormSections();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } finally {
+                setTimeout(() => setSaveButtonsBusy(false), 350);
+            }
         }
 
         async function saveAndGenerateDoc(event) {
             if (event) event.preventDefault();
-            const record = collectFormData();
-            if (!record.passportNo || !record.givenNames) {
-                showToast('ກະລຸນາປ້ອນເລກພາສປອດ ແລະ ຊື່ແຮງງານ', 'warning');
-                return;
-            }
-            await saveRecordToDB(record);
-            savedRecords = await loadAllRecordsFromDB();
-            window.savedRecords = savedRecords;
-            const initDateInp = document.getElementById('interviewDateInput');
-            if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
-
-            updateBadgesAndStats();
-            renderRecordsList();
-
-            document.getElementById('editingRecordId').value = record.id;
-            document.getElementById('editingQueueNo').value = record.queueNo;
-
-            openPrintPreviewModal(record);
-            showToast(`ບັນທຶກຂໍ້ມູນຄິວ ${record.queueNo} ສຳເລັດ!`, 'success');
+            await executeInstantWorkerSave('pdf', false);
         }
 
         async function saveAndNextWorker() {
-            const record = collectFormData();
-            if (!record.passportNo || !record.givenNames) {
-                showToast('ກະລຸນາປ້ອນເລກພາສປອດ ແລະ ຊື່ແຮງງານ', 'warning');
-                return;
+            await executeInstantWorkerSave('next', false);
+        }
+
+        function hasUnsavedFormInput() {
+            const ids = ['passportNo', 'givenNames', 'surname', 'laoFullname', 'phone', 'idCardNo', 'fatherName', 'motherName'];
+            if (ids.some(id => ((document.getElementById(id)?.value || '').trim().length > 0))) return true;
+            if (currentPassportImg || currentWorkerPhoto || currentInterviewDayImg || currentLandTitleImg || currentFacebookImg || (currentFamilyBookImgs && currentFamilyBookImgs.length > 0)) return true;
+            return false;
+        }
+
+        function confirmBeforeResetForm() {
+            if (hasUnsavedFormInput()) {
+                if (!confirm('ຟອມນີ້ມີຂໍ້ມູນທີ່ກຳລັງປ້ອນຄ້າງຢູ່ — ຕ້ອງການລ້າງຟອມເພື່ອເລີ່ມໃໝ່ແທ້ບໍ່?')) return;
             }
-            await saveRecordToDB(record);
-            savedRecords = await loadAllRecordsFromDB();
-            window.savedRecords = savedRecords;
-            const initDateInp = document.getElementById('interviewDateInput');
-            if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
-
-            updateBadgesAndStats();
-            renderRecordsList();
-
-            const keepInterviewer = record.interviewer;
-            resetForm(false);
-            document.getElementById('interviewer').value = keepInterviewer;
-            showToast(`ບັນທຶກຄິວ ${record.queueNo} ແລ້ວ! ພ້ອມສະແກຣນຄົນຕໍ່ໄປ`, 'success');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            resetForm(true);
         }
 
         function resetForm(notify) {
-            document.getElementById('workerForm').reset();
-            document.getElementById('editingRecordId').value = '';
-            document.getElementById('editingQueueNo').value = '';
-            const qInp = document.getElementById('queueNoInput');
-            if (qInp) { delete qInp.dataset.manual; qInp.value = ''; }
-            const intDateEl = document.getElementById('interviewDateInput');
-            if (intDateEl) intDateEl.value = getLocalDateKey();
-            document.getElementById('editingModeBanner').classList.add('hidden');
-            document.getElementById('age').value = '';
-            document.getElementById('ageDisplay').value = '-';
-            document.getElementById('bmiDisplay').value = '-';
-            document.getElementById('mrzRawInput').value = '';
-            document.getElementById('autoFillStatusLabel').classList.add('hidden');
+            window.__kdResettingForm = true;
+            try {
+                document.getElementById('workerForm').reset();
+                document.querySelectorAll('.kd-field-invalid').forEach(el => clearInlineFieldError(el));
+                document.getElementById('editingRecordId').value = '';
+                document.getElementById('editingQueueNo').value = '';
+                const qInp = document.getElementById('queueNoInput');
+                if (qInp) { delete qInp.dataset.manual; qInp.value = ''; }
+                const intDateEl = document.getElementById('interviewDateInput');
+                if (intDateEl) intDateEl.value = getLocalDateKey();
+                document.getElementById('editingModeBanner').classList.add('hidden');
+                document.getElementById('age').value = '';
+                document.getElementById('ageDisplay').value = '-';
+                document.getElementById('bmiDisplay').value = '-';
+                document.getElementById('mrzRawInput').value = '';
+                document.getElementById('autoFillStatusLabel').classList.add('hidden');
 
-            const banner = document.getElementById('passportAlertBanner');
-            if (banner) {
-                banner.classList.add('hidden');
-                delete banner.dataset.hasDuplicate;
+                const banner = document.getElementById('passportAlertBanner');
+                if (banner) {
+                    banner.classList.add('hidden');
+                    delete banner.dataset.hasDuplicate;
+                }
+
+                currentPassportImg = '';
+                document.getElementById('passportPreviewContainer').classList.add('hidden');
+                setExtraPhoto('worker', '');
+                setExtraPhoto('interviewDay', '');
+                setExtraPhoto('familyBook', []);
+                setExtraPhoto('landTitle', '');
+                setExtraPhoto('facebook', '');
+                clearSignature('worker');
+                clearSignature('interviewer');
+                toggleCoupleFields();
+                updateQueuePreviewBadge();
+                clearFormDraft();
+                if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+
+                if (notify) showToast('ລ້າງຟອມຮຽບຮ້ອຍແລ້ວ', 'info');
+            } finally {
+                window.__kdResettingForm = false;
             }
-
-            currentPassportImg = '';
-            document.getElementById('passportPreviewContainer').classList.add('hidden');
-            setExtraPhoto('worker', '');
-            setExtraPhoto('interviewDay', '');
-            setExtraPhoto('familyBook', []);
-            setExtraPhoto('landTitle', '');
-            setExtraPhoto('facebook', '');
-            clearSignature('worker');
-            clearSignature('interviewer');
-            toggleCoupleFields();
-            updateQueuePreviewBadge();
-            clearFormDraft();
-
-            if (notify) showToast('ລ້າງຟອມຮຽບຮ້ອຍແລ້ວ', 'info');
         }
 
         function editRecord(id) {
@@ -7274,88 +7687,248 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             showToast(`ອັບເດດສະຖານະ ${picked.length} ຄົນ ເປັນ "${newStatus}" ສຳເລັດ!`, 'success');
         }
 
-        function renderRecordsList() {
+        // =========================================================================
+        // v2.4.0 ZERO-JANK 350ms DEBOUNCED SEARCH + HIGHLIGHT + 60fps CHUNKED CARDS
+        // =========================================================================
+        const RECORDS_PAGE_CHUNK = 25;
+        let currentRenderedLimit = RECORDS_PAGE_CHUNK;
+        let searchDebounceTimer = null;
+        let lastCountryOptionsSig = '';
+
+        function setSearchLoadingUI(isSearching) {
+            const mag = document.getElementById('searchMagnifierIcon');
+            const spin = document.getElementById('searchSpinnerIcon');
+            const clr = document.getElementById('searchClearBtn');
+            const val = (document.getElementById('searchInput')?.value || '');
+            if (mag) mag.classList.toggle('hidden', !!isSearching);
+            if (spin) spin.classList.toggle('hidden', !isSearching);
+            if (clr) clr.classList.toggle('hidden', val.length === 0);
+        }
+
+        function onSearchInputDebounced(rawVal) {
+            const clr = document.getElementById('searchClearBtn');
+            if (clr) clr.classList.toggle('hidden', !rawVal);
+            clearTimeout(searchDebounceTimer);
+            setSearchLoadingUI(true);
+            searchDebounceTimer = setTimeout(() => {
+                setSearchLoadingUI(false);
+                currentRenderedLimit = RECORDS_PAGE_CHUNK;
+                renderRecordsList({ preserveFiltersDOM: true });
+            }, 350);
+        }
+
+        function runImmediateSearch() {
+            clearTimeout(searchDebounceTimer);
+            setSearchLoadingUI(false);
+            currentRenderedLimit = RECORDS_PAGE_CHUNK;
+            renderRecordsList({ preserveFiltersDOM: true });
+        }
+
+        function clearSearchInputNow() {
+            clearTimeout(searchDebounceTimer);
+            const inp = document.getElementById('searchInput');
+            if (inp) inp.value = '';
+            setSearchLoadingUI(false);
+            currentRenderedLimit = RECORDS_PAGE_CHUNK;
+            renderRecordsList({ preserveFiltersDOM: true });
+        }
+
+        function onFilterDropdownChanged() {
+            currentRenderedLimit = RECORDS_PAGE_CHUNK;
+            renderRecordsList({ preserveFiltersDOM: true });
+        }
+
+        function kdHighlightMatch(rawText, rawQuery) {
+            const safe = kdEsc(rawText || '');
+            const q = String(rawQuery || '').trim();
+            if (!q) return safe;
+            const safeQ = kdEsc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            if (!safeQ) return safe;
+            try {
+                return safe.replace(new RegExp(`(${safeQ})`, 'ig'), '<mark class="kd-hl">$1</mark>');
+            } catch (e) {
+                return safe;
+            }
+        }
+
+        function buildCardCloudStatusHtml(r, pendingIdSet) {
+            const isPending = pendingIdSet.has(r.id);
+            if (isPending) {
+                if (!navigator.onLine || nextOutboxRetryAt > Date.now()) {
+                    return `<span class="kd-card-cloud-pill bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full inline-flex items-center gap-1" title="ບັນທຶກໃນເຄື່ອງແລ້ວ • ລໍຖ້າສົ່ງຂຶ້ນ Google ເມື່ອມີເນັດ"><i class="fa-solid fa-cloud-bolt text-amber-600" aria-hidden="true"></i>ລໍຖ້າສົ່ງ</span>`;
+                }
+                return `<span class="kd-card-cloud-pill bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full inline-flex items-center gap-1" title="ກຳລັງອັບໂຫຼດຮູບ & ຂໍ້ມູນຂຶ້ນ Google Drive"><i class="fa-solid fa-circle-notch fa-spin text-sky-600" aria-hidden="true"></i>ກຳລັງ Sync...</span>`;
+            }
+            if (r._updatedAt) {
+                return `<span class="kd-card-cloud-pill bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1" title="ຊິ້ງຂຶ້ນ Google Sheets & Drive ແລ້ວ 100%"><i class="fa-solid fa-cloud-check text-emerald-600" aria-hidden="true"></i>Cloud ✓</span>`;
+            }
+            return `<span class="kd-card-cloud-pill bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full inline-flex items-center gap-1" title="ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ແລ້ວ"><i class="fa-solid fa-hard-drive text-slate-500" aria-hidden="true"></i>ໃນເຄື່ອງ</span>`;
+        }
+
+        window.refreshCardCloudBadgesInDOM = function() {
+            const pendingIdSet = new Set(readOutbox().map(x => x.id));
+            document.querySelectorAll('#recordsGrid [data-rec-card-id]').forEach(card => {
+                const rid = card.getAttribute('data-rec-card-id');
+                const rec = (savedRecords || []).find(x => x.id === rid);
+                const slot = card.querySelector('.kd-card-cloud-slot');
+                if (rec && slot) slot.innerHTML = buildCardCloudStatusHtml(rec, pendingIdSet);
+            });
+            refreshOutboxBadgeUI();
+        };
+
+        function buildSingleRecordCardHtml(r, query, pendingIdSet, isAdmin) {
+            const isSel = selectedRecordIds.has(r.id);
+            let badgeClass = 'bg-amber-100 text-amber-800';
+            let statusShort = 'ລໍຖ້າ';
+            if ((r.interviewStatus || '').includes('PASSED')) {
+                badgeClass = 'bg-emerald-100 text-emerald-800';
+                statusShort = 'ຜ່ານ';
+            } else if ((r.interviewStatus || '').includes('FAILED')) {
+                badgeClass = 'bg-rose-100 text-rose-800';
+                statusShort = 'ບໍ່ຜ່ານ';
+            }
+            const fullEn = `${r.givenNames || ''} ${r.surname || ''}`.trim();
+            const qHighlight = kdHighlightMatch(r.queueNo || 'Q-001', query);
+            const enHighlight = kdHighlightMatch(fullEn, query);
+            const laoHighlight = kdHighlightMatch(r.laoFullname || '-', query);
+            const passHighlight = kdHighlightMatch(r.passportNo || '-', query);
+            const driveBtnDesktop = (isAdmin && r.workerFolderUrl)
+                ? `<a href="${kdEsc(r.workerFolderUrl)}" target="_blank" rel="noopener" class="hidden sm:inline-flex min-h-[32px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2 py-1 rounded-lg items-center justify-center gap-1" title="ເປີດໂຟລເດີ Google Drive ຂອງແຮງງານຄົນນີ້"><i class="fa-brands fa-google-drive text-xs" aria-hidden="true"></i><span>Drive</span></a>`
+                : '';
+            const driveBtnMobile = (isAdmin && r.workerFolderUrl)
+                ? `<a href="${kdEsc(r.workerFolderUrl)}" target="_blank" rel="noopener" aria-label="ເປີດໂຟລເດີ Google Drive" class="sm:hidden min-w-[38px] min-h-[38px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0" title="ເປີດໂຟລເດີ Google Drive ຂອງຄົນນີ້"><i class="fa-brands fa-google-drive" aria-hidden="true"></i></a>`
+                : '';
+
+            return `
+                <div data-rec-card-id="${kdEsc(r.id)}" class="kd-record-card border ${isSel ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-300' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 hover:bg-white transition space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <label class="min-w-[42px] min-h-[42px] sm:min-w-0 sm:min-h-0 -ml-1.5 sm:ml-0 flex items-center justify-center cursor-pointer shrink-0" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ">
+                                <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                            </label>
+                            <div class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/80">
+                                ${r.workerPhoto ? `<img src="${r.workerPhoto}" alt="${kdEsc(r.givenNames || 'Worker')}" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[28px] sm:min-h-0 bg-blue-600 hover:bg-indigo-700 text-white text-[11px] sm:text-[10px] font-bold px-2 py-0.5 rounded-lg cursor-pointer shrink-0" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ">${qHighlight} <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-85" aria-hidden="true"></i></button>
+                                    <span class="font-bold text-xs text-slate-900 truncate max-w-full">${enHighlight}</span>
+                                    ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-heart mr-0.5" aria-hidden="true"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-[11px] text-slate-600 truncate mt-0.5">${laoHighlight} | <strong class="text-slate-800">${passHighlight}</strong> | ເສື້ອ: <strong>${kdEsc(r.shirtSize || 'M')}</strong></p>
+                                <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-semibold">
+                                    <span class="kd-card-cloud-slot">${buildCardCloudStatusHtml(r, pendingIdSet)}</span>
+                                    ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full max-w-[150px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
+                                    ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
+                                    <span class="text-slate-500"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${formatDateDDMMYYYY(r.interviewDate || r.createdDate || (r.timestamp ? new Date(r.timestamp) : ''))}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badgeClass}">${statusShort}</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-[11px]">
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="text-slate-600 font-medium truncate"><i class="fa-solid fa-earth-asia text-slate-400 mr-1 sm:hidden" aria-hidden="true"></i>${kdEsc(r.destinationCountry || '-')}</span>
+                            <div class="flex items-center gap-1 shrink-0 sm:hidden">
+                                ${driveBtnMobile}
+                                ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="min-w-[38px] min-h-[38px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto shrink-0">
+                            ${driveBtnDesktop}
+                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 sm:border-0 text-indigo-700 font-bold px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[11px]" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
+                            <button type="button" onclick="viewRecordPDF('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-rose-50 hover:bg-rose-100 border border-rose-200/80 sm:border-0 text-rose-700 font-bold px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-file-pdf text-[11px]" aria-hidden="true"></i><span>PDF</span></button>
+                            <button type="button" onclick="editRecord('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-blue-50 hover:bg-blue-100 border border-blue-200/80 sm:border-0 text-blue-700 font-bold px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-pen-to-square text-[11px]" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
+                            ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="hidden sm:inline-flex text-slate-400 hover:text-rose-600 px-1.5 py-1 items-center justify-center" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadMoreRenderedRecords() {
+            currentRenderedLimit += RECORDS_PAGE_CHUNK;
+            renderRecordsList({ preserveFiltersDOM: true, appendOnly: false });
+        }
+
+        function onRecordsGridScroll(el) {
+            if (!el) return;
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 160) {
+                const wrap = document.getElementById('recordsLoadMoreWrap');
+                if (wrap && !wrap.classList.contains('hidden')) {
+                    loadMoreRenderedRecords();
+                }
+            }
+        }
+
+        function renderRecordsList(opts = {}) {
             const grid = document.getElementById('recordsGrid');
             const emptyState = document.getElementById('recordsEmptyState');
             if (!grid || !emptyState) return;
 
-            refreshCountryFilterOptions();
-            renderFolderCards();
-            // Show 1-click auto-repair banner if any saved record still has legacy -DST- queue code
-            const dstBanner = document.getElementById('dstRepairBanner');
-            const dstCountEl = document.getElementById('dstRepairCount');
-            const legacyDstCount = savedRecords.filter(r => (r.queueNo || '').includes('-DST-') && r.province && r.district).length;
-            if (dstBanner) {
-                if (legacyDstCount > 0) {
-                    if (dstCountEl) dstCountEl.textContent = legacyDstCount;
-                    dstBanner.classList.remove('hidden');
-                } else {
-                    dstBanner.classList.add('hidden');
+            // Skip rebuilding folders & country select during typing/search so keystrokes stay 60fps zero-jank!
+            if (!opts.preserveFiltersDOM) {
+                const countriesSig = Array.from(new Set(savedRecords.map(r => (r.destinationCountry || '').trim()).filter(Boolean))).sort().join('|');
+                if (countriesSig !== lastCountryOptionsSig) {
+                    lastCountryOptionsSig = countriesSig;
+                    refreshCountryFilterOptions();
+                }
+                renderFolderCards();
+                const dstBanner = document.getElementById('dstRepairBanner');
+                const dstCountEl = document.getElementById('dstRepairCount');
+                const legacyDstCount = savedRecords.filter(r => (r.queueNo || '').includes('-DST-') && r.province && r.district).length;
+                if (dstBanner) {
+                    if (legacyDstCount > 0) {
+                        if (dstCountEl) dstCountEl.textContent = legacyDstCount;
+                        dstBanner.classList.remove('hidden');
+                    } else {
+                        dstBanner.classList.add('hidden');
+                    }
                 }
             }
+
+            const query = (document.getElementById('searchInput')?.value || '').trim();
             const filtered = getFilteredRecords();
             syncSelectionUI(filtered);
 
+            // Show "ພົບ X ຄົນ ຈາກ Y ຄົນ" summary badge whenever user searches
+            const sumPill = document.getElementById('searchResultSummaryPill');
+            const sumTxt = document.getElementById('searchResultSummaryText');
+            if (sumPill && sumTxt) {
+                if (query.length > 0) {
+                    sumTxt.textContent = `🔍 ພົບ ${filtered.length} ຄົນ ຈາກ ${getFolderScopedRecords().length} ຄົນ (ຄົ້ນຫາ: "${query}")`;
+                    sumPill.classList.remove('hidden');
+                } else {
+                    sumPill.classList.add('hidden');
+                }
+            }
+
+            const moreWrap = document.getElementById('recordsLoadMoreWrap');
+            const moreBtn = document.getElementById('recordsLoadMoreBtn');
+
             if (filtered.length === 0) {
                 grid.innerHTML = '';
+                if (moreWrap) moreWrap.classList.add('hidden');
                 emptyState.classList.remove('hidden');
                 return;
             }
 
             emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(r => {
-                const isSel = selectedRecordIds.has(r.id);
-                let badgeClass = 'bg-amber-100 text-amber-800';
-                let statusShort = 'ລໍຖ້າ';
-                if ((r.interviewStatus || '').includes('PASSED')) {
-                    badgeClass = 'bg-emerald-100 text-emerald-800';
-                    statusShort = 'ຜ່ານ';
-                } else if ((r.interviewStatus || '').includes('FAILED')) {
-                    badgeClass = 'bg-rose-100 text-rose-800';
-                    statusShort = 'ບໍ່ຜ່ານ';
-                }
+            const visibleSlice = filtered.slice(0, currentRenderedLimit);
+            const pendingIdSet = new Set(readOutbox().map(x => x.id));
+            const isAdmin = isCurrentUserAdmin();
 
-                return `
-                    <div class="border ${isSel ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-300' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 hover:bg-white transition space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <label class="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 -ml-2 sm:ml-0 flex items-center justify-center cursor-pointer shrink-0" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ">
-                                    <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
-                                </label>
-                                <div class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/80">
-                                    ${r.workerPhoto ? `<img src="${r.workerPhoto}" alt="${kdEsc(r.givenNames || 'Worker')}" loading="lazy" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[28px] sm:min-h-0 bg-blue-600 hover:bg-indigo-700 text-white text-[11px] sm:text-[10px] font-bold px-2 py-0.5 rounded-lg cursor-pointer" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ">${r.queueNo || 'Q-001'} <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-85" aria-hidden="true"></i></button>
-                                        <span class="font-bold text-xs text-slate-900 truncate">${r.givenNames} ${r.surname}</span>
-                                        ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-heart mr-0.5" aria-hidden="true"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
-                                    </div>
-                                    <p class="text-xs sm:text-[11px] text-slate-600 truncate mt-0.5">${r.laoFullname || '-'} | <strong class="text-slate-800">${r.passportNo}</strong> | ເສື້ອ: <strong>${r.shirtSize || 'M'}</strong></p>
-                                    <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-semibold">
-                                        ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full max-w-[160px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
-                                        ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
-                                        <span class="text-slate-500"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${formatDateDDMMYYYY(r.interviewDate || r.createdDate || (r.timestamp ? new Date(r.timestamp) : ''))}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badgeClass}">${statusShort}</span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-[11px]">
-                            <div class="flex items-center justify-between gap-2 min-w-0">
-                                <span class="text-slate-600 font-medium truncate"><i class="fa-solid fa-earth-asia text-slate-400 mr-1 sm:hidden" aria-hidden="true"></i>${r.destinationCountry || '-'}</span>
-                                ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="sm:hidden min-w-[38px] min-h-[38px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
-                            </div>
-                            <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto shrink-0">
-                                <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 sm:border-0 text-indigo-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[11px]" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
-                                <button type="button" onclick="viewRecordPDF('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-rose-50 hover:bg-rose-100 border border-rose-200/80 sm:border-0 text-rose-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-file-pdf text-[11px]" aria-hidden="true"></i><span>PDF</span></button>
-                                <button type="button" onclick="editRecord('${r.id}')" class="min-h-[44px] sm:min-h-[32px] bg-blue-50 hover:bg-blue-100 border border-blue-200/80 sm:border-0 text-blue-700 font-bold px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg flex items-center justify-center gap-1"><i class="fa-solid fa-pen-to-square text-[11px]" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
-                                ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="hidden sm:inline-flex text-slate-400 hover:text-rose-600 px-1.5 py-1 items-center justify-center" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            grid.innerHTML = visibleSlice.map(r => buildSingleRecordCardHtml(r, query, pendingIdSet, isAdmin)).join('');
+
+            if (moreWrap && moreBtn) {
+                const remaining = filtered.length - visibleSlice.length;
+                if (remaining > 0) {
+                    moreBtn.innerHTML = `<i class="fa-solid fa-angles-down mr-1.5" aria-hidden="true"></i>ສະແດງເພີ່ມອີກ ${Math.min(RECORDS_PAGE_CHUNK, remaining)} ຄົນ (ເຫຼືອອີກ ${remaining} ຄົນ ຈາກ ${filtered.length} ຄົນ)`;
+                    moreWrap.classList.remove('hidden');
+                } else {
+                    moreWrap.classList.add('hidden');
+                }
+            }
         }
 
         function switchMobileTab(tab) {
@@ -7394,9 +7967,124 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             }
         }
 
-        // ==========================================
-        // MOBILE-FIRST (70% PHONE / 30% PC) UX HELPERS (v2.1.0)
-        // ==========================================
+        // =========================================================================
+        // MOBILE-FIRST (70% PHONE / 30% PC) SMOOTH 220ms ACCORDION + SECTION BADGES
+        // =========================================================================
+        function expandSectionSmooth(headerEl, body, immediate = false) {
+            if (!body || !headerEl) return;
+            headerEl.setAttribute('aria-expanded', 'true');
+            body.classList.remove('hidden');
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (immediate || prefersReduced) {
+                body.style.maxHeight = '';
+                body.style.overflow = '';
+                body.style.opacity = '';
+                return;
+            }
+            body.style.overflow = 'hidden';
+            body.style.maxHeight = '0px';
+            body.style.opacity = '0.4';
+            body.style.transition = 'max-height 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
+            requestAnimationFrame(() => {
+                body.style.maxHeight = body.scrollHeight + 40 + 'px';
+                body.style.opacity = '1';
+            });
+            clearTimeout(body.__kdAccTimer);
+            body.__kdAccTimer = setTimeout(() => {
+                body.style.maxHeight = '';
+                body.style.overflow = '';
+                body.style.transition = '';
+            }, 240);
+        }
+
+        function collapseSectionSmooth(headerEl, body, immediate = false) {
+            if (!body || !headerEl) return;
+            headerEl.setAttribute('aria-expanded', 'false');
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (immediate || prefersReduced || body.classList.contains('hidden')) {
+                body.classList.add('hidden');
+                body.style.maxHeight = '';
+                body.style.overflow = '';
+                body.style.opacity = '';
+                return;
+            }
+            body.style.overflow = 'hidden';
+            body.style.maxHeight = body.scrollHeight + 'px';
+            body.style.opacity = '1';
+            body.style.transition = 'max-height 200ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms ease';
+            requestAnimationFrame(() => {
+                body.style.maxHeight = '0px';
+                body.style.opacity = '0';
+            });
+            clearTimeout(body.__kdAccTimer);
+            body.__kdAccTimer = setTimeout(() => {
+                body.classList.add('hidden');
+                body.style.maxHeight = '';
+                body.style.overflow = '';
+                body.style.opacity = '';
+                body.style.transition = '';
+            }, 210);
+        }
+
+        function updateFormSectionSummaryBadges() {
+            // Section 2: Passport No + Given + Surname
+            const b2 = document.getElementById('secSummaryBadge2');
+            if (b2) {
+                const p = (document.getElementById('passportNo')?.value || '').trim();
+                const g = (document.getElementById('givenNames')?.value || '').trim();
+                const s = (document.getElementById('surname')?.value || '').trim();
+                const filled = [p, g, s].filter(Boolean).length;
+                if (filled === 3) {
+                    b2.textContent = '✓ ຄົບແລ້ວ';
+                    b2.className = 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs';
+                } else {
+                    b2.textContent = filled > 0 ? `${filled}/3 ຊ່ອງຫຼັກ` : 'ລໍຖ້າປ້ອນ';
+                    b2.className = 'text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full';
+                }
+            }
+            // Section 3: 3x4 Photo + Phone + Province
+            const b3 = document.getElementById('secSummaryBadge3');
+            if (b3) {
+                const ph = (document.getElementById('phone')?.value || '').trim();
+                const hasPic = !!currentWorkerPhoto;
+                if (ph && hasPic) {
+                    b3.textContent = '✓ ຄົບ + ຮູບ 3x4';
+                    b3.className = 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs';
+                } else if (ph) {
+                    b3.textContent = '✓ ເບີໂທຄົບ';
+                    b3.className = 'text-[10.5px] font-bold bg-emerald-900/50 text-emerald-100 px-2 py-0.5 rounded-full';
+                } else {
+                    b3.textContent = hasPic ? 'ມີຮູບ • ລໍເບີໂທ' : 'ລໍຖ້າປ້ອນ';
+                    b3.className = 'text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full';
+                }
+            }
+            // Section 4: Attached extra photos count
+            const b4 = document.getElementById('secSummaryBadge4');
+            if (b4) {
+                const fbCount = Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs.filter(Boolean).length : (currentFamilyBookImg ? 1 : 0);
+                const attCount = (currentInterviewDayImg ? 1 : 0) + fbCount + (currentLandTitleImg ? 1 : 0) + (currentFacebookImg ? 1 : 0);
+                b4.textContent = attCount > 0 ? `✓ ແນບ ${attCount} ຮູບ` : '0 ຮູບແນບ';
+                b4.className = attCount > 0
+                    ? 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs'
+                    : 'text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full';
+            }
+            // Section 5: Interview Status
+            const b5 = document.getElementById('secSummaryBadge5');
+            if (b5) {
+                const st = document.getElementById('interviewStatus')?.value || '';
+                if (st.includes('PASSED')) {
+                    b5.textContent = '✅ ຜ່ານ';
+                    b5.className = 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs';
+                } else if (st.includes('FAILED')) {
+                    b5.textContent = '❌ ບໍ່ຜ່ານ';
+                    b5.className = 'text-[10.5px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full';
+                } else {
+                    b5.textContent = '⏳ ລໍຖ້າ';
+                    b5.className = 'text-[10.5px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full';
+                }
+            }
+        }
+
         function toggleFormSection(headerEl) {
             if (!headerEl) return;
             const sec = headerEl.closest('section');
@@ -7404,12 +8092,9 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             if (!body) return;
             const isExpanded = headerEl.getAttribute('aria-expanded') !== 'false';
             if (isExpanded) {
-                body.classList.add('hidden');
-                headerEl.setAttribute('aria-expanded', 'false');
+                collapseSectionSmooth(headerEl, body, false);
             } else {
-                body.classList.remove('hidden');
-                headerEl.setAttribute('aria-expanded', 'true');
-                // Re-sync signature canvas dimensions if Section 5 was just expanded
+                expandSectionSmooth(headerEl, body, false);
                 if (sec.dataset.formSec === '5' && typeof initSignaturePads === 'function') {
                     setTimeout(() => {
                         ['workerSigCanvas', 'interviewerSigCanvas'].forEach(cid => {
@@ -7427,16 +8112,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const body = sec.querySelector('.kd-sec-body');
                 if (!header || !body) return;
                 if (expand) {
-                    body.classList.remove('hidden');
-                    header.setAttribute('aria-expanded', 'true');
+                    expandSectionSmooth(header, body, false);
                 } else {
-                    // Keep Section 1 (Scanner) open when folding on mobile unless explicitly toggled individually
                     if (sec.dataset.formSec === '1') {
-                        body.classList.remove('hidden');
-                        header.setAttribute('aria-expanded', 'true');
+                        expandSectionSmooth(header, body, false);
                     } else {
-                        body.classList.add('hidden');
-                        header.setAttribute('aria-expanded', 'false');
+                        collapseSectionSmooth(header, body, false);
                     }
                 }
             });
@@ -8326,6 +9007,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         // 6. AUTO-SAVE FORM DRAFT & INITIALIZATION
         // ==========================================
         const DRAFT_KEY = 'kd_worker_form_draft_v1';
+        const DRAFT_PHOTO_IDB_ID = '__KD_META_LOCAL_DRAFT_PHOTOS__';
         const DRAFT_FIELD_IDS = [
             'passportNo', 'givenNames', 'surname', 'gender', 'nationality', 'dob', 'issueDate', 'expiryDate', 'placeOfBirth',
             'laoFullname', 'phone', 'idCardNo', 'maritalStatus', 'fatherName', 'motherName', 'emergencyName', 'emergencyRelation', 'emergencyPhone',
@@ -8333,52 +9015,115 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             'coupleType', 'spouseName', 'spousePassportNo', 'spousePhone', 'education', 'jobPosition', 'destinationCountry',
             'referralAgent', 'languageSkills', 'drivingLicense', 'abroadHistory', 'healthStatus', 'healthNotes', 'facebookName', 'interviewStatus', 'interviewDateInput', 'interviewer', 'notes'
         ];
+        let draftSaveTimer = null;
 
-        function saveFormDraft() {
-            try {
-                if (document.getElementById('editingRecordId')?.value) return;
-                const draft = {};
-                let hasContent = false;
-                DRAFT_FIELD_IDS.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el && el.value) {
-                        draft[id] = el.value;
-                        if (['passportNo', 'givenNames', 'surname', 'laoFullname', 'phone'].includes(id)) {
-                            hasContent = true;
-                        }
-                    }
-                });
-                if (hasContent) {
-                    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-                }
-            } catch (e) {}
+        function updateDraftStatusPill(savedTimeStr) {
+            const pill = document.getElementById('draftSavedStatusPill');
+            if (!pill) return;
+            if (!savedTimeStr) {
+                pill.classList.add('hidden');
+                return;
+            }
+            pill.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1" aria-hidden="true"></i>ບັນທຶກຮ່າງອັດຕະໂນມັດ ${kdEsc(savedTimeStr)}`;
+            pill.classList.remove('hidden');
         }
 
-        function restoreFormDraft() {
+        function saveFormDraft() {
+            if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+            if (window.__kdRestoringDraft || window.__kdResettingForm) return;
+            if (document.getElementById('editingRecordId')?.value) return;
+            clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(async () => {
+                try {
+                    if (document.getElementById('editingRecordId')?.value) return;
+                    const draft = {};
+                    let hasContent = false;
+                    DRAFT_FIELD_IDS.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el && el.value) {
+                            draft[id] = el.value;
+                            if (['passportNo', 'givenNames', 'surname', 'laoFullname', 'phone'].includes(id)) {
+                                hasContent = true;
+                            }
+                        }
+                    });
+                    const hasPhotos = !!(currentPassportImg || currentWorkerPhoto || currentInterviewDayImg || currentLandTitleImg || currentFacebookImg || (currentFamilyBookImgs && currentFamilyBookImgs.length));
+                    if (hasContent || hasPhotos) {
+                        const tStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                        draft._savedAtStr = tStr;
+                        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+                        if (typeof window.saveRecordToLocalOnly === 'function') {
+                            await window.saveRecordToLocalOnly({
+                                id: DRAFT_PHOTO_IDB_ID,
+                                passportImg: currentPassportImg || '',
+                                workerPhoto: currentWorkerPhoto || '',
+                                interviewDayImg: currentInterviewDayImg || '',
+                                familyBookImgs: Array.isArray(currentFamilyBookImgs) ? [...currentFamilyBookImgs] : [],
+                                landTitleImg: currentLandTitleImg || '',
+                                facebookImg: currentFacebookImg || ''
+                            });
+                        }
+                        updateDraftStatusPill(tStr);
+                    }
+                } catch (e) {}
+            }, 350);
+        }
+
+        async function restoreFormDraft() {
+            window.__kdRestoringDraft = true;
             try {
                 const raw = localStorage.getItem(DRAFT_KEY);
-                if (!raw) return;
-                const draft = JSON.parse(raw);
-                if (!draft || typeof draft !== 'object') return;
-                if (draft.provinceSelect) {
-                    document.getElementById('provinceSelect').value = draft.provinceSelect;
-                    onProvinceChange();
-                }
-                DRAFT_FIELD_IDS.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el && draft[id] !== undefined) {
-                        el.value = draft[id];
+                let restoredAny = false;
+                let savedTime = '';
+                if (raw) {
+                    const draft = JSON.parse(raw);
+                    if (draft && typeof draft === 'object') {
+                        savedTime = draft._savedAtStr || '';
+                        if (draft.provinceSelect) {
+                            document.getElementById('provinceSelect').value = draft.provinceSelect;
+                            onProvinceChange();
+                        }
+                        DRAFT_FIELD_IDS.forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el && draft[id] !== undefined) {
+                                el.value = draft[id];
+                                restoredAny = true;
+                            }
+                        });
                     }
-                });
-                toggleCoupleFields();
-                calculateAgeAndValidity();
-                calculateBMI();
-                updateQueuePreviewBadge();
+                }
+                if (typeof window.getRecordByIdFromDB === 'function') {
+                    const photoDraft = await window.getRecordByIdFromDB(DRAFT_PHOTO_IDB_ID);
+                    if (photoDraft) {
+                        if (photoDraft.passportImg) { displayPassportPreview(photoDraft.passportImg); restoredAny = true; }
+                        if (photoDraft.workerPhoto) { setExtraPhoto('worker', photoDraft.workerPhoto); restoredAny = true; }
+                        if (photoDraft.interviewDayImg) { setExtraPhoto('interviewDay', photoDraft.interviewDayImg); restoredAny = true; }
+                        if (Array.isArray(photoDraft.familyBookImgs) && photoDraft.familyBookImgs.length) { setExtraPhoto('familyBook', photoDraft.familyBookImgs); restoredAny = true; }
+                        if (photoDraft.landTitleImg) { setExtraPhoto('landTitle', photoDraft.landTitleImg); restoredAny = true; }
+                        if (photoDraft.facebookImg) { setExtraPhoto('facebook', photoDraft.facebookImg); restoredAny = true; }
+                    }
+                }
+                if (restoredAny) {
+                    toggleCoupleFields();
+                    calculateAgeAndValidity();
+                    calculateBMI();
+                    updateQueuePreviewBadge();
+                    updateDraftStatusPill(savedTime || 'ກູ້ຄືນແລ້ວ');
+                }
             } catch (e) {}
+            finally {
+                window.__kdRestoringDraft = false;
+                if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+            }
         }
 
         function clearFormDraft() {
+            clearTimeout(draftSaveTimer);
             try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+            if (typeof window.deleteRecordFromLocalOnly === 'function') {
+                window.deleteRecordFromLocalOnly(DRAFT_PHOTO_IDB_ID).catch(() => {});
+            }
+            updateDraftStatusPill('');
         }
 
         // ==========================================
@@ -9115,7 +9860,11 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             updateBadgesAndStats();
             renderRecordsList();
             updateQueuePreviewBadge();
-            restoreFormDraft();
+            await restoreFormDraft();
+            updateFormSectionSummaryBadges();
+            refreshOutboxBadgeUI();
+            if (!navigator.onLine) updateNetworkTopBanner('offline');
+            initMobileVirtualKeyboardGuard();
 
             const workerFormEl = document.getElementById('workerForm');
             if (workerFormEl) {
@@ -9320,7 +10069,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const key = (ev.key || '').toLowerCase();
 
                 if (ev.key === 'Escape') {
-                    ['shortcutsModal', 'activityLogModal', 'folderModal', 'cloudSyncModal', 'backupModal', 'companySettingsModal', 'apiKeyModal', 'qrQueueModal', 'editQueueModal', 'confirmDeleteModal'].forEach(id => {
+                    ['duplicatePassportModal', 'shortcutsModal', 'activityLogModal', 'folderModal', 'cloudSyncModal', 'backupModal', 'companySettingsModal', 'apiKeyModal', 'qrQueueModal', 'editQueueModal', 'confirmDeleteModal'].forEach(id => {
                         document.getElementById(id)?.classList.add('hidden');
                     });
                     if (typeof closePrintModal === 'function') closePrintModal();
@@ -9359,6 +10108,50 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     openShortcutsModal();
                 }
             });
+        }
+
+        // Auto-hide mobile Quick-Save bar smoothly when mobile virtual keyboard pops up (so user gets 100% clear typing view!)
+        function initMobileVirtualKeyboardGuard() {
+            if (window.__kdKbGuardWired) return;
+            window.__kdKbGuardWired = true;
+            const isTextEntry = (el) => {
+                if (!el) return false;
+                const tag = (el.tagName || '').toUpperCase();
+                if (tag === 'TEXTAREA') return true;
+                if (tag === 'INPUT') {
+                    const t = (el.type || 'text').toLowerCase();
+                    return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset'].includes(t);
+                }
+                return false;
+            };
+            document.addEventListener('focusin', (e) => {
+                if (window.innerWidth < 1024 && isTextEntry(e.target)) {
+                    document.body.classList.add('kd-keyboard-open');
+                }
+            });
+            document.addEventListener('focusout', () => {
+                setTimeout(() => {
+                    if (!isTextEntry(document.activeElement)) {
+                        document.body.classList.remove('kd-keyboard-open');
+                    }
+                }, 120);
+            });
+            if (window.visualViewport) {
+                let baseHeight = window.visualViewport.height;
+                window.visualViewport.addEventListener('resize', () => {
+                    if (window.innerWidth >= 1024) {
+                        document.body.classList.remove('kd-keyboard-open');
+                        return;
+                    }
+                    if (window.visualViewport.height > baseHeight) baseHeight = window.visualViewport.height;
+                    const shrunk = (baseHeight - window.visualViewport.height) > 140;
+                    if (shrunk && isTextEntry(document.activeElement)) {
+                        document.body.classList.add('kd-keyboard-open');
+                    } else if (!shrunk) {
+                        document.body.classList.remove('kd-keyboard-open');
+                    }
+                });
+            }
         }
 
         // Automatic Cache-Busting Watcher: if GitHub Pages publishes a newer build than what PC 1 / PC 2 has open,

@@ -1,6 +1,6 @@
 {
-  "version": "2.3.2",
-  "build": 232,
-  "releasedAt": "2026-12-24T11:02:00+07:00",
-  "notes": "Auto-heal accidentally pasted Apps Script Library URL (/macros/library/.../7) back to Web App /exec URL, and prevent manual Force Sync from colliding with background poll"
+  "version": "2.4.0",
+  "build": 240,
+  "releasedAt": "2026-12-24T16:08:00+07:00",
+  "notes": "UI/UX Pro Max v2.4.0: 0px mobile overflow fix, Mobile Bottom Sheet menu, 220ms smooth accordion with live section status badges, 0.1s instant local Save + 1.2s center confirmation + duplicate passport guard + inline validation auto-expand, 350ms debounced zero-jank Search with yellow match highlights + 25-card chunking, per-card Cloud sync badge & Admin Google Drive folder shortcut, photo+text Auto-Draft with timestamp, virtual keyboard quick-bar auto-hide, and smart offline/online top banner"
 }
