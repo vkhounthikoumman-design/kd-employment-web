@@ -328,9 +328,24 @@
                             <i class="fa-solid fa-rotate text-sky-600 w-4 text-center" aria-hidden="true"></i>
                             <span>Sync ດຶງຂໍ້ມູນກາງດຽວນີ້</span>
                         </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openActivityLogModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-indigo-50 flex items-center gap-2.5 text-xs font-bold text-indigo-800 text-left">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-600 w-4 text-center" aria-hidden="true"></i>
+                            <span>ປະຫວັດ & ສະຖານະ (Activity Log)</span>
+                        </button>
+                        <button type="button" onclick="closeMobileHeaderMoreMenu(); openShortcutsModal();" class="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-xs font-bold text-slate-800 text-left">
+                            <i class="fa-solid fa-keyboard text-slate-600 w-4 text-center" aria-hidden="true"></i>
+                            <span>ຄີລັດ & ວິທີໃຊ້ງານດ່ວນ</span>
+                        </button>
                     </div>
                 </div>
 
+                <button type="button" onclick="openActivityLogModal()" class="hidden sm:flex min-h-[36px] bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl items-center gap-1.5 border border-white/25 shadow-sm" title="ປະຫວັດການເຮັດວຽກ & ດາວໂຫຼດ (What / When / Where)">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span class="hidden lg:inline">ສະຖານະ</span>
+                </button>
+                <button type="button" onclick="openShortcutsModal()" class="hidden sm:flex min-w-[36px] min-h-[36px] bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2 py-1.5 rounded-xl items-center justify-center border border-white/25 shadow-sm" title="ຄີລັດ (Shortcuts: Ctrl+K ຫຼື ?)" aria-label="ຄີລັດ">
+                    <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+                </button>
                 <!-- Always visible Lock button -->
                 <button type="button" onclick="lockAppScreen()" class="min-h-[42px] sm:min-h-[36px] bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm" title="ລັອກໜ້າຈໍ">
                     <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -1022,15 +1037,17 @@
                         </div>
                     </section>
 
-                    <!-- Action Buttons (50px primary CTAs) -->
+                    <!-- Action Buttons (50px primary CTAs + Desktop Shortcut Hints) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                         <button type="submit" class="sm:col-span-2 min-h-[50px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-file-pdf text-lg" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ສົ່ງອອກໃບພິມ PDF</span>
+                            <kbd class="hidden sm:inline-block text-[10px] font-mono bg-white/20 border border-white/30 px-1.5 py-0.5 rounded-md">Ctrl+P</kbd>
                         </button>
                         <button type="button" onclick="saveAndNextWorker()" class="min-h-[50px] bg-[#118a3f] hover:bg-[#0d6e32] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                             <span>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
+                            <kbd class="hidden sm:inline-block text-[10px] font-mono bg-white/20 border border-white/30 px-1.5 py-0.5 rounded-md">Ctrl+S</kbd>
                         </button>
                     </div>
                     <div class="flex justify-center pt-1">
@@ -2112,11 +2129,98 @@
         </div>
     </div>
 
+    <!-- LIVE PROCESS TRACKER (WHAT / WHEN / WHERE) — non-blocking floating card -->
+    <div id="kdLiveProcessTracker" class="hidden fixed z-[92] top-[68px] left-2 right-2 lg:top-auto lg:right-auto lg:bottom-4 lg:left-4 lg:w-[340px] bg-white/95 backdrop-blur-md border border-emerald-300 rounded-2xl shadow-2xl p-3 space-y-2 no-print" role="status" aria-live="polite">
+        <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0">
+                <span id="kdProcIconWrap" class="w-7 h-7 rounded-xl bg-emerald-100 text-[#118a3f] flex items-center justify-center shrink-0 mt-0.5">
+                    <i id="kdProcIcon" class="fa-solid fa-circle-notch fa-spin text-xs" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p id="kdProcTitle" class="text-xs font-bold text-slate-900 truncate">ກຳລັງດຳເນີນການ...</p>
+                    <p id="kdProcDetail" class="text-[11px] text-slate-600 leading-snug">-</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeLiveProcessTracker()" class="text-slate-400 hover:text-slate-700 p-1 shrink-0" aria-label="ປິດ"><i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i></button>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="kdProcProgressBar" class="h-full bg-[#118a3f] transition-all duration-200" style="width:20%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+            <span class="truncate"><i class="fa-solid fa-location-dot text-emerald-600 mr-1" aria-hidden="true"></i><span id="kdProcWhere">-</span></span>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="kdProcWhen" class="font-mono font-semibold">-</span>
+                <button type="button" onclick="openActivityLogModal()" class="text-blue-600 hover:underline font-bold">ປະຫວັດ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY LOG MODAL (WHAT / WHEN / WHERE HISTORY) -->
+    <div id="activityLogModal" class="hidden fixed inset-0 bg-slate-900/75 z-[115] flex items-center justify-center p-3 no-print" onclick="if(event.target===this) closeActivityLogModal()">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-[#118a3f] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span>ປະຫວັດຂະບວນການເຮັດວຽກ (What / When / Where)</span>
+                </h3>
+                <button type="button" onclick="closeActivityLogModal()" class="text-white/80 hover:text-white p-1" aria-label="ປິດ"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
+            </div>
+            <div id="activityLogList" class="p-3 overflow-y-auto flex-1 space-y-2 text-xs bg-slate-50">
+                <p class="text-center text-slate-400 py-8">ຍັງບໍ່ມີປະຫວັດການເຮັດວຽກໃນຮອບນີ້</p>
+            </div>
+            <div class="px-4 py-2.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <span class="text-[11px] text-slate-500">ບັນທຶກສູງສຸດ 30 ລາຍການຫຼ້າສຸດ</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearActivityLog()" class="min-h-[36px] px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl">ລ້າງປະຫວັດ</button>
+                    <button type="button" onclick="closeActivityLogModal()" class="min-h-[36px] px-4 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl">ປິດ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KEYBOARD SHORTCUTS CHEAT-SHEET MODAL (Ctrl+K / ?) -->
+    <div id="shortcutsModal" class="hidden fixed inset-0 bg-slate-900/75 z-[115] flex items-center justify-center p-3 no-print" onclick="if(event.target===this) closeShortcutsModal()">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-[#118a3f] text-white px-4 py-3 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+                    <span>ຄີລັດສຳລັບໃຊ້ງານດ່ວນ (Keyboard Shortcuts)</span>
+                </h3>
+                <button type="button" onclick="closeShortcutsModal()" class="text-white/80 hover:text-white p-1" aria-label="ປິດ"><i class="fa-solid fa-xmark text-base" aria-hidden="true"></i></button>
+            </div>
+            <div class="p-4 space-y-2 text-xs">
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-user-plus text-[#118a3f] w-5" aria-hidden="true"></i>ບັນທຶກ & ຄົນຕໍ່ໄປ</span>
+                    <kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">Ctrl + S</kbd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-file-pdf text-rose-600 w-5" aria-hidden="true"></i>ບັນທຶກ & ເປີດໃບພິມ PDF</span>
+                    <kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">Ctrl + P</kbd>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-magnifying-glass text-blue-600 w-5" aria-hidden="true"></i>ໄປຊ່ອງຄົ້ນຫາລາຍຊື່ແຮງງານ</span>
+                    <div class="flex items-center gap-1"><kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">Ctrl + F</kbd><span class="text-slate-400">/</span><kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">/</kbd></div>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-keyboard text-indigo-600 w-5" aria-hidden="true"></i>ເປີດຕາຕະລາງຄີລັດນີ້</span>
+                    <div class="flex items-center gap-1"><kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">Ctrl + K</kbd><span class="text-slate-400">/</span><kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">?</kbd></div>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                    <span class="font-semibold text-slate-700"><i class="fa-solid fa-xmark text-slate-500 w-5" aria-hidden="true"></i>ປິດໜ້າຕ່າງປັອບອັບທັງໝົດ</span>
+                    <kbd class="font-mono font-bold bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-lg text-slate-800">Esc</kbd>
+                </div>
+            </div>
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeShortcutsModal()" class="min-h-[40px] px-4 bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-bold rounded-xl">ເຂົ້າໃຈແລ້ວ</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.1.0';
-        const KD_APP_BUILD = 210;
+        const KD_APP_VERSION = '2.2.0';
+        const KD_APP_BUILD = 220;
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2396,6 +2500,8 @@
 
             isFlushingOutbox = true;
             updateCloudUI('syncing', `ກຳລັງສົ່ງ ${list.length} ລາຍການຂຶ້ນ Google Sheets & Drive...`);
+            const syncProcId = 'sync_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(syncProcId, { title: 'ກຳລັງ Sync ຂໍ້ມູນຂຶ້ນ Cloud', detail: `ກຳລັງສົ່ງ ${list.length} ລາຍການ`, where: `IndexedDB → Google Sheets (${roomId})`, progress: 30 });
             let hadError = false;
             try {
                 for (const item of [...list]) {
@@ -2442,10 +2548,12 @@
                 syncRetryDelay = SYNC_CFG.retryBaseMs;
                 lastSyncOkAt = Date.now();
                 updateCloudUI('online', `ເຊື່ອມຕໍ່ Google Sheets & Drive ສຳເລັດ (ຫ້ອງ: ${roomId})`);
+                if (window.kdProcess) window.kdProcess.done(syncProcId, { title: 'Sync ຂໍ້ມູນສຳເລັດ', detail: `ສົ່ງຂໍ້ມູນ ${list.length} ລາຍການແລ້ວ`, where: `Google Sheets & Drive (${roomId})` });
             } catch (e) {
                 hadError = true;
                 console.warn('Sheet push error (queued for retry):', e);
                 updateCloudUI('offline', `ລໍຖ້າສົ່ງໃໝ່ (${readOutbox().length} ລາຍການ)`);
+                if (window.kdProcess) window.kdProcess.error(syncProcId, { title: 'Sync ລໍຖ້າສົ່ງໃໝ່', detail: `ເກັບໄວ້ໃນເຄື່ອງແລ້ວ (${readOutbox().length} ລາຍການ)`, where: 'IndexedDB (ຈະສົ່ງເມື່ອມີເນັດ)' });
                 setTimeout(() => window.flushSyncOutbox(), syncRetryDelay);
                 syncRetryDelay = Math.min(syncRetryDelay * 2, SYNC_CFG.retryMaxMs);
             } finally {
@@ -3462,6 +3570,8 @@
         }
 
         async function manualForceCloudSync() {
+            const pId = 'force_sync_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(pId, { title: 'Sync ດຶງຂໍ້ມູນກາງຫຼ້າສຸດ', detail: 'ກຳລັງສົ່ງລາຍການຄ້າງ & ດຶງຂໍ້ມູນທັງໝົດ...', where: `Google Sheets (${getSyncConfig().roomId})`, progress: 35 });
             showToast('ກຳລັງ Sync ຂໍ້ມູນກາງລ່າສຸດ...', 'info');
             if (typeof window.flushSyncOutbox === 'function') {
                 await window.flushSyncOutbox();
@@ -3470,6 +3580,7 @@
             if (typeof window.pullFromGoogleSheetsNow === 'function') {
                 await window.pullFromGoogleSheetsNow(false, true);
             }
+            if (window.kdProcess) window.kdProcess.done(pId, { title: 'Sync ຂໍ້ມູນກາງສຳເລັດ 100%', detail: `ລວມຂໍ້ມູນລ່າສຸດ ${(window.savedRecords || []).length} ຄົນ`, where: `Google Sheets (${getSyncConfig().roomId})` });
             showToast('Sync ຂໍ້ມູນກາງກົງກັນ 100% ແລ້ວ!', 'success');
         }
 
@@ -3901,6 +4012,8 @@ function doPost(e) {
 
             if (loadingBox) loadingBox.classList.remove('hidden');
             if (progressBar) progressBar.style.width = '15%';
+            const ocrProcId = 'ocr_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(ocrProcId, { title: 'ກຳລັງສະແກຣນພາສປອດ (AI / MRZ OCR)', detail: 'ກຳລັງອ່ານຂໍ້ມູນໜ້າພາສປອດ...', where: 'Gemini AI Vision / Tesseract OCR', progress: 25 });
 
             try {
                 const apiKey = (localStorage.getItem('lao_gemini_api_key') || '').trim();
@@ -3909,6 +4022,7 @@ function doPost(e) {
                     if (progressBar) progressBar.style.width = '40%';
                     const aiRes = await tryGeminiVisionOCR(imageDataUrl, apiKey);
                     if (aiRes && aiRes.success) {
+                        if (window.kdProcess) window.kdProcess.done(ocrProcId, { title: 'ສະແກຣນພາສປອດສຳເລັດ', detail: 'ຕື່ມຂໍ້ມູນລົງຟອມອັດຕະໂນມັດແລ້ວ', where: 'Gemini AI Vision → ຟອມໝວດ 2' });
                         showToast('AI ອ່ານຂໍ້ມູນພາສປອດສຳເລັດ 100%!', 'success');
                         return;
                     }
@@ -3980,6 +4094,7 @@ function doPost(e) {
                         if (st) st.textContent = mergedData.passValid ? '✅ Check Digit ຖືກຕ້ອງ 100%' : '⚠️ ກວດສອບເລກພາສປອດອີກຄັ້ງ';
 
                         applyAutoFilledPassportData(mergedData);
+                        if (window.kdProcess) window.kdProcess.done(ocrProcId, { title: 'ສະແກຣນ MRZ ພາສປອດສຳເລັດ', detail: 'ອ່ານຂໍ້ມູນ & Check Digit ຮຽບຮ້ອຍ', where: 'OCR → ຟອມໝວດ 2' });
                         showToast('ສະແກຣນພາສປອດສຳເລັດ 100%!', 'success');
                     } else {
                         const passMatch = extractPassportNoFromVisualText(bioText);
@@ -5372,17 +5487,22 @@ Output ONLY the retouched 3:4 studio portrait image.`;
 
             const cardLoader = document.getElementById('workerPhotoAiLoading');
             if (cardLoader) cardLoader.classList.remove('hidden');
+            const aiPhotoProcId = 'aiphoto_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(aiPhotoProcId, { title: 'AI ກຳລັງແຕ່ງຮູບ 3x4 ພື້ນຂາວ', detail: 'ປັບແສງ & ໃສ່ຊຸດສູທາງການ 600×800...', where: 'Gemini AI 3x4 Studio', progress: 45 });
 
             try {
                 const res = await runGemini3x4PhotoEnhancer(rawDataUrl);
                 if (res.ok && res.dataUrl) {
                     aiPhotoEnhanced3x4 = res.dataUrl;
                     setExtraPhoto('worker', aiPhotoEnhanced3x4);
+                    if (window.kdProcess) window.kdProcess.done(aiPhotoProcId, { title: 'ແຕ່ງຮູບ 3x4 ສຳເລັດ', detail: 'ບັນທຶກພາບພື້ນຂາວ 600×800px ແລ້ວ', where: 'AI Studio → ຟອມໝວດ 3' });
                     showToast('✨ ປັບຮູບ 3x4 + ແສງງາມອັດຕະໂນມັດສຳເລັດ!', 'success');
                 } else {
+                    if (window.kdProcess) window.kdProcess.done(aiPhotoProcId, { title: 'ຄອບຮູບ 3x4 ອັດຕະໂນມັດສຳເລັດ', detail: 'ໃຊ້ຮູບຕົ້ນສະບັບທີ່ປັບແສງແລ້ວ', where: 'Canvas 3x4 → ຟອມໝວດ 3' });
                     showToast('ຄອບຮູບ 3x4 + ປັບແສງອັດຕະໂນມັດສຳເລັດ!', 'success');
                 }
             } catch (e) {
+                if (window.kdProcess) window.kdProcess.error(aiPhotoProcId, { title: 'AI ແຕ່ງຮູບບໍ່ສຳເລັດ', detail: 'ໃຊ້ຮູບຄອບ 3x4 ຕົ້ນສະບັບແທນ', where: 'ຟອມໝວດ 3' });
                 showToast('ຄອບຮູບ 3x4 ອັດຕະໂນມັດສຳເລັດ!', 'success');
             } finally {
                 if (cardLoader) cardLoader.classList.add('hidden');
@@ -7332,6 +7452,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const element = document.getElementById('printDocumentArea');
             const rec = currentViewingRecord || collectFormData();
             const filename = `Worker_${rec.passportNo || 'Profile'}_${rec.givenNames || ''}.pdf`;
+            const pdfProcId = 'pdf_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(pdfProcId, { title: 'ກຳລັງດາວໂຫຼດໄຟລ໌ PDF', detail: filename, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 35 });
 
             try {
                 if (!window.html2pdf) {
@@ -7390,6 +7512,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
                         pagebreak: { mode: ['css', 'legacy'] }
                     }).from(clone).save();
+                    if (window.kdProcess) window.kdProcess.done(pdfProcId, { title: 'ດາວໂຫຼດ PDF ສຳເລັດ', detail: filename, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                     showToast('ດາວໂຫຼດ PDF ສຳເລັດ!', 'success');
                 } finally {
                     cloneHost.remove();
@@ -7452,7 +7575,10 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 buildWorkerEmeraldSlide(pptx, rec, logoPng, workerPng);
 
                 const fileName = `Worker_${rec.passportNo || 'Slide'}_${rec.givenNames || ''}.pptx`;
+                const pId = 'pptx_' + Date.now();
+                if (window.kdProcess) window.kdProcess.start(pId, { title: 'ກຳລັງດາວໂຫຼດ PowerPoint', detail: fileName, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 60 });
                 await pptx.writeFile({ fileName });
+                if (window.kdProcess) window.kdProcess.done(pId, { title: 'ດາວໂຫຼດ PowerPoint ສຳເລັດ', detail: fileName, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                 showToast('ສົ່ງອອກສະໄລ້ PowerPoint (.pptx) ໂທນສີຂຽວສຳເລັດ!', 'success');
             } catch (err) {
                 console.error('PPTX Export Error:', err);
@@ -7477,11 +7603,15 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 return;
             }
             showToast(`ກຳລັງສ້າງສະໄລ້ PowerPoint ${isSelected ? 'ສະເພາະທີ່ເລືອກ' : 'ລວມທັງໝົດ'} ${targetList.length} ຄົນ...`, 'info');
+            const bpId = 'bpptx_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(bpId, { title: 'ກຳລັງສ້າງ PowerPoint ລວມ', detail: `ຈຳນວນ ${targetList.length} ຄົນ`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 25 });
             try {
                 const pptx = new PptxGenJS();
                 pptx.layout = 'LAYOUT_WIDE';
                 const logoPng = await rasterizeImageForPptx(companySettings.logo || DEFAULT_KD_LOGO_SVG, 'image/png', 600);
-                for (const rec of targetList) {
+                for (let bi = 0; bi < targetList.length; bi++) {
+                    const rec = targetList[bi];
+                    if (window.kdProcess) window.kdProcess.update(bpId, { detail: `ກຳລັງສ້າງສະໄລ້ ${bi + 1}/${targetList.length} (${rec.givenNames || ''})`, progress: 25 + ((bi + 1) / targetList.length) * 65 });
                     const workerPng = await rasterizeImageForPptx(rec.workerPhoto, 'image/jpeg', 700);
                     buildWorkerEmeraldSlide(pptx, rec, logoPng, workerPng);
                 }
@@ -7489,6 +7619,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     ? `KD_Workers_Selected_${targetList.length}_${getLocalDateKey()}.pptx`
                     : `KD_Workers_Presentation_${getLocalDateKey()}.pptx`;
                 await pptx.writeFile({ fileName });
+                if (window.kdProcess) window.kdProcess.done(bpId, { title: 'ດາວໂຫຼດ PowerPoint ລວມສຳເລັດ', detail: `${fileName} (${targetList.length} ສະໄລ້)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                 showToast(`ສົ່ງອອກ PowerPoint ${isSelected ? 'ສະເພາະທີ່ເລືອກ ' : ''}${targetList.length} ສະໄລ້ສຳເລັດ!`, 'success');
             } catch (err) {
                 console.error('Batch PPTX Export Error:', err);
@@ -7755,6 +7886,11 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     ? `Workers_Selected_${targetList.length}_${getLocalDateKey()}.xlsx`
                     : `Workers_List_${getLocalDateKey()}.xlsx`;
                 XLSX.writeFile(wb, xlsName);
+                if (window.kdProcess) {
+                    const xId = 'xlsx_' + Date.now();
+                    window.kdProcess.start(xId, { title: 'ດາວໂຫຼດໄຟລ໌ Excel', detail: `${xlsName} (${targetList.length} ຄົນ)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 80 });
+                    window.kdProcess.done(xId, { title: 'ດາວໂຫຼດ Excel ສຳເລັດ', detail: `${xlsName} (${targetList.length} ຄົນ)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
+                }
                 showToast(`ສົ່ງອອກໄຟລ໌ Excel (${isSelected ? 'ສະເພາະທີ່ເລືອກ ' : ''}${targetList.length} ຄົນ) ສຳເລັດ!`, 'success');
             } else {
                 showToast('ບໍ່ສາມາດໂຫຼດໄລບຣາຣີ Excel ໄດ້ ກະລຸນາກວດສອບອິນເຕີເນັດ', 'warning');
@@ -7809,14 +7945,18 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
                 }
                 if (window.html2pdf) {
+                    const rFile = `Workers_Roster_${getLocalDateKey()}.pdf`;
+                    const rProc = 'rpdf_' + Date.now();
+                    if (window.kdProcess) window.kdProcess.start(rProc, { title: 'ກຳລັງດາວໂຫຼດ PDF ລາຍຊື່ລວມ', detail: rFile, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 45 });
                     showToast('ກຳລັງສ້າງໄຟລ໌ PDF ລາຍຊື່ລວມ...', 'info');
                     await html2pdf().set({
                         margin: 8,
-                        filename: `Workers_Roster_${getLocalDateKey()}.pdf`,
+                        filename: rFile,
                         image: { type: 'jpeg', quality: 0.95 },
                         html2canvas: { scale: 2, useCORS: true, allowTaint: true },
                         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
                     }).from(el).save();
+                    if (window.kdProcess) window.kdProcess.done(rProc, { title: 'ດາວໂຫຼດ PDF ລາຍຊື່ລວມສຳເລັດ', detail: rFile, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                     showToast('ດາວໂຫຼດ PDF ລາຍຊື່ລວມສຳເລັດ!', 'success');
                 } else {
                     window.print();
@@ -8272,9 +8412,15 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `KD_Workers_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            const jsonName = `KD_Workers_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = jsonName;
             a.click();
             URL.revokeObjectURL(url);
+            if (window.kdProcess) {
+                const jId = 'json_' + Date.now();
+                window.kdProcess.start(jId, { title: 'ດາວໂຫຼດໄຟລ໌ສຳຮອງ JSON', detail: `${jsonName} (${savedRecords.length} ຄົນ)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 90 });
+                window.kdProcess.done(jId, { title: 'ດາວໂຫຼດ Backup JSON ສຳເລັດ', detail: `${jsonName} (${savedRecords.length} ຄົນ)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
+            }
             showToast('ດາວໂຫຼດໄຟລ໌ສຳຮອງຂໍ້ມູນສຳເລັດ!', 'success');
         }
 
@@ -8378,15 +8524,18 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const pctEl = document.getElementById('fullZipPercentText');
             const barEl = document.getElementById('fullZipProgressBar');
 
+            const zipProcId = 'zip_' + Date.now();
             const setProg = (msg, pct) => {
                 if (statusEl) statusEl.textContent = msg;
                 if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
                 if (barEl) barEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+                if (window.kdProcess) window.kdProcess.update(zipProcId, { detail: msg, progress: pct });
             };
 
             isFullZipBackupRunning = true;
             if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
             if (progBox) progBox.classList.remove('hidden');
+            if (window.kdProcess) window.kdProcess.start(zipProcId, { title: 'ກຳລັງດາວໂຫຼດ Full Backup (.ZIP)', detail: `ກຽມແພັກ ${savedRecords.length} ຄົນ + ຮູບທຸກໃບ`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 5 });
             setProg('ກຳລັງໂຫຼດລະບົບບີບອັດໄຟລ໌ ZIP & Excel...', 3);
 
             try {
@@ -8505,9 +8654,11 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
                 setProg(`ສຳເລັດ! (${savedRecords.length} ຄົນ / ${savedImgs} ຮູບ)`, 100);
+                if (window.kdProcess) window.kdProcess.done(zipProcId, { title: 'ດາວໂຫຼດ Full Backup ZIP ສຳເລັດ', detail: `${rootName}_All_${savedRecords.length}Workers.zip (${savedImgs} ຮູບ)`, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                 showToast(`ດາວໂຫຼດ Full Backup ZIP ສຳເລັດ (${savedRecords.length} ຄົນ, ${savedImgs} ໄຟລ໌ຮູບ)!`, 'success');
             } catch (err) {
                 console.error('Full ZIP Backup Error:', err);
+                if (window.kdProcess) window.kdProcess.error(zipProcId, { title: 'ສ້າງ Full Backup ZIP ຜິດພາດ', detail: String(err.message || err), where: 'Browser ZIP Builder' });
                 showToast('ເກີດຂໍ້ຜິດພາດໃນການສ້າງ ZIP: ' + (err.message || err), 'warning');
             } finally {
                 isFullZipBackupRunning = false;
@@ -8632,7 +8783,226 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 window.startCloudRoomListener();
             }
             startAutoAppVersionWatcher();
+            initKeyboardShortcuts();
         };
+
+        // ==========================================
+        // LIVE PROCESS TRACKER (WHAT / WHEN / WHERE) & ACTIVITY LOG (v2.2.0)
+        // ==========================================
+        const KD_ACTIVITY_LOG_KEY = 'kd_activity_log_v1';
+        let kdProcHideTimer = null;
+        let kdProcActiveStartedAt = 0;
+
+        function kdNowTimeStr() {
+            return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function loadActivityLog() {
+            try { return JSON.parse(sessionStorage.getItem(KD_ACTIVITY_LOG_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function pushActivityLogEntry(entry) {
+            const list = loadActivityLog();
+            list.unshift({
+                id: entry.id || ('ev_' + Date.now()),
+                title: entry.title || 'ດຳເນີນການ',
+                detail: entry.detail || '',
+                where: entry.where || '-',
+                when: entry.when || kdNowTimeStr(),
+                status: entry.status || 'running', // 'running' | 'done' | 'error'
+                duration: entry.duration || ''
+            });
+            try { sessionStorage.setItem(KD_ACTIVITY_LOG_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+            renderActivityLogModal();
+        }
+
+        function updateActivityLogEntry(id, patch) {
+            const list = loadActivityLog();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx >= 0) {
+                list[idx] = { ...list[idx], ...patch };
+                try { sessionStorage.setItem(KD_ACTIVITY_LOG_KEY, JSON.stringify(list)); } catch (e) {}
+                renderActivityLogModal();
+            } else {
+                pushActivityLogEntry({ id, ...patch });
+            }
+        }
+
+        function renderActivityLogModal() {
+            const box = document.getElementById('activityLogList');
+            if (!box) return;
+            const list = loadActivityLog();
+            if (!list.length) {
+                box.innerHTML = '<p class="text-center text-slate-400 py-8">ຍັງບໍ່ມີປະຫວັດການເຮັດວຽກໃນຮອບນີ້</p>';
+                return;
+            }
+            box.innerHTML = list.map(ev => {
+                const icon = ev.status === 'done'
+                    ? '<i class="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>'
+                    : (ev.status === 'error'
+                        ? '<i class="fa-solid fa-circle-exclamation text-rose-600" aria-hidden="true"></i>'
+                        : '<i class="fa-solid fa-circle-notch fa-spin text-blue-600" aria-hidden="true"></i>');
+                const borderCls = ev.status === 'done' ? 'border-emerald-200' : (ev.status === 'error' ? 'border-rose-200' : 'border-blue-200');
+                return `
+                    <div class="bg-white border ${borderCls} rounded-xl p-2.5 space-y-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-1.5 font-bold text-slate-800 min-w-0">
+                                ${icon}
+                                <span class="truncate">${kdEsc(ev.title)}</span>
+                            </div>
+                            <span class="font-mono text-[10px] text-slate-500 shrink-0">${kdEsc(ev.when)}${ev.duration ? ' • ' + kdEsc(ev.duration) : ''}</span>
+                        </div>
+                        ${ev.detail ? `<p class="text-[11px] text-slate-600">${kdEsc(ev.detail)}</p>` : ''}
+                        <p class="text-[10px] text-slate-500"><i class="fa-solid fa-location-dot text-emerald-600 mr-1" aria-hidden="true"></i>${kdEsc(ev.where)}</p>
+                    </div>`;
+            }).join('');
+        }
+
+        function openActivityLogModal() {
+            renderActivityLogModal();
+            document.getElementById('activityLogModal')?.classList.remove('hidden');
+        }
+        function closeActivityLogModal() {
+            document.getElementById('activityLogModal')?.classList.add('hidden');
+        }
+        function clearActivityLog() {
+            sessionStorage.removeItem(KD_ACTIVITY_LOG_KEY);
+            renderActivityLogModal();
+        }
+        function closeLiveProcessTracker() {
+            clearTimeout(kdProcHideTimer);
+            document.getElementById('kdLiveProcessTracker')?.classList.add('hidden');
+        }
+
+        window.kdProcess = {
+            start(id, { title, detail, where, progress = 20 }) {
+                clearTimeout(kdProcHideTimer);
+                kdProcActiveStartedAt = Date.now();
+                const when = kdNowTimeStr();
+                const card = document.getElementById('kdLiveProcessTracker');
+                if (card) {
+                    card.classList.remove('hidden', 'border-rose-300', 'border-blue-300');
+                    card.classList.add('border-emerald-300');
+                    document.getElementById('kdProcIconWrap').className = 'w-7 h-7 rounded-xl bg-emerald-100 text-[#118a3f] flex items-center justify-center shrink-0 mt-0.5';
+                    document.getElementById('kdProcIcon').className = 'fa-solid fa-circle-notch fa-spin text-xs';
+                    document.getElementById('kdProcTitle').textContent = title || 'ກຳລັງດຳເນີນການ...';
+                    document.getElementById('kdProcDetail').textContent = detail || '-';
+                    document.getElementById('kdProcWhere').textContent = where || '-';
+                    document.getElementById('kdProcWhen').textContent = when;
+                    document.getElementById('kdProcProgressBar').className = 'h-full bg-[#118a3f] transition-all duration-200';
+                    document.getElementById('kdProcProgressBar').style.width = `${Math.min(95, Math.max(8, progress))}%`;
+                }
+                pushActivityLogEntry({ id, title, detail, where, when, status: 'running' });
+            },
+            update(id, { title, detail, where, progress }) {
+                if (title && document.getElementById('kdProcTitle')) document.getElementById('kdProcTitle').textContent = title;
+                if (detail && document.getElementById('kdProcDetail')) document.getElementById('kdProcDetail').textContent = detail;
+                if (where && document.getElementById('kdProcWhere')) document.getElementById('kdProcWhere').textContent = where;
+                if (typeof progress === 'number' && document.getElementById('kdProcProgressBar')) {
+                    document.getElementById('kdProcProgressBar').style.width = `${Math.min(98, Math.max(5, progress))}%`;
+                }
+                updateActivityLogEntry(id, { ...(title ? { title } : {}), ...(detail ? { detail } : {}), ...(where ? { where } : {}) });
+            },
+            done(id, { title, detail, where } = {}) {
+                const secs = kdProcActiveStartedAt ? ((Date.now() - kdProcActiveStartedAt) / 1000).toFixed(1) + 's' : '';
+                const when = kdNowTimeStr();
+                const card = document.getElementById('kdLiveProcessTracker');
+                if (card) {
+                    if (title) document.getElementById('kdProcTitle').textContent = title;
+                    if (detail) document.getElementById('kdProcDetail').textContent = detail;
+                    if (where) document.getElementById('kdProcWhere').textContent = where;
+                    document.getElementById('kdProcWhen').textContent = secs ? `${when} (${secs})` : when;
+                    document.getElementById('kdProcIconWrap').className = 'w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5';
+                    document.getElementById('kdProcIcon').className = 'fa-solid fa-circle-check text-sm';
+                    document.getElementById('kdProcProgressBar').className = 'h-full bg-emerald-600 transition-all duration-200';
+                    document.getElementById('kdProcProgressBar').style.width = '100%';
+                    clearTimeout(kdProcHideTimer);
+                    kdProcHideTimer = setTimeout(() => card.classList.add('hidden'), 5000);
+                }
+                updateActivityLogEntry(id, { status: 'done', when, duration: secs, ...(title ? { title } : {}), ...(detail ? { detail } : {}), ...(where ? { where } : {}) });
+            },
+            error(id, { title, detail, where } = {}) {
+                const when = kdNowTimeStr();
+                const card = document.getElementById('kdLiveProcessTracker');
+                if (card) {
+                    card.classList.remove('border-emerald-300');
+                    card.classList.add('border-rose-300');
+                    if (title) document.getElementById('kdProcTitle').textContent = title;
+                    if (detail) document.getElementById('kdProcDetail').textContent = detail;
+                    if (where) document.getElementById('kdProcWhere').textContent = where;
+                    document.getElementById('kdProcWhen').textContent = when;
+                    document.getElementById('kdProcIconWrap').className = 'w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5';
+                    document.getElementById('kdProcIcon').className = 'fa-solid fa-circle-exclamation text-sm';
+                    document.getElementById('kdProcProgressBar').className = 'h-full bg-rose-600 transition-all duration-200';
+                    document.getElementById('kdProcProgressBar').style.width = '100%';
+                    clearTimeout(kdProcHideTimer);
+                    kdProcHideTimer = setTimeout(() => card.classList.add('hidden'), 7000);
+                }
+                updateActivityLogEntry(id, { status: 'error', when, ...(title ? { title } : {}), ...(detail ? { detail } : {}), ...(where ? { where } : {}) });
+            }
+        };
+
+        // ==========================================
+        // PC KEYBOARD SHORTCUTS (Ctrl+S, Ctrl+P, Ctrl+F, /, Ctrl+K, ?, Esc)
+        // ==========================================
+        function openShortcutsModal() {
+            document.getElementById('shortcutsModal')?.classList.remove('hidden');
+        }
+        function closeShortcutsModal() {
+            document.getElementById('shortcutsModal')?.classList.add('hidden');
+        }
+        function initKeyboardShortcuts() {
+            if (window.__kdShortcutsWired) return;
+            window.__kdShortcutsWired = true;
+            document.addEventListener('keydown', (ev) => {
+                const lockOverlay = document.getElementById('appLockOverlay');
+                if (lockOverlay && !lockOverlay.classList.contains('hidden')) return;
+
+                const tag = (ev.target && ev.target.tagName) || '';
+                const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+                const key = (ev.key || '').toLowerCase();
+
+                if (ev.key === 'Escape') {
+                    ['shortcutsModal', 'activityLogModal', 'folderModal', 'cloudSyncModal', 'backupModal', 'companySettingsModal', 'apiKeyModal', 'qrQueueModal', 'editQueueModal', 'confirmDeleteModal'].forEach(id => {
+                        document.getElementById(id)?.classList.add('hidden');
+                    });
+                    if (typeof closePrintModal === 'function') closePrintModal();
+                    if (typeof closeMobileHeaderMoreMenu === 'function') closeMobileHeaderMoreMenu();
+                    return;
+                }
+
+                if ((ev.ctrlKey || ev.metaKey) && key === 's') {
+                    ev.preventDefault();
+                    if (typeof saveAndNextWorker === 'function') saveAndNextWorker();
+                    return;
+                }
+                if ((ev.ctrlKey || ev.metaKey) && key === 'p') {
+                    const printModal = document.getElementById('printModal');
+                    if (printModal && !printModal.classList.contains('hidden')) return;
+                    ev.preventDefault();
+                    if (typeof saveAndGenerateDoc === 'function') saveAndGenerateDoc(ev);
+                    return;
+                }
+                if ((ev.ctrlKey || ev.metaKey) && key === 'k') {
+                    ev.preventDefault();
+                    openShortcutsModal();
+                    return;
+                }
+                if (((ev.ctrlKey || ev.metaKey) && key === 'f') || (!inInput && !ev.ctrlKey && !ev.metaKey && ev.key === '/')) {
+                    const sInp = document.getElementById('searchInput');
+                    if (sInp) {
+                        ev.preventDefault();
+                        if (window.innerWidth < 1024 && typeof switchMobileTab === 'function') switchMobileTab('records');
+                        setTimeout(() => { sInp.focus(); sInp.select(); }, 50);
+                    }
+                    return;
+                }
+                if (!inInput && !ev.ctrlKey && !ev.metaKey && ev.key === '?') {
+                    ev.preventDefault();
+                    openShortcutsModal();
+                }
+            });
+        }
 
         // Automatic Cache-Busting Watcher: if GitHub Pages publishes a newer build than what PC 1 / PC 2 has open,
         // automatically reload with ?v=<build> (when user is not actively typing in a form input) so no PC stays stuck on stale cache!
