@@ -2219,8 +2219,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.2.3';
-        const KD_APP_BUILD = 223;
+        const KD_APP_VERSION = '2.2.4';
+        const KD_APP_BUILD = 224;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -2235,10 +2235,11 @@
         let syncPollCounter = 0;
 
         function getSessionAuthPair() {
+            const role = sessionStorage.getItem('kd_app_role') || '';
             return {
-                u: sessionStorage.getItem('kd_session_u') || (sessionStorage.getItem('kd_app_role') === 'admin' ? 'admin' : 'staff'),
-                p: sessionStorage.getItem('kd_session_p') || (sessionStorage.getItem('kd_app_role') === 'admin' ? (localStorage.getItem('kd_admin_pass') || '2026') : (localStorage.getItem('kd_staff_pass') || '1234')),
-                role: sessionStorage.getItem('kd_app_role') || ''
+                u: sessionStorage.getItem('kd_session_u') || (role === 'admin' ? (localStorage.getItem('kd_admin_user') || 'admin') : (localStorage.getItem('kd_staff_user') || 'staff')),
+                p: sessionStorage.getItem('kd_session_p') || (role === 'admin' ? (localStorage.getItem('kd_admin_pass') || '2026') : (localStorage.getItem('kd_staff_pass') || '1234')),
+                role
             };
         }
 
@@ -2440,6 +2441,21 @@
                 if (err.name === 'TypeError') {
                     await fetchWithTimeout(sheetUrl, { ...opts, mode: 'no-cors' });
                     return { status: 'opaque' };
+                } else if (err && err.message && (String(err.message).toLowerCase().includes('invalid credentials') || String(err.message).toLowerCase().includes('unauthorized'))) {
+                    const roleNow = sessionStorage.getItem('kd_app_role') || '';
+                    const defU = roleNow === 'admin' ? 'admin' : 'staff';
+                    const defP = roleNow === 'admin' ? '2026' : '1234';
+                    if (roleNow && (auth.u !== defU || auth.p !== defP)) {
+                        sessionStorage.setItem('kd_session_u', defU);
+                        sessionStorage.setItem('kd_session_p', defP);
+                        const retryBody = { ...body, u: defU, p: defP };
+                        const res2 = await fetchWithTimeout(sheetUrl, { ...opts, body: JSON.stringify(retryBody) });
+                        const json2 = await res2.json();
+                        if (json2.status !== 'error' && json2.status !== 'unauthorized' && json2.status !== 'forbidden') {
+                            return json2;
+                        }
+                    }
+                    throw err;
                 }
                 throw err;
             }
@@ -2634,7 +2650,43 @@
                 }
 
                 if (json && json.status === 'unauthorized') {
-                    updateCloudUI('offline', 'ລະຫັດຜ່ານປ່ຽນແປງ — ກະລຸນາລັອກແລ້ວເຂົ້າສູ່ລະບົບໃໝ່');
+                    // Self-heal once with default v6 Master credentials if local storage had an outdated local password
+                    const roleNow = sessionStorage.getItem('kd_app_role') || '';
+                    const defU = roleNow === 'admin' ? 'admin' : 'staff';
+                    const defP = roleNow === 'admin' ? '2026' : '1234';
+                    if (roleNow && (auth.u !== defU || auth.p !== defP)) {
+                        const retryUrl = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=list&roomId=${encodeURIComponent(roomId)}&since=${since}&u=${defU}&p=${defP}&_t=${Date.now()}`;
+                        let retryJson = null;
+                        try {
+                            const r2 = await fetchWithTimeout(retryUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+                            if (r2.ok) retryJson = await r2.json();
+                        } catch (fe2) {
+                            retryJson = await jsonpGetSheet(retryUrl);
+                        }
+                        if (retryJson && Array.isArray(retryJson.records)) {
+                            sessionStorage.setItem('kd_session_u', defU);
+                            sessionStorage.setItem('kd_session_p', defP);
+                            if (roleNow === 'admin') {
+                                localStorage.setItem('kd_admin_user', defU);
+                                localStorage.setItem('kd_admin_pass', defP);
+                            } else {
+                                localStorage.setItem('kd_staff_user', defU);
+                                localStorage.setItem('kd_staff_pass', defP);
+                            }
+                            json = retryJson;
+                        }
+                    }
+                    if (!json || json.status === 'unauthorized') {
+                        updateCloudUI('offline', 'ລະຫັດຜ່ານປ່ຽນແປງ — ກະລຸນາກົດປຸ່ມ "ລັອກ" ແລ້ວເຂົ້າສູ່ລະບົບໃໝ່');
+                        return;
+                    }
+                }
+                if (!json || !Array.isArray(json.records)) {
+                    if (Date.now() - lastSyncOkAt > 15000) {
+                        updateCloudUI('offline', `ລໍຖ້າສັນຍານຕອບກັບຈາກ Server (${roomId})`);
+                    } else if (lastSyncOkAt > 0) {
+                        updateCloudUI('online', `ຖານຂໍ້ມູນແມ່ (${roomId})`);
+                    }
                     return;
                 }
 
@@ -2769,6 +2821,19 @@
                     if (json.version) detectedSheetVersion = Number(json.version) || 2;
                     if (json.folderName) localStorage.setItem('kd_server_folder_name', json.folderName);
                     if (json.sheetName) localStorage.setItem('kd_server_sheet_name', json.sheetName);
+                    // Fetch exact folderUrl & sheetUrl once for Admin when v6 is detected so the green buttons open the exact 98-worker Master Sheet!
+                    if (detectedSheetVersion >= 6 && isCurrentUserAdmin() && (!localStorage.getItem('kd_db1_sheet_url') || !localStorage.getItem('kd_db01_folder_url'))) {
+                        const curAuth = getSessionAuthPair();
+                        fetch(`${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=auth&u=${encodeURIComponent(curAuth.u)}&p=${encodeURIComponent(curAuth.p)}&_t=${Date.now()}`, { cache: 'no-store' })
+                            .then(r => r.ok ? r.json() : null)
+                            .then(aJson => {
+                                if (aJson && aJson.status === 'ok') {
+                                    if (aJson.folderUrl) localStorage.setItem('kd_db01_folder_url', aJson.folderUrl);
+                                    if (aJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', aJson.sheetUrl);
+                                    if (typeof refreshDatabaseDirectLinks === 'function') refreshDatabaseDirectLinks();
+                                }
+                            }).catch(() => {});
+                    }
                     if (typeof refreshDatabaseDirectLinks === 'function') refreshDatabaseDirectLinks();
                     const verTag = detectedSheetVersion >= 6 ? `⚡ Master v6 (${KD_TARGET_SHEET_NAME})` : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v6 ໃນຕັ້ງຄ່າ Sync)')));
                     const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });

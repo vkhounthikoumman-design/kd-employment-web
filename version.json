@@ -1,5 +1,6 @@
 {
-  "version": "2.2.3",
-  "build": 223,
-  "updatedAt": "2026-12-24T09:53:00+07:00"
+  "version": "2.2.4",
+  "build": 224,
+  "releasedAt": "2026-12-24T10:21:00+07:00",
+  "notes": "Self-heal Sync credentials after v6 upgrade, fix stuck Syncing state, and auto-fetch exact 98-worker Master Sheet & Drive URLs"
 }
