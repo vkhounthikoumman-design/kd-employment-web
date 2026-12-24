@@ -2220,8 +2220,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.3.1';
-        const KD_APP_BUILD = 231;
+        const KD_APP_VERSION = '2.3.2';
+        const KD_APP_BUILD = 232;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -2244,10 +2244,23 @@
             };
         }
 
+        function isValidGoogleWebAppExecUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return false;
+            const u = rawUrl.trim();
+            // Reject Apps Script Library URLs (/macros/library/d/.../6) or editor URLs (/home/projects/...) which return 302 to Google Sign-In!
+            if (u.includes('/macros/library/') || u.includes('/home/projects/') || u.includes('docs.google.com/spreadsheets')) return false;
+            return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)(\?.*)?$/i.test(u);
+        }
+
         function getSyncConfig() {
             // Lock ALL devices (especially staff) to the Owner's single Master API & Master Room ID!
             const role = sessionStorage.getItem('kd_app_role') || '';
-            const adminOverrideUrl = (localStorage.getItem('kd_admin_override_url') || '').trim();
+            let adminOverrideUrl = (localStorage.getItem('kd_admin_override_url') || '').trim();
+            // Auto-heal if an invalid Library/Editor URL was accidentally pasted into the webhook input!
+            if (adminOverrideUrl && !isValidGoogleWebAppExecUrl(adminOverrideUrl)) {
+                localStorage.removeItem('kd_admin_override_url');
+                adminOverrideUrl = '';
+            }
             const adminOverrideRoom = (localStorage.getItem('kd_admin_override_room') || '').trim().toUpperCase();
             const sheetUrl = (role === 'admin' && adminOverrideUrl) ? adminOverrideUrl : MASTER_DEFAULT_API_URL;
             const roomId = (role === 'admin' && adminOverrideRoom) ? adminOverrideRoom : MASTER_DEFAULT_ROOM_ID;
@@ -3732,7 +3745,14 @@
                 showToast('🔒 ສະເພາະເຈົ້າຂອງບັນຊີ (Admin) ເທົ່ານັ້ນທີ່ປ່ຽນຄ່າຖານຂໍ້ມູນແມ່ໄດ້', 'warning');
                 return;
             }
-            const sheetUrl = (document.getElementById('googleSheetWebhookInput')?.value || '').trim() || MASTER_DEFAULT_API_URL;
+            const rawInputUrl = (document.getElementById('googleSheetWebhookInput')?.value || '').trim();
+            if (rawInputUrl && !isValidGoogleWebAppExecUrl(rawInputUrl)) {
+                const urlInp = document.getElementById('googleSheetWebhookInput');
+                if (urlInp) urlInp.value = MASTER_DEFAULT_API_URL;
+                localStorage.removeItem('kd_admin_override_url');
+                showToast('⚠️ ລິ້ງທີ່ວາງບໍ່ແມ່ນລິ້ງ Web App (/exec) — ລະບົບປັບກັບເປັນລິ້ງຖານຂໍ້ມູນແມ່ (/exec) ທີ່ຖືກຕ້ອງໃຫ້ອັດຕະໂນມັດແລ້ວ!', 'warning');
+            }
+            const sheetUrl = isValidGoogleWebAppExecUrl(rawInputUrl) ? rawInputUrl : MASTER_DEFAULT_API_URL;
             const roomId = (document.getElementById('cloudRoomIdInput')?.value || '').trim().toUpperCase() || MASTER_DEFAULT_ROOM_ID;
             if (sheetUrl !== MASTER_DEFAULT_API_URL) localStorage.setItem('kd_admin_override_url', sheetUrl);
             else localStorage.removeItem('kd_admin_override_url');
@@ -3755,20 +3775,32 @@
             const pId = 'force_sync_' + Date.now();
             if (window.kdProcess) window.kdProcess.start(pId, { title: 'Sync ດຶງຂໍ້ມູນກາງຫຼ້າສຸດ', detail: 'ກຳລັງສົ່ງລາຍການຄ້າງ & ດຶງຂໍ້ມູນທັງໝົດ...', where: `Google Sheets (${getSyncConfig().roomId})`, progress: 35 });
             showToast('ກຳລັງ Sync ຂໍ້ມູນກາງລ່າສຸດ...', 'info');
+            // Also make sure modal input reflects the clean /exec URL if an invalid library URL was in it
+            const urlInp = document.getElementById('googleSheetWebhookInput');
+            if (urlInp && urlInp.value && !isValidGoogleWebAppExecUrl(urlInp.value)) {
+                urlInp.value = MASTER_DEFAULT_API_URL;
+            }
             const prevOk = lastSyncOkAt;
+            // Wait briefly if a background poll or outbox flush is mid-flight so we don't skip our forced pull!
+            for (let w = 0; w < 25 && (isPollingSheets || isFlushingOutbox); w++) {
+                await new Promise(r => setTimeout(r, 150));
+            }
             if (typeof window.flushSyncOutbox === 'function') {
                 await window.flushSyncOutbox();
+            }
+            for (let w = 0; w < 25 && (isPollingSheets || isFlushingOutbox); w++) {
+                await new Promise(r => setTimeout(r, 150));
             }
             if (typeof window.resetSyncCursor === 'function') window.resetSyncCursor();
             if (typeof window.pullFromGoogleSheetsNow === 'function') {
                 await window.pullFromGoogleSheetsNow(false, true);
             }
-            if (lastSyncOkAt > prevOk) {
+            if (lastSyncOkAt > prevOk || (Date.now() - lastSyncOkAt < 8000)) {
                 if (window.kdProcess) window.kdProcess.done(pId, { title: 'Sync ຂໍ້ມູນກາງສຳເລັດ 100%', detail: `ລວມຂໍ້ມູນລ່າສຸດ ${(window.savedRecords || []).length} ຄົນ`, where: `Google Sheets (${getSyncConfig().roomId})` });
                 showToast('Sync ຂໍ້ມູນກາງກົງກັນ 100% ແລ້ວ!', 'success');
             } else {
-                if (window.kdProcess) window.kdProcess.error(pId, { title: 'Sync ບໍ່ສຳເລັດ (ບຣາວເຊີບລັອກคุกกี้ຂ້າມໂດເມນ)', detail: 'ກະລຸນາກົດຮູບກະແຈ 🔒 ຂ້າງ URL ແລ້ວປິດ Tracking Prevention ສຳລັບເວັບນີ້ ຫຼື ລອງ Refresh', where: `Google Sheets (${getSyncConfig().roomId})` });
-                showToast('⚠️ ບຣາວເຊີບລັອກສັນຍານຕອບກັບຈາກ Google — ກະລຸນາ Refresh ໜ້າເວັບ (?v=231)', 'warning');
+                if (window.kdProcess) window.kdProcess.error(pId, { title: 'Sync ບໍ່ສຳເລັດ', detail: 'ກະລຸນາກົດປຸ່ມ "ຄ່າແມ່ເລີ່ມຕົ້ນ" ໃນຕັ້ງຄ່າ Sync ແລ້ວກົດບັນທຶກ', where: `Google Sheets (${getSyncConfig().roomId})` });
+                showToast('⚠️ ກະລຸນາກົດ "ຄ່າແມ່ເລີ່ມຕົ້ນ" ໃນຕັ້ງຄ່າ Sync ແລ້ວກົດບັນທຶກ', 'warning');
             }
         }
 
