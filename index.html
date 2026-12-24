@@ -1880,7 +1880,7 @@
 
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
                 <p class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-file-zipper text-emerald-600 mr-1"></i>ສຳຮອງຄົບຊຸດລົງເຄື່ອງ (.ZIP — ແຍກໂຟນເດີລາຍຄົນ)</p>
-                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>KD_Workers_Sheet (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>Sheet_KD_database_001_24-12-2026 (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
                 <button type="button" id="fullZipBackupBtn" onclick="downloadFullLocalBackupZip()" class="w-full bg-[#118a3f] hover:bg-[#0d6e32] text-white text-xs font-bold py-3 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-file-zipper"></i>
                     <span>ດາວໂຫຼດ Full Backup ທັງໝົດ (.ZIP)</span>
@@ -1931,15 +1931,15 @@
                 <input type="url" id="googleSheetWebhookInput" placeholder="ວາງລິ້ງ https://script.google.com/macros/s/..../exec" class="w-full px-3 py-2 text-xs border border-emerald-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 
                 <div id="googleSheetGuideBox" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 space-y-2 text-[11px] text-slate-700">
-                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v6 (KD_Database_Folder & KD_Workers_Sheet):</p>
+                    <p class="font-bold text-slate-900">ຂັ້ນຕອນອັບເດດ Google Sheets ເປັນ v6 (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026):</p>
                     <ol class="list-decimal pl-4 space-y-1">
                         <li>ເປີດ <strong>Google Sheets ໄຟລ໌ແມ່</strong> -> ກົດເມນູ <strong>Extensions (ส่วนขยาย)</strong> -> <strong>Apps Script</strong>.</li>
                         <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"Copy ໂຄ້ດ Apps Script v6"</strong> ດ້ານລຸ່ມໄປວາງໃສ່ ແລ້ວກົດ Save.</li>
-                        <li>ເລືອກຟັງຊັນ <strong>migrateNow</strong> ດ້ານເທິງ ແລ້ວກົດ <strong>Run (เรียกใช้)</strong> 1 ຄັ້ງ ເພື່ອອະນຸຍາດສິດ Google Drive.</li>
+                        <li>ເລືອກຟັງຊັນ <strong>migrateNow</strong> ດ້ານເທິງ ແລ້ວກົດ <strong>Run (เรียกใช้)</strong> 1 ຄັ້ງ ເພື່ອອະນຸຍາດສິດ Google Drive & ປ່ຽນຊື່ອັດຕະໂນມັດ.</li>
                         <li>ກົດ <strong>Deploy -> Manage deployments -> ຮູບສໍ (✏️) -> New version -> Deploy</strong>.</li>
                     </ol>
                     <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-3 rounded-lg">
-                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v6 (KD_Database_Folder + KD_Workers_Sheet)
+                        <i class="fa-solid fa-copy mr-1"></i>Copy ໂຄ້ດ Apps Script v6 (Drive & Sheet 24-12-2026)
                     </button>
                 </div>
             </div>
@@ -1961,23 +1961,23 @@
                 </button>
             </div>
 
-            <!-- Direct Database Structure Links (KD_Database_Folder & KD_Workers_Sheet) -->
+            <!-- Direct Database Structure Links (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026) -->
             <div class="admin-only-control bg-amber-50/90 border border-amber-300 rounded-xl p-3 space-y-2.5 text-xs">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <p class="font-bold text-amber-950"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ບ່ອນເກັບຂໍ້ມູນ Google Drive & Sheets:</p>
                     <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">ກຳລັງກວດສອບເວີຊັນ...</span>
                 </div>
                 <div class="bg-white border border-amber-200 rounded-lg p-2 text-[11px] text-slate-700 space-y-1 leading-snug">
-                    <div><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຮູບ & ເອກະສານໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">KD_Database_Folder</strong></div>
-                    <div><i class="fa-solid fa-table text-green-700 mr-1"></i>ໄຟລ໌ & ແທັບ Google Sheets: <strong id="dbSheetNameDisplay" class="text-green-800">KD_Workers_Sheet</strong></div>
-                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ຫາກຍັງເປັນ v2 ກະລຸນາກົດປຸ່ມ Copy ໂຄ້ດ v6 ໄປ Deploy ໃນ Google Sheet ແລ້ວກົດປຸ່ມປ່ຽນຊື່ດ້ານລຸ່ມ 1 ຄັ້ງ.</div>
+                    <div class="break-all"><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຮູບ & ເອກະສານໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">Drive_KD_database_001_24-12-2026</strong></div>
+                    <div class="break-all"><i class="fa-solid fa-table text-green-700 mr-1"></i>ໄຟລ໌ & ແທັບ Google Sheets: <strong id="dbSheetNameDisplay" class="text-green-800">Sheet_KD_database_001_24-12-2026</strong></div>
+                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ຫາກຍັງເປັນ v2 ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ໃນ Google Sheet ແລ້ວກົດປຸ່ມ "2) ປ່ຽນຊື່ & ຈັດລະບຽບ" ດ້ານລຸ່ມ 1 ຄັ້ງ.</div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/search?q=KD_Database_Folder" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm">
-                        <i class="fa-brands fa-google-drive"></i>ເປີດ Google Drive (KD_Database_Folder)
+                    <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/search?q=Drive_KD_database_001_24-12-2026" target="_blank" rel="noopener" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm text-center">
+                        <i class="fa-brands fa-google-drive shrink-0"></i><span class="truncate">ເປີດ Drive_KD_database_001_24-12-2026</span>
                     </a>
-                    <a id="db1SheetLinkBtn" href="https://drive.google.com/drive/search?q=type:spreadsheet" target="_blank" rel="noopener" class="bg-green-700 hover:bg-green-800 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-table"></i>ເປີດ Google Sheets (KD_Workers_Sheet)
+                    <a id="db1SheetLinkBtn" href="https://drive.google.com/drive/search?q=type:spreadsheet" target="_blank" rel="noopener" class="bg-green-700 hover:bg-green-800 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-sm text-center">
+                        <i class="fa-solid fa-table shrink-0"></i><span class="truncate">ເປີດ Sheet_KD_database_001_24-12-2026</span>
                     </a>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
@@ -1985,7 +1985,7 @@
                         <i class="fa-solid fa-copy mr-1"></i>1) Copy ໂຄ້ດ v6
                     </button>
                     <button type="button" onclick="triggerCloudDatabaseMigration()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold py-2 px-2.5 rounded-lg shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>2) ປ່ຽນຊື່ເປັນ KD_Database_Folder & Sheet
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>2) ປ່ຽນຊື່ Drive & Sheet (24-12-2026)
                     </button>
                 </div>
             </div>
@@ -2219,8 +2219,10 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.2.2';
-        const KD_APP_BUILD = 222;
+        const KD_APP_VERSION = '2.2.3';
+        const KD_APP_BUILD = 223;
+        const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
+        const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
         const MASTER_DEFAULT_ROOM_ID = 'KD-SYNC-4790';
         const SYNC_CFG = { pollVisibleMs: 2500, pollHiddenMs: 20000, requestTimeoutMs: 20000, retryBaseMs: 3000, retryMaxMs: 60000, fullReconcileEveryPolls: 20 };
@@ -2768,7 +2770,7 @@
                     if (json.folderName) localStorage.setItem('kd_server_folder_name', json.folderName);
                     if (json.sheetName) localStorage.setItem('kd_server_sheet_name', json.sheetName);
                     if (typeof refreshDatabaseDirectLinks === 'function') refreshDatabaseDirectLinks();
-                    const verTag = detectedSheetVersion >= 6 ? '⚡ Master v6 (KD_Workers_Sheet)' : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v6 ໃນຕັ້ງຄ່າ Sync)')));
+                    const verTag = detectedSheetVersion >= 6 ? `⚡ Master v6 (${KD_TARGET_SHEET_NAME})` : (detectedSheetVersion >= 5 ? '⚡ Master v5' : (detectedSheetVersion >= 4 ? '⚡ v4' : (detectedSheetVersion >= 3 ? '⚡ v3' : '⚡ v2 (ກົດອັບເກຣດເປັນ v6 ໃນຕັ້ງຄ່າ Sync)')));
                     const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     lastSyncOkAt = Date.now();
                     updateCloudUI('online', `ຖານຂໍ້ມູນແມ່ (${verTag} • ${roomId}) • ອັບເດດ ${nowTime}`);
@@ -3478,10 +3480,11 @@
         }
 
         function refreshDatabaseDirectLinks() {
-            const fName = localStorage.getItem('kd_server_folder_name') || (detectedSheetVersion >= 6 ? 'KD_Database_Folder' : 'Passport_Worker_Photos (ກົດອັບເກຣດເປັນ KD_Database_Folder)');
-            const sName = localStorage.getItem('kd_server_sheet_name') || (detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : 'Workers (ກົດອັບເກຣດເປັນ KD_Workers_Sheet)');
-            const fUrl = localStorage.getItem('kd_db01_folder_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? 'KD_Database_Folder' : 'Passport_Worker_Photos')}`;
-            const sUrl = localStorage.getItem('kd_db1_sheet_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : 'type:spreadsheet')}`;
+            const srvFolder = localStorage.getItem('kd_server_folder_name') || '';
+            const srvSheet = localStorage.getItem('kd_server_sheet_name') || '';
+            const isNamedLatest = detectedSheetVersion >= 6 && (!srvFolder || srvFolder === KD_TARGET_DRIVE_FOLDER);
+            const fUrl = localStorage.getItem('kd_db01_folder_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? KD_TARGET_DRIVE_FOLDER : 'Passport_Worker_Photos')}`;
+            const sUrl = localStorage.getItem('kd_db1_sheet_url') || `https://drive.google.com/drive/search?q=${encodeURIComponent(detectedSheetVersion >= 6 ? KD_TARGET_SHEET_NAME : 'type:spreadsheet')}`;
             const fBtn = document.getElementById('db01FolderLinkBtn');
             const sBtn = document.getElementById('db1SheetLinkBtn');
             const fDisp = document.getElementById('dbFolderNameDisplay');
@@ -3490,18 +3493,18 @@
             const warnEl = document.getElementById('dbLegacyWarningText');
             if (fBtn) fBtn.href = fUrl;
             if (sBtn) sBtn.href = sUrl;
-            if (fDisp) fDisp.textContent = detectedSheetVersion >= 6 ? 'KD_Database_Folder' : fName;
-            if (sDisp) sDisp.textContent = detectedSheetVersion >= 6 ? 'KD_Workers_Sheet' : sName;
+            if (fDisp) fDisp.textContent = detectedSheetVersion >= 6 ? (srvFolder || KD_TARGET_DRIVE_FOLDER) : `${KD_TARGET_DRIVE_FOLDER} (ປັດຈຸບັນໃນ Drive ຍັງເປັນຊື່ເກົ່າ v2 — ລໍຖ້າອັບເກຣດ v6)`;
+            if (sDisp) sDisp.textContent = detectedSheetVersion >= 6 ? (srvSheet || KD_TARGET_SHEET_NAME) : `${KD_TARGET_SHEET_NAME} (ປັດຈຸບັນໃນ Sheet ຍັງເປັນຊື່ເກົ່າ v2 — ລໍຖ້າອັບເກຣດ v6)`;
             if (vBadge) {
-                vBadge.textContent = detectedSheetVersion >= 6
-                    ? '✅ Master v6 • KD_Database_Folder'
+                vBadge.textContent = isNamedLatest
+                    ? `✅ Master v6 • ${KD_TARGET_DRIVE_FOLDER}`
                     : `⚠️ Server v${detectedSheetVersion || 2} (ກົດ Copy v6 ເພື່ອປ່ຽນຊື່ໃໝ່)`;
-                vBadge.className = detectedSheetVersion >= 6
+                vBadge.className = isNamedLatest
                     ? 'text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full'
                     : 'text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full';
             }
             if (warnEl) {
-                warnEl.classList.toggle('hidden', detectedSheetVersion >= 6);
+                warnEl.classList.toggle('hidden', isNamedLatest);
             }
         }
 
@@ -3512,7 +3515,9 @@
                 return;
             }
             const auth = getSessionAuthPair();
-            showToast('⏳ ກຳລັງປ່ຽນຊື່ & ຈັດລະບຽບເຂົ້າ KD_Database_Folder / KD_Workers_Sheet...', 'info');
+            const migProcId = 'mig_' + Date.now();
+            if (window.kdProcess) window.kdProcess.start(migProcId, { title: 'ກຳລັງປ່ຽນຊື່ Google Drive & Sheets', detail: `${KD_TARGET_DRIVE_FOLDER} / ${KD_TARGET_SHEET_NAME}`, where: 'Google Drive & Google Sheets API', progress: 40 });
+            showToast(`⏳ ກຳລັງປ່ຽນຊື່ & ຈັດລະບຽບເຂົ້າ ${KD_TARGET_DRIVE_FOLDER}...`, 'info');
             try {
                 const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=migrate&u=${encodeURIComponent(auth.u)}&p=${encodeURIComponent(auth.p)}&_t=${Date.now()}`;
                 let resJson = null;
@@ -3528,15 +3533,20 @@
                     if (resJson.folderUrl) localStorage.setItem('kd_db01_folder_url', resJson.folderUrl);
                     if (resJson.sheetUrl) localStorage.setItem('kd_db1_sheet_url', resJson.sheetUrl);
                     refreshDatabaseDirectLinks();
-                    showToast(`✅ ສຳເລັດ! ໂຟລເດີ "${resJson.folderName || 'KD_Database_Folder'}" & ຕາຕະລາງ "${resJson.sheetName || 'KD_Workers_Sheet'}" (${resJson.totalRows} ຄົນ)`, 'success');
+                    if (window.kdProcess) window.kdProcess.done(migProcId, { title: 'ປ່ຽນຊື່ Drive & Sheets ສຳເລັດ!', detail: `${resJson.folderName} (${resJson.totalRows} ຄົນ)`, where: 'Google Drive & Google Sheets' });
+                    showToast(`✅ ສຳເລັດ! ໂຟລເດີ "${resJson.folderName || KD_TARGET_DRIVE_FOLDER}" & ຕາຕະລາງ "${resJson.sheetName || KD_TARGET_SHEET_NAME}" (${resJson.totalRows} ຄົນ)`, 'success');
                 } else if (resJson && resJson.status === 'unauthorized') {
+                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ບໍ່ໄດ້ຮັບອະນຸຍາດ', detail: 'ກະລຸນາເຂົ້າສູ່ລະບົບ Admin', where: 'Google Sheets API' });
                     showToast('🔒 ກະລຸນາເຂົ້າສູ່ລະບົບ Admin ກ່ອນກົດຍ້າຍຖານຂໍ້ມູນ', 'warning');
                 } else if (resJson && resJson.status === 'forbidden') {
+                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ສະເພາະ Admin ເທົ່ານັ້ນ', detail: 'ບັນຊີ Staff ບໍ່ສາມາດຍ້າຍຖານຂໍ້ມູນໄດ້', where: 'Google Sheets API' });
                     showToast('🔒 ສະເພາະ Admin ເທົ່ານັ້ນທີ່ຍ້າຍຖານຂໍ້ມູນໄດ້', 'warning');
                 } else {
+                    if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'Google Sheet ຍັງເປັນໂຄ້ດ v2 ເກົ່າ', detail: 'ກະລຸນາກົດ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ກ່ອນ', where: 'Google Apps Script' });
                     showToast('⚠️ ກະລຸນາກົດປຸ່ມ "1) Copy ໂຄ້ດ v6" ໄປວາງ & Deploy New Version ໃນ Google Sheet ກ່ອນກົດປຸ່ມນີ້', 'warning');
                 }
             } catch (err) {
+                if (window.kdProcess) window.kdProcess.error(migProcId, { title: 'ຍັງບໍ່ໄດ້ອັບເດດ Apps Script v6', detail: 'ກະລຸນາວາງໂຄ້ດ v6 ໃນ Google Sheet ກ່ອນ', where: 'Google Apps Script' });
                 showToast('⚠️ ກະລຸນາອັບເດດໂຄ້ດ Apps Script v6 ໃນ Google Sheet ກ່ອນ', 'warning');
             }
         }
@@ -3620,13 +3630,14 @@
         }
 
         function copyGoogleAppsScriptCode() {
-            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v6 - Master Auth + Cloud Folder Sync + KD_Database_Folder / KD_Workers_Sheet)
+            const appsScriptCode = `// KD EMPLOYMENT - Google Apps Script Backend (v6 - Master Auth + Cloud Folder Sync + Drive_KD_database_001_24-12-2026 / Sheet_KD_database_001_24-12-2026)
 var VERSION = 6;
 var MASTER_ROOM = 'KD-SYNC-4790';
-var SHEET_NAME = 'KD_Workers_Sheet';
-var LEGACY_SHEET_NAMES = ['database_1', 'Workers'];
-var PHOTO_FOLDER = 'KD_Database_Folder';
-var LEGACY_PHOTO_FOLDERS = ['database_01', 'Passport_Worker_Photos'];
+var SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
+var LEGACY_SHEET_NAMES = ['KD_Workers_Sheet', 'database_1', 'Workers'];
+var PHOTO_FOLDER = 'Drive_KD_database_001_24-12-2026';
+var LEGACY_PHOTO_FOLDERS = ['KD_Database_Folder', 'database_01', 'Passport_Worker_Photos'];
+var ORG_PROP_KEY = 'kd_organized_v6_2412';
 var HEADERS = ['ID', 'RoomID', 'QueueNo', 'PassportNo', 'FullNameEN', 'LaoName', 'Phone', 'Destination', 'ShirtSize', 'Couple', 'Status', 'PhotoLinks', 'RawJSON', 'UpdatedAt', 'Deleted'];
 var COL = { ID: 0, ROOM: 1, PHOTO_LINKS: 11, RAW: 12, UPDATED: 13, DELETED: 14 };
 var CACHE_TTL = 21600;
@@ -3707,7 +3718,7 @@ function getSheet_() {
   }
   try {
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty('kd_organized_v6') !== '1') {
+    if (props.getProperty(ORG_PROP_KEY) !== '1') {
       var folder = getFolder_();
       for (var fi = 0; fi < LEGACY_PHOTO_FOLDERS.length; fi++) {
         var extraOld = DriveApp.getFoldersByName(LEGACY_PHOTO_FOLDERS[fi]);
@@ -3718,7 +3729,7 @@ function getSheet_() {
       }
       if (ss.getName() !== SHEET_NAME) ss.rename(SHEET_NAME);
       DriveApp.getFileById(ss.getId()).moveTo(folder);
-      props.setProperty('kd_organized_v6', '1');
+      props.setProperty(ORG_PROP_KEY, '1');
       props.setProperty('kd_drive_folder_url', folder.getUrl());
       props.setProperty('kd_workers_sheet_url', ss.getUrl());
     }
@@ -3727,7 +3738,7 @@ function getSheet_() {
 }
 function migrateNow() {
   var props = PropertiesService.getScriptProperties();
-  props.deleteProperty('kd_organized_v6');
+  props.deleteProperty(ORG_PROP_KEY);
   var folder = getFolder_(), sheet = getSheet_(), ss = SpreadsheetApp.getActiveSpreadsheet();
   props.setProperty('kd_drive_folder_url', folder.getUrl());
   props.setProperty('kd_workers_sheet_url', ss.getUrl());
@@ -3883,7 +3894,7 @@ function doPost(e) {
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('Copy ໂຄ້ດ Apps Script v6 (KD_Database_Folder + KD_Workers_Sheet) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
+            showToast('Copy ໂຄ້ດ Apps Script v6 (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026) ສຳເລັດ! ນຳໄປວາງໃນ Google Sheets ແລ້ວ Deploy New Version ໄດ້ເລີຍ', 'success');
         }
 
         function exportPreconfiguredTeamHTML() {
@@ -8580,16 +8591,17 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 // 1) Save 100% Restore-compatible JSON
                 root.file(`KD_Workers_Restore_Backup_${dateKey}.json`, JSON.stringify(savedRecords, null, 2));
 
-                // 2) Save Excel (.xlsx with tab named "KD_Workers_Sheet") & UTF-8 BOM CSV
+                // 2) Save Excel (.xlsx + UTF-8 BOM CSV named after Sheet_KD_database_001_24-12-2026)
                 const excelRows = buildBackupExcelRows(savedRecords);
                 if (window.XLSX) {
                     const ws = window.XLSX.utils.json_to_sheet(excelRows);
                     const wb = window.XLSX.utils.book_new();
-                    window.XLSX.utils.book_append_sheet(wb, ws, 'KD_Workers_Sheet');
+                    // Excel .xlsx internal worksheet tab max length is 31 chars, while filename keeps full 32-char name
+                    window.XLSX.utils.book_append_sheet(wb, ws, KD_TARGET_SHEET_NAME.slice(0, 31));
                     const xlsxBuf = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                    root.file(`KD_Workers_Sheet_${dateKey}.xlsx`, xlsxBuf);
+                    root.file(`${KD_TARGET_SHEET_NAME}.xlsx`, xlsxBuf);
                     const csvText = '\uFEFF' + window.XLSX.utils.sheet_to_csv(ws);
-                    root.file(`KD_Workers_Sheet_${dateKey}.csv`, csvText);
+                    root.file(`${KD_TARGET_SHEET_NAME}.csv`, csvText);
                 }
 
                 // 3) Save current web app HTML source snapshot
