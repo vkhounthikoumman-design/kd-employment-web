@@ -1,6 +1,6 @@
 {
-  "version": "2.5.0",
-  "build": 250,
-  "releasedAt": "2026-12-25T09:10:00+07:00",
-  "notes": "UI/UX Pro Max v2.5.0: Unified 4-tier KD semantic capsule pill button system across all 160+ controls, 46-48px mobile / 38-42px PC touch ergonomics with 8-10px spacing, unified Save & Next + Save & PDF hierarchy across desktop footer and mobile quick-save bar, clean 2-row Records header with 3-column PDF/PPTX/Excel export pills, and universal async button spinner + double-click lock"
+  "version": "2.6.0",
+  "build": 260,
+  "releasedAt": "2026-12-25T09:42:00+07:00",
+  "notes": "v2.6.0 Full-Size Original Resolution Image Engine + Apps Script v8: 100% original bytes passthrough up to 8MB (Ultra-HD 4K 3840px above 8MB), automatic iPhone .HEIC conversion, true file extensions (.jpg/.png/.webp), chunked per-photo Google Drive upload with live progress, =s0 full-resolution Drive links across Lightbox Zoom (with 1:1 pixel zoom + 1-click Full-Size Download), A4 PDF, HD PPTX, and .ZIP backup (with fast =w240 thumbnails on worker list cards), plus Worker Photo Full-Size vs AI 3x4 switch"
 }
