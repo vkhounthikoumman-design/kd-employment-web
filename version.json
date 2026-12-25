@@ -1,6 +1,6 @@
 {
-  "version": "2.4.0",
-  "build": 240,
-  "releasedAt": "2026-12-24T16:08:00+07:00",
-  "notes": "UI/UX Pro Max v2.4.0: 0px mobile overflow fix, Mobile Bottom Sheet menu, 220ms smooth accordion with live section status badges, 0.1s instant local Save + 1.2s center confirmation + duplicate passport guard + inline validation auto-expand, 350ms debounced zero-jank Search with yellow match highlights + 25-card chunking, per-card Cloud sync badge & Admin Google Drive folder shortcut, photo+text Auto-Draft with timestamp, virtual keyboard quick-bar auto-hide, and smart offline/online top banner"
+  "version": "2.5.0",
+  "build": 250,
+  "releasedAt": "2026-12-25T09:10:00+07:00",
+  "notes": "UI/UX Pro Max v2.5.0: Unified 4-tier KD semantic capsule pill button system across all 160+ controls, 46-48px mobile / 38-42px PC touch ergonomics with 8-10px spacing, unified Save & Next + Save & PDF hierarchy across desktop footer and mobile quick-save bar, clean 2-row Records header with 3-column PDF/PPTX/Excel export pills, and universal async button spinner + double-click lock"
 }
