@@ -106,28 +106,46 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.425rem;
+            gap: 0.375rem;
             border-radius: 9999px !important;
             font-weight: 700;
-            font-size: 0.75rem;
+            font-size: clamp(0.68rem, 0.45vw + 0.56rem, 0.75rem);
             line-height: 1.2;
             min-height: 46px;
-            padding: 0.5rem 1rem;
+            padding: 0.5rem clamp(0.65rem, 0.9vw, 1rem);
             white-space: nowrap;
+            max-width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
             user-select: none;
             cursor: pointer;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
         }
+        .kd-btn > span:not(.shrink-0) {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         @media (min-width: 640px) {
             .kd-btn {
                 min-height: 39px;
-                padding: 0.45rem 0.95rem;
+                padding: 0.42rem clamp(0.62rem, 0.8vw, 0.95rem);
             }
             .kd-btn-sm {
-                min-height: 35px !important;
-                padding: 0.35rem 0.8rem !important;
-                font-size: 0.72rem !important;
+                min-height: 34px !important;
+                padding: 0.32rem clamp(0.55rem, 0.7vw, 0.8rem) !important;
+                font-size: clamp(0.66rem, 0.35vw + 0.55rem, 0.72rem) !important;
             }
+        }
+        /* Exception for tiny inline clear button inside Search Input so .kd-btn / global rules never blow it up */
+        button.kd-inline-clear-btn {
+            min-height: 28px !important;
+            min-width: 28px !important;
+            width: 28px !important;
+            height: 28px !important;
+            padding: 0 !important;
+            box-shadow: none !important;
         }
         .kd-btn-lg {
             min-height: 50px !important;
@@ -209,22 +227,24 @@
             border-color: #10b981;
         }
 
-        /* Tier 4: Destructive / Delete Soft Rose Pill */
+        /* Tier 4: High-Contrast Solid Red Destructive / Delete Pill (Never blends into card/white display!) */
         .kd-btn-danger {
-            background-color: #fff1f2;
-            color: #e11d48 !important;
-            border: 1.5px solid #fecdd3;
+            background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+            color: #ffffff !important;
+            border: 1px solid #be123c;
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.25);
         }
         .kd-btn-danger:hover:not(:disabled) {
-            background-color: #ffe4e6;
-            border-color: #fb7185;
-            color: #be123c !important;
+            background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+            border-color: #9f1239;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.32);
         }
         .kd-btn-danger-solid {
             background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
             color: #ffffff !important;
             border: 1px solid #9f1239;
-            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.24);
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
         }
         .kd-btn-danger-solid:hover:not(:disabled) {
             background: linear-gradient(180deg, #be123c 0%, #9f1239 100%);
@@ -252,11 +272,59 @@
                 scroll-margin-bottom: 160px;
                 scroll-margin-top: 80px;
             }
-            .a4-page {
-                width: 100% !important;
-                min-height: auto !important;
-                padding: 10px !important;
-                overflow-x: auto;
+        }
+        /* True A4 Paper Geometry + Responsive Auto-Fit Scale Engine (Zero Mobile Overflow!) */
+        .a4-page {
+            width: 794px;
+            height: 1122px;
+            min-height: 1122px;
+            background: white;
+            padding: 36px 42px;
+            margin: 0 auto;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        #printDocumentArea table,
+        #rosterDocumentArea table {
+            table-layout: fixed;
+            width: 100%;
+        }
+        #printDocumentArea td,
+        #printDocumentArea th,
+        #rosterDocumentArea td,
+        #rosterDocumentArea th {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            vertical-align: top;
+        }
+        .kd-pdf-scale-viewport {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            justify-content: center;
+        }
+        .kd-pdf-scale-stage {
+            position: relative;
+            margin: 0 auto;
+            transition: width 140ms ease, height 140ms ease;
+        }
+        .kd-pdf-scale-target {
+            transform-origin: top left;
+            transition: transform 140ms ease;
+        }
+        /* Independent Full-Viewport Sticky Desktop Right Panel */
+        @media (min-width: 1024px) {
+            #kdRightPanelSection {
+                max-height: calc(100dvh - 88px);
+                display: flex;
+                flex-direction: column;
+            }
+            #recordsGrid {
+                flex: 1 1 auto;
+                min-height: 220px;
+                overflow-y: auto;
+                overscroll-behavior: contain;
             }
         }
         /* Safe-area clearance for fixed mobile Bottom Nav & Quick-Save Bar */
@@ -374,6 +442,7 @@
                 left: 0;
                 top: 0;
                 width: 210mm;
+                transform: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -384,9 +453,14 @@
                 left: 0;
                 top: 0;
                 width: 100%;
+                transform: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
+            }
+            .kd-pdf-scale-stage {
+                width: auto !important;
+                height: auto !important;
             }
             #printModal:not(.hidden) .a4-page {
                 width: 210mm !important;
@@ -399,16 +473,6 @@
                 page-break-after: avoid;
             }
             .no-print { display: none !important; }
-        }
-        .a4-page {
-            width: 210mm;
-            height: 296mm;
-            min-height: 296mm;
-            background: white;
-            padding: 10mm 12mm;
-            margin: 0 auto;
-            box-sizing: border-box;
-            overflow: hidden;
         }
         .html2pdf__page-break {
             page-break-before: always;
@@ -511,39 +575,36 @@
     <!-- TOP NAVIGATION BAR (DIAGONAL WHITE & KD GREEN DESIGN — 0px OVERFLOW)  -->
     <!-- ===================================================================== -->
     <header class="kd-diagonal-header shadow-md border-b border-slate-200 sticky top-0 z-40 no-print">
-        <div class="max-w-7xl mx-auto px-2 sm:px-6 min-h-[60px] sm:min-h-[64px] py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 relative">
+        <div class="max-w-[1440px] mx-auto px-2 sm:px-6 min-h-[60px] sm:min-h-[64px] py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 relative">
             <div class="flex items-center gap-2 min-w-0 flex-1 bg-white sm:bg-transparent px-2 py-1 sm:p-0 rounded-xl shadow-xs sm:shadow-none">
-                <img id="headerCompanyLogo" src="" alt="KD Logo" width="44" height="44" class="h-8 sm:h-12 w-auto object-contain shrink-0">
+                <img id="headerCompanyLogo" src="" alt="KD Logo" width="44" height="44" class="h-8 sm:h-11 lg:h-12 w-auto object-contain shrink-0">
                 <div class="min-w-0 flex-1">
-                    <h1 id="headerCompanyTitle" class="font-bold text-[11px] sm:text-base text-[#118a3f] truncate leading-tight">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h1>
-                    <p id="headerCompanySubtitle" class="hidden xs:block sm:block text-[9.5px] sm:text-[11px] font-bold text-slate-600 truncate">KD EMPLOYMENT SOLE CO., LTD</p>
+                    <h1 id="headerCompanyTitle" class="font-bold text-[11px] sm:text-sm lg:text-base text-[#118a3f] truncate leading-tight">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h1>
+                    <p id="headerCompanySubtitle" class="hidden xs:block sm:block text-[9.5px] sm:text-[10.5px] lg:text-[11px] font-bold text-slate-600 truncate">KD EMPLOYMENT SOLE CO., LTD</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
                 <!-- Always visible on both Mobile & PC: Live Cloud Sync + Outbox Queue Counter -->
-                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="min-h-[44px] sm:min-h-[38px] bg-[#083b1b]/95 hover:bg-[#052912] text-white text-xs font-bold px-3 sm:px-3.5 py-1.5 rounded-full flex items-center gap-1.5 border border-white/30 shadow-sm" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
+                <button type="button" onclick="openCloudSyncModal()" id="cloudSyncHeaderBtn" class="min-h-[44px] sm:min-h-[36px] bg-[#083b1b]/95 hover:bg-[#052912] text-white text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-full flex items-center gap-1.5 border border-white/30 shadow-sm shrink-0" title="ຕັ້ງຄ່າ Cloud Sync ຫຼາຍເຄື່ອງ">
                     <span id="cloudSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none shrink-0"></span>
-                    <span id="cloudSyncLabel" class="text-[11px] sm:text-xs max-w-[68px] sm:max-w-none truncate">Sync</span>
+                    <span id="cloudSyncLabel" class="text-[11px] sm:text-xs max-w-[68px] md:max-w-[140px] lg:max-w-none truncate">Sync</span>
                     <span id="cloudOutboxCountBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full leading-tight shrink-0">0</span>
                 </button>
 
-                <!-- Desktop / Tablet full button bar (sm:flex, Unified Pill System) -->
+                <!-- Desktop / Tablet clean auto-scaling button bar (duplicate Backup button removed per user request) -->
                 <button type="button" onclick="openQrQueueModal()" class="hidden sm:inline-flex kd-btn kd-btn-secondary kd-btn-sm" title="QR ລົງທະບຽນຄິວ">
-                    <i class="fa-solid fa-qrcode text-[#118a3f]" aria-hidden="true"></i>
-                    <span>QR ລົງທະບຽນຄິວ</span>
+                    <i class="fa-solid fa-qrcode text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">QR ລົງທະບຽນຄິວ</span>
+                    <span class="xl:hidden">QR ຄິວ</span>
                 </button>
                 <button type="button" onclick="openCompanySettingsModal()" class="hidden sm:inline-flex admin-only-control kd-btn kd-btn-header kd-btn-sm" title="ຕັ້ງຄ່າບໍລິສັດ & ລະຫັດຜ່ານ">
-                    <i class="fa-solid fa-building" aria-hidden="true"></i>
-                    <span class="hidden md:inline">ຕັ້ງຄ່າບໍລິສັດ</span>
+                    <i class="fa-solid fa-building shrink-0" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">ຕັ້ງຄ່າບໍລິສັດ</span>
                 </button>
-                <button type="button" id="headerExcelExportBtn" onclick="exportAllToExcel(undefined, this)" class="hidden sm:inline-flex kd-btn kd-btn-excel kd-btn-sm">
-                    <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                <button type="button" id="headerExcelExportBtn" onclick="exportAllToExcel(undefined, this)" class="hidden sm:inline-flex kd-btn kd-btn-excel kd-btn-sm" title="ສົ່ງອອກ Excel (.xlsx)">
+                    <i class="fa-solid fa-file-excel shrink-0" aria-hidden="true"></i>
                     <span>Excel</span>
-                </button>
-                <button type="button" onclick="openBackupModal()" class="hidden sm:inline-flex admin-only-control kd-btn kd-btn-header kd-btn-sm" title="ສຳຮອງ / ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
-                    <i class="fa-solid fa-database" aria-hidden="true"></i>
-                    <span>Backup</span>
                 </button>
 
                 <!-- Mobile Bottom-Sheet Trigger ("ເພີ່ມເຕີມ ⋮" — 44px Pill Circle) -->
@@ -552,16 +613,16 @@
                 </button>
 
                 <button type="button" onclick="openActivityLogModal()" class="hidden sm:inline-flex kd-btn kd-btn-header kd-btn-sm" title="ປະຫວັດການເຮັດວຽກ & ດາວໂຫຼດ (What / When / Where)">
-                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                    <span class="hidden lg:inline">ສະຖານະ</span>
+                    <i class="fa-solid fa-clock-rotate-left shrink-0" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">ສະຖານະ</span>
                 </button>
-                <button type="button" onclick="openShortcutsModal()" class="hidden sm:inline-flex min-w-[36px] min-h-[36px] kd-btn-header rounded-full px-2.5 items-center justify-center shadow-sm" title="ຄີລັດ (Shortcuts: Ctrl+K ຫຼື ?)" aria-label="ຄີລັດ">
+                <button type="button" onclick="openShortcutsModal()" class="hidden sm:inline-flex min-w-[34px] min-h-[34px] kd-btn-header rounded-full px-2.5 items-center justify-center shadow-sm shrink-0" title="ຄີລັດ (Shortcuts: Ctrl+K ຫຼື ?)" aria-label="ຄີລັດ">
                     <i class="fa-solid fa-keyboard text-xs" aria-hidden="true"></i>
                 </button>
                 <!-- Lock Pill Button -->
-                <button type="button" onclick="lockAppScreen()" class="min-w-[44px] min-h-[44px] sm:min-h-[36px] bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-700 border border-white/60 text-xs font-bold px-3 sm:px-3.5 rounded-full flex items-center justify-center gap-1.5 shadow-sm" title="ລັອກໜ້າຈໍ" aria-label="ລັອກໜ້າຈໍ">
-                    <i class="fa-solid fa-lock text-[#118a3f]" aria-hidden="true"></i>
-                    <span class="hidden sm:inline">ລັອກ</span>
+                <button type="button" onclick="lockAppScreen()" class="min-w-[44px] min-h-[44px] sm:min-h-[34px] bg-white hover:bg-rose-50 text-slate-800 hover:text-rose-700 border border-white/60 text-xs font-bold px-3 sm:px-3 rounded-full flex items-center justify-center gap-1.5 shadow-sm shrink-0" title="ລັອກໜ້າຈໍ" aria-label="ລັອກໜ້າຈໍ">
+                    <i class="fa-solid fa-lock text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                    <span class="hidden md:inline">ລັອກ</span>
                 </button>
             </div>
         </div>
@@ -610,28 +671,46 @@
         </div>
     </div>
 
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- Main Container (1440px Desktop Wide + Adaptive 7:5 Laptop / 8:4 Large Monitor Split) -->
+    <main class="max-w-[1440px] mx-auto px-3 sm:px-5 xl:px-6 pt-4">
         
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5">
             
             <!-- LEFT / MAIN COLUMN: SCANNER & FORM -->
-            <div id="tabScanSection" class="lg:col-span-8 min-w-0 space-y-4">
+            <div id="tabScanSection" class="lg:col-span-7 xl:col-span-8 min-w-0 space-y-4">
 
-                <!-- Mobile Quick Expand/Collapse Bar + Auto-Save Draft Badge -->
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 truncate">
-                            <i class="fa-solid fa-sliders text-[#118a3f] shrink-0" aria-hidden="true"></i>
-                            <span class="truncate">ຟອມ 5 ໝວດ</span>
-                        </span>
-                        <span id="draftSavedStatusPill" class="hidden text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full truncate">
-                            <i class="fa-solid fa-cloud-arrow-down mr-1" aria-hidden="true"></i>ບັນທຶກຮ່າງແລ້ວ
-                        </span>
+                <!-- Form Control Bar + Live % Document Completeness Bar ("make sure 100%") -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-sliders text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                                <span class="truncate">ຟອມ 5 ໝວດ</span>
+                            </span>
+                            <span id="draftSavedStatusPill" class="hidden text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full truncate">
+                                <i class="fa-solid fa-cloud-arrow-down mr-1" aria-hidden="true"></i>ບັນທຶກຮ່າງແລ້ວ
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="setAllFormSectionsExpanded(true)" class="kd-btn kd-btn-secondary kd-btn-sm">ກາງທັງໝົດ</button>
+                            <button type="button" onclick="setAllFormSectionsExpanded(false)" class="kd-btn kd-btn-secondary kd-btn-sm">ພັບເກັບ</button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="setAllFormSectionsExpanded(true)" class="kd-btn kd-btn-secondary kd-btn-sm">ກາງທັງໝົດ</button>
-                        <button type="button" onclick="setAllFormSectionsExpanded(false)" class="kd-btn kd-btn-secondary kd-btn-sm">ພັບເກັບ</button>
+
+                    <!-- Live % Document Completeness Meter (5 Official KD Criteria — 20% each = 100%) -->
+                    <div id="formDocCompletenessCard" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 space-y-1.5 transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="toggleFormMissingDocsDrawer()" class="inline-flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer" title="ກົດເພື່ອເບິ່ງ 5 ລາຍການເອກະສານຫຼັກ ແລະ ກົດໂດດໄປຊ່ອງທີ່ຂາດທັນທີ">
+                                <i id="formDocPctIcon" class="fa-solid fa-file-circle-check text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                                <span class="text-xs font-bold text-slate-800 truncate">ຄວາມຄົບຖ້ວນເອກະສານ (% Document):</span>
+                                <span id="formDocPctBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">0% (0/5)</span>
+                            </button>
+                            <div id="formDocBonusPills" class="flex items-center gap-1 flex-wrap shrink-0"></div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="formDocPctBar" class="h-full bg-amber-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div id="formDocMissingHint" class="text-[11px] text-slate-600 flex flex-wrap items-center gap-1.5 pt-0.5"></div>
                     </div>
                 </div>
                 
@@ -955,15 +1034,15 @@
                         </div>
 
                         <!-- Lao Address Selector (18 Provinces, 148 Districts, Village) -->
-                        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3 space-y-2.5">
+                        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3 space-y-2.5 overflow-hidden">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs font-bold text-blue-900"><i class="fa-solid fa-location-dot mr-1.5 text-blue-600"></i>ທີ່ຢູ່ປັດຈຸບັນ (ເລືອກ ແຂວງ - ເມືອງ - ບ້ານ ຫຼື ພິມແກ້ໄຂໄດ້)</p>
-                                <div id="queuePreviewBadge" class="inline-flex items-center gap-1.5 bg-[#118a3f] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-xs">
-                                    <i class="fa-solid fa-ticket" aria-hidden="true"></i>
-                                    <span>ຄິວ:</span>
+                                <p class="text-xs font-bold text-blue-900 min-w-0 flex-1"><i class="fa-solid fa-location-dot mr-1.5 text-blue-600"></i>ທີ່ຢູ່ປັດຈຸບັນ (ເລືອກ ແຂວງ - ເມືອງ - ບ້ານ ຫຼື ພິມແກ້ໄຂໄດ້)</p>
+                                <div id="queuePreviewBadge" class="inline-flex flex-wrap items-center gap-1.5 bg-[#118a3f] text-white text-xs font-bold px-2.5 py-1.5 rounded-full shadow-xs max-w-full">
+                                    <i class="fa-solid fa-ticket shrink-0" aria-hidden="true"></i>
+                                    <span class="shrink-0">ຄິວ:</span>
                                     <input type="text" id="queueNoInput" oninput="onManualQueueInput()" placeholder="LAO-GEN-001"
-                                        class="w-28 bg-white text-slate-900 font-bold uppercase text-xs px-2.5 py-1 rounded-full border-0 outline-none text-center" title="ສາມາດພິມແກ້ໄຂລະຫັດຄິວເອງໄດ້">
-                                    <button type="button" onclick="resetQueueToAuto()" class="min-h-[30px] bg-[#083b1b] hover:bg-black text-white text-[11px] font-bold px-3 py-1 rounded-full" title="ສ້າງລະຫັດຄິວອັດຕະໂນມັດໃໝ່">Auto</button>
+                                        class="w-28 sm:w-32 min-w-0 bg-white text-slate-900 font-bold uppercase text-xs px-2.5 py-1 rounded-full border-0 outline-none text-center" title="ສາມາດພິມແກ້ໄຂລະຫັດຄິວເອງໄດ້">
+                                    <button type="button" onclick="resetQueueToAuto()" class="min-h-[28px] bg-[#083b1b] hover:bg-black text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0" title="ສ້າງລະຫັດຄິວອັດຕະໂນມັດໃໝ່">Auto</button>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1057,8 +1136,8 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">ເລກພາສປອດ ຄູ່ຜົວ/ເມຍ</label>
-                                    <div class="flex gap-1.5">
-                                        <input type="text" id="spousePassportNo" placeholder="PA9876543" class="w-full px-2.5 py-2 text-xs font-bold uppercase border border-pink-300 rounded-xl bg-white focus:ring-2 focus:ring-pink-500 outline-none">
+                                    <div class="flex flex-wrap sm:flex-nowrap gap-1.5 min-w-0">
+                                        <input type="text" id="spousePassportNo" placeholder="PA9876543" class="flex-1 min-w-0 px-2.5 py-2 text-xs font-bold uppercase border border-pink-300 rounded-xl bg-white focus:ring-2 focus:ring-pink-500 outline-none">
                                         <button type="button" onclick="lookupSpouseFromSaved()" class="kd-btn kd-btn-secondary kd-btn-sm shrink-0" title="ຄົ້ນຫາຈາກລາຍຊື່ທີ່ບັນທຶກແລ້ວ"><i class="fa-solid fa-magnifying-glass text-[#118a3f]" aria-hidden="true"></i><span>ດຶງຊື່</span></button>
                                     </div>
                                 </div>
@@ -1158,80 +1237,81 @@
                         <!-- Interview Day Photo, Multi-Page Family Book, Land Title & Facebook Profile (Full Uncropped Frame + Original Resolution Badges) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- 1. Interview Day Live Photo -->
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-camera-retro text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບຖ່າຍແຮງງານມື້ສຳພາດ</span>
-                                    <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                            <div id="docSlotInterviewDay" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-solid fa-camera-retro text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບຖ່າຍແຮງງານມື້ສຳພາດ</span>
+                                    <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
                                 </div>
                                 <div class="relative h-44 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
                                     <img id="interviewDayPreview" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentInterviewDayImg || this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
                                     <span id="interviewDayResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
                                     <span id="interviewDayPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບຖ່າຍມື້ສຳພາດ</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid grid-cols-2 gap-2">
                                     <label class="kd-pill-label kd-btn kd-btn-primary text-center">
-                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
+                                        <i class="fa-solid fa-camera shrink-0" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'interviewDay')">
                                     </label>
                                     <label class="kd-pill-label kd-btn kd-btn-secondary text-center">
-                                        <i class="fa-solid fa-upload text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
+                                        <i class="fa-solid fa-upload text-[#118a3f] shrink-0" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" class="hidden" onchange="handleExtraPhotoUpload(event, 'interviewDay')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 2. Multi-Page Family Book Album -->
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold text-slate-800">
-                                        <i class="fa-solid fa-book text-[#118a3f] mr-1.5" aria-hidden="true"></i>ປຶ້ມສຳມະໂນຄົວ
-                                        <span id="familyBookCountBadge" class="ml-1 text-[10px] bg-emerald-100 text-[#0d6e32] px-2 py-0.5 rounded-full font-bold">0 ໜ້າ</span>
+                            <div id="docSlotFamilyBook" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-800 min-w-0 flex items-center gap-1">
+                                        <i class="fa-solid fa-book text-[#118a3f] shrink-0" aria-hidden="true"></i>
+                                        <span class="truncate">ປຶ້ມສຳມະໂນຄົວ</span>
+                                        <span id="familyBookCountBadge" class="text-[10px] bg-emerald-100 text-[#0d6e32] px-2 py-0.5 rounded-full font-bold shrink-0">0 ໜ້າ</span>
                                     </span>
-                                    <button type="button" id="clearFamilyBookBtn" onclick="clearExtraPhoto('familyBook')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບທັງໝົດ</span></button>
+                                    <button type="button" id="clearFamilyBookBtn" onclick="clearExtraPhoto('familyBook')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບທັງໝົດ</span></button>
                                 </div>
                                 <div id="familyBookGallery" class="min-h-[176px] max-h-56 overflow-y-auto bg-white border border-dashed border-slate-300 rounded-xl p-1.5 flex items-center justify-center">
                                     <span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ເພີ່ມໄດ້ຫຼາຍໜ້າ • Full Size)</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid grid-cols-2 gap-2">
                                     <label class="kd-pill-label kd-btn kd-btn-primary text-center">
-                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍເພີ່ມໜ້າ</span>
+                                        <i class="fa-solid fa-camera shrink-0" aria-hidden="true"></i><span>ຖ່າຍເພີ່ມໜ້າ</span>
                                         <input type="file" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'familyBook')">
                                     </label>
                                     <label class="kd-pill-label kd-btn kd-btn-secondary text-center">
-                                        <i class="fa-solid fa-images text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກຫຼາຍໜ້າ</span>
+                                        <i class="fa-solid fa-images text-[#118a3f] shrink-0" aria-hidden="true"></i><span>ເລືອກຫຼາຍໜ້າ</span>
                                         <input type="file" accept="image/*,.heic,.heif" multiple class="hidden" onchange="handleExtraPhotoUpload(event, 'familyBook')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 3. Land Title -->
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-map-location-dot text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ</span>
-                                    <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                            <div id="docSlotLandTitle" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-solid fa-map-location-dot text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ</span>
+                                    <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
                                 </div>
                                 <div class="relative h-44 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
                                     <img id="landTitlePreview" src="" alt="Land Title" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentLandTitleImg || this.src, 'ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
                                     <span id="landTitleResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
                                     <span id="landTitlePlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໃບຕາດິນ</span>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid grid-cols-2 gap-2">
                                     <label class="kd-pill-label kd-btn kd-btn-primary text-center">
-                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
+                                        <i class="fa-solid fa-camera shrink-0" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'landTitle')">
                                     </label>
                                     <label class="kd-pill-label kd-btn kd-btn-secondary text-center">
-                                        <i class="fa-solid fa-upload text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
+                                        <i class="fa-solid fa-upload text-[#118a3f] shrink-0" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" class="hidden" onchange="handleExtraPhotoUpload(event, 'landTitle')">
                                     </label>
                                 </div>
                             </div>
 
                             <!-- 4. Facebook Profile -->
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-bold text-slate-800"><i class="fa-brands fa-facebook text-blue-600 mr-1.5" aria-hidden="true"></i>ຮູບໜ້າເຟສບຸກ (Facebook)</span>
-                                    <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                            <div id="docSlotFacebook" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-brands fa-facebook text-blue-600 mr-1.5" aria-hidden="true"></i>ຮູບໜ້າເຟສບຸກ (Facebook)</span>
+                                    <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
                                 </div>
                                 <div class="relative h-36 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
                                     <img id="facebookPreview" src="" alt="Facebook Profile" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentFacebookImg || this.src, 'ຮູບໜ້າເຟສບຸກ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
@@ -1239,13 +1319,13 @@
                                     <span id="facebookPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໜ້າເຟສບຸກ</span>
                                 </div>
                                 <input type="text" id="facebookName" placeholder="ຊື່ Facebook ຫຼື Link..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white outline-none">
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid grid-cols-2 gap-2">
                                     <label class="kd-pill-label kd-btn kd-btn-primary text-center">
-                                        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
+                                        <i class="fa-solid fa-camera shrink-0" aria-hidden="true"></i><span>ຖ່າຍຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleExtraPhotoUpload(event, 'facebook')">
                                     </label>
                                     <label class="kd-pill-label kd-btn kd-btn-secondary text-center">
-                                        <i class="fa-solid fa-upload text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
+                                        <i class="fa-solid fa-upload text-[#118a3f] shrink-0" aria-hidden="true"></i><span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" class="hidden" onchange="handleExtraPhotoUpload(event, 'facebook')">
                                     </label>
                                 </div>
@@ -1294,23 +1374,26 @@
 
                         <!-- Digital Signature Pads -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
-                                <div class="flex justify-between items-center mb-2 gap-2">
-                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-[#118a3f] mr-1" aria-hidden="true"></i>ລາຍເຊັນແຮງງານ (Worker)</span>
-                                    <button type="button" onclick="clearSignature('worker')" class="kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-eraser" aria-hidden="true"></i><span>ລ້າງລາຍເຊັນ</span></button>
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 min-w-0 overflow-hidden">
+                                <div class="flex justify-between items-center mb-2 gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-700 min-w-0 truncate"><i class="fa-solid fa-signature text-[#118a3f] mr-1" aria-hidden="true"></i>ລາຍເຊັນແຮງງານ (Worker)</span>
+                                    <button type="button" onclick="clearSignature('worker')" class="kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-eraser" aria-hidden="true"></i><span>ລ້າງລາຍເຊັນ</span></button>
                                 </div>
                                 <canvas id="workerSigCanvas" class="sig-canvas w-full h-28 sm:h-24 bg-white border border-slate-300 rounded-lg"></canvas>
                             </div>
-                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
-                                <div class="flex justify-between items-center mb-2 gap-2">
-                                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-signature text-[#118a3f] mr-1" aria-hidden="true"></i>ລາຍເຊັນຜູ້ສຳພາດ (Interviewer)</span>
-                                    <button type="button" onclick="clearSignature('interviewer')" class="kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-eraser" aria-hidden="true"></i><span>ລ້າງລາຍເຊັນ</span></button>
+                            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 min-w-0 overflow-hidden">
+                                <div class="flex justify-between items-center mb-2 gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-700 min-w-0 truncate"><i class="fa-solid fa-signature text-[#118a3f] mr-1" aria-hidden="true"></i>ລາຍເຊັນຜູ້ສຳພາດ (Interviewer)</span>
+                                    <button type="button" onclick="clearSignature('interviewer')" class="kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-eraser" aria-hidden="true"></i><span>ລ້າງລາຍເຊັນ</span></button>
                                 </div>
                                 <canvas id="interviewerSigCanvas" class="sig-canvas w-full h-28 sm:h-24 bg-white border border-slate-300 rounded-lg"></canvas>
                             </div>
                         </div>
                         </div>
                     </section>
+
+                    <!-- Non-blocking Pre-Save % Document Completeness Notice (Amber alert when < 100%, Green when 100%) -->
+                    <div id="preSaveDocNotice" class="hidden rounded-2xl px-3.5 py-2.5 text-xs border flex flex-wrap items-center justify-between gap-2"></div>
 
                     <!-- Action Buttons (Unified Primary Order matching Mobile Quick-Save Bar: 1. Save & Next [KD Green Primary], 2. Save & PDF [PDF Semantic Pill]) -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1">
@@ -1333,106 +1416,121 @@
                 </form>
             </div>
 
-            <!-- RIGHT COLUMN: SAVED RECORDS LIST & STATS (min-w-0 prevents horizontal grid blowout on mobile!) -->
-            <div id="tabRecordsSection" class="hidden lg:block lg:col-span-4 min-w-0 space-y-4">
-                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 sticky top-20 space-y-3 overflow-hidden">
-                    <!-- Clean 2-Row Records Header: Row 1 Title + Backup, Row 2 Equal 3-Column Export Pills -->
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2 min-w-0">
+            <!-- RIGHT COLUMN: SAVED RECORDS LIST & STATS (Adaptive 5/12 on Laptop, 4/12 on Wide Desktop, Independent Sticky Scroll) -->
+            <div id="tabRecordsSection" class="hidden lg:block lg:col-span-5 xl:col-span-4 min-w-0 space-y-4">
+                <section id="kdRightPanelSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 sticky top-[74px] space-y-2.5 overflow-hidden">
+                    <!-- Clean 2-Row Records Header: Row 1 Title + Single Backup/Import Button, Row 2 Equal 3-Column Export Pills -->
+                    <div class="space-y-2 shrink-0">
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2 min-w-0 flex-1">
                                 <i class="fa-solid fa-users text-[#118a3f] shrink-0" aria-hidden="true"></i>
                                 <span class="truncate">ລາຍຊື່ແຮງງານທີ່ບັນທຶກ</span>
                                 <span id="desktopRecordsBadge" class="bg-emerald-100 text-[#0d6e32] text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0">0</span>
                             </h2>
-                            <button type="button" onclick="openBackupModal()" class="admin-only-control kd-btn kd-btn-secondary kd-btn-sm shrink-0" title="ສຳຮອງຂໍ້ມູນທັງໝົດ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ">
-                                <i class="fa-solid fa-file-zipper text-[#118a3f]" aria-hidden="true"></i><span>Backup / Import</span>
+                            <button type="button" onclick="openBackupModal()" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0" title="ສຳຮອງຂໍ້ມູນ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
+                                <i class="fa-solid fa-database shrink-0" aria-hidden="true"></i><span>Backup / Import</span>
                             </button>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <button type="button" onclick="openRosterPrintModal(undefined, this)" class="kd-btn kd-btn-pdf kd-btn-sm w-full" title="ພິມ / ດາວໂຫຼດໃບສະຫຼຸບລາຍຊື່ PDF ລວມ">
-                                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF ລວມ</span>
+                                <i class="fa-solid fa-file-pdf shrink-0" aria-hidden="true"></i><span>PDF ລວມ</span>
                             </button>
                             <button type="button" onclick="exportAllWorkersToBatchPowerPoint(undefined, this)" class="kd-btn kd-btn-pptx kd-btn-sm w-full" title="ສົ່ງອອກ PowerPoint ລວມທຸກຄົນ">
-                                <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span>PPTX ລວມ</span>
+                                <i class="fa-solid fa-file-powerpoint shrink-0" aria-hidden="true"></i><span>PPTX ລວມ</span>
                             </button>
                             <button type="button" onclick="exportAllToExcel(undefined, this)" class="kd-btn kd-btn-excel kd-btn-sm w-full" title="ສົ່ງອອກຕາຕະລາງ Excel (.xlsx)">
-                                <i class="fa-solid fa-file-excel" aria-hidden="true"></i><span>Excel ລວມ</span>
+                                <i class="fa-solid fa-file-excel shrink-0" aria-hidden="true"></i><span>Excel ລວມ</span>
                             </button>
                         </div>
                     </div>
 
                     <!-- Folder / Export Batch Cards (v2.5.0 Unified Pill Controls) -->
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-folder-tree text-amber-500" aria-hidden="true"></i>ໂຟນເດີ / ລອບສົ່ງອອກ</span>
-                            <button type="button" onclick="openFolderModal('create')" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm">
-                                <i class="fa-solid fa-folder-plus" aria-hidden="true"></i><span>ສ້າງໂຟນເດີ</span>
+                    <div class="space-y-1.5 shrink-0">
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 min-w-0 truncate"><i class="fa-solid fa-folder-tree text-amber-500 shrink-0" aria-hidden="true"></i><span class="truncate">ໂຟນເດີ / ລອບສົ່ງອອກ</span></span>
+                            <button type="button" onclick="openFolderModal('create')" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0">
+                                <i class="fa-solid fa-folder-plus shrink-0" aria-hidden="true"></i><span>ສ້າງໂຟນເດີ</span>
                             </button>
                         </div>
                         <div id="folderCardsRow" class="flex gap-2 overflow-x-auto pb-1 snap-x"></div>
-                        <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                            <div class="min-w-0 flex items-center gap-1.5">
-                                <i class="fa-solid fa-folder-open text-amber-500" aria-hidden="true"></i>
+                        <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                            <div class="min-w-0 flex-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-open text-amber-500 shrink-0" aria-hidden="true"></i>
                                 <span id="folderOpenName" class="text-xs font-bold text-amber-900 truncate">-</span>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button" id="folderRenameBtn" onclick="openFolderModal('rename')" aria-label="ປ່ຽນຊື່ໂຟນເດີ" class="admin-only-control kd-btn kd-btn-secondary kd-btn-icon" title="ປ່ຽນຊື່ໂຟນເດີ"><i class="fa-solid fa-pen text-[#118a3f]" aria-hidden="true"></i></button>
-                                <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" aria-label="ລຶບໂຟນເດີ" class="admin-only-control kd-btn kd-btn-danger kd-btn-icon" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" aria-label="ລຶບໂຟນເດີ" class="admin-only-control kd-btn kd-btn-danger kd-btn-sm" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
                                 <button type="button" onclick="openFolderView('ALL')" class="kd-btn kd-btn-secondary kd-btn-sm"><i class="fa-solid fa-arrow-left text-[#118a3f]" aria-hidden="true"></i><span>ທັງໝົດ</span></button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Stats Filter Bar (54px Stat Cards — Preserved Card Shape via .kd-stat-card) -->
-                    <div class="grid grid-cols-4 gap-1.5 text-center">
-                        <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="kd-stat-card min-h-[54px] p-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-950">
+                    <div class="grid grid-cols-4 gap-1.5 text-center shrink-0">
+                        <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-950">
                             <div id="statTotal" class="text-base sm:text-sm font-bold leading-tight">0</div>
                             <div class="text-[11px] sm:text-[10px] font-semibold">ທັງໝົດ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="kd-stat-card min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
+                        <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
                             <div id="statPassed" class="text-base sm:text-sm font-bold text-emerald-600 leading-tight">0</div>
                             <div class="text-[11px] sm:text-[10px] font-semibold">ຜ່ານ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="kd-stat-card min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
+                        <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
                             <div id="statPending" class="text-base sm:text-sm font-bold text-amber-600 leading-tight">0</div>
                             <div class="text-[11px] sm:text-[10px] font-semibold">ລໍຖ້າ</div>
                         </button>
-                        <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="kd-stat-card min-h-[54px] p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50">
+                        <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50">
                             <div id="statFailed" class="text-base sm:text-sm font-bold text-rose-600 leading-tight">0</div>
                             <div class="text-[11px] sm:text-[10px] font-semibold">ບໍ່ຜ່ານ</div>
                         </button>
                     </div>
 
-                    <!-- Search (350ms Debounced + Spinner + 1-Tap Clear ✕) & Country Filter Box -->
-                    <div class="space-y-1.5">
+                    <!-- Quick % Document Completeness Filter Bar (All / Complete 100% / Incomplete <100%) -->
+                    <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                        <button type="button" id="docFilterBtnALL" onclick="setDocCompletenessFilter('ALL')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-emerald-500 bg-emerald-50 text-emerald-950 text-[11px] font-bold flex items-center justify-center gap-1">
+                            <span>ທຸກເອກະສານ</span>
+                        </button>
+                        <button type="button" id="docFilterBtnCOMPLETE" onclick="setDocCompletenessFilter('COMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຄົບ 100%">
+                            <i class="fa-solid fa-circle-check text-emerald-600 shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">ຄົບ 100% (<span id="statDocComplete">0</span>)</span>
+                        </button>
+                        <button type="button" id="docFilterBtnINCOMPLETE" onclick="setDocCompletenessFilter('INCOMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຍັງບໍ່ຄົບ (<100%)">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500 shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">ຍັງບໍ່ຄົບ (<span id="statDocIncomplete">0</span>)</span>
+                        </button>
+                    </div>
+
+                    <!-- Search (350ms Debounced + Spinner + Contained 1-Tap Clear ✕) & Country Filter Box -->
+                    <div class="space-y-1.5 shrink-0">
                         <div class="flex gap-2 min-w-0">
                             <div class="relative flex-1 min-w-0">
                                 <i id="searchMagnifierIcon" class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
                                 <i id="searchSpinnerIcon" class="hidden fa-solid fa-circle-notch fa-spin text-blue-600 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
-                                <input type="text" id="searchInput" oninput="onSearchInputDebounced(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();runImmediateSearch();}" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-8 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
-                                <button type="button" id="searchClearBtn" onclick="clearSearchInputNow()" aria-label="ລ້າງຄຳຄົ້ນຫາ" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+                                <input type="text" id="searchInput" oninput="onSearchInputDebounced(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();runImmediateSearch();}" placeholder="ຄົ້ນຫາຊື່, ເລກພາສປອດ, ເລກຄິວ..." class="w-full pl-8 pr-9 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                <button type="button" id="searchClearBtn" onclick="clearSearchInputNow()" aria-label="ລ້າງຄຳຄົ້ນຫາ" class="kd-inline-clear-btn hidden absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full text-slate-500 hover:text-white hover:bg-rose-600 flex items-center justify-center">
                                     <i class="fa-solid fa-circle-xmark text-sm" aria-hidden="true"></i>
                                 </button>
                             </div>
-                            <select id="countryFilterSelect" onchange="onFilterDropdownChanged()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-28 sm:w-32 shrink-0 px-2.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none">
+                            <select id="countryFilterSelect" onchange="onFilterDropdownChanged()" title="ກອງຕາມປະເທດປາຍທາງ" class="w-28 sm:w-32 shrink-0 px-2.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white text-slate-700 outline-none truncate">
                                 <option value="ALL">ທຸກປະເທດ</option>
                             </select>
                         </div>
-                        <div id="searchResultSummaryPill" class="hidden text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1 flex items-center justify-between gap-2">
-                            <span id="searchResultSummaryText">ພົບ 0 ຄົນ</span>
-                            <button type="button" onclick="clearSearchInputNow()" class="text-rose-600 hover:underline text-[10.5px] font-bold shrink-0 px-2 py-0.5 bg-white border border-rose-200 rounded-full">ລ້າງຄົ້ນຫາ</button>
+                        <div id="searchResultSummaryPill" class="hidden text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1 flex items-center justify-between gap-2 min-w-0 overflow-hidden">
+                            <span id="searchResultSummaryText" class="min-w-0 flex-1 truncate">ພົບ 0 ຄົນ</span>
+                            <button type="button" onclick="clearSearchInputNow()" class="kd-btn-danger text-[10.5px] font-bold shrink-0 px-2.5 py-0.5 rounded-full">ລ້າງຄົ້ນຫາ</button>
                         </div>
                     </div>
 
                     <!-- Multi-Select Helper Row -->
-                    <div class="flex items-center justify-between gap-2 text-xs px-0.5">
-                        <label class="min-h-[40px] sm:min-h-[30px] inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 select-none">
-                            <input type="checkbox" id="selectAllFilteredCheckbox" onchange="toggleSelectAllFiltered(this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-[#118a3f] focus:ring-emerald-500 cursor-pointer">
-                            <span>ເລືອກທັງໝົດ (<span id="filteredCountLabel">0</span>)</span>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs px-0.5 shrink-0 min-w-0">
+                        <label class="min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 select-none min-w-0">
+                            <input type="checkbox" id="selectAllFilteredCheckbox" onchange="toggleSelectAllFiltered(this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-[#118a3f] focus:ring-emerald-500 cursor-pointer shrink-0">
+                            <span class="truncate">ເລືອກທັງໝົດ (<span id="filteredCountLabel">0</span>)</span>
                         </label>
-                        <div class="flex items-center gap-2">
-                            <span id="selectedCountPill" class="hidden bg-[#118a3f] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">ເລືອກ 0 ຄົນ</span>
-                            <button type="button" id="clearSelectionBtn" onclick="clearRecordSelection()" class="hidden kd-btn kd-btn-danger kd-btn-sm">ຍົກເລີກເລືອກ</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="selectedCountPill" class="hidden bg-[#118a3f] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">ເລືອກ 0 ຄົນ</span>
+                            <button type="button" id="clearSelectionBtn" onclick="clearRecordSelection()" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>ຍົກເລີກເລືອກ</span></button>
                         </div>
                     </div>
 
@@ -1480,9 +1578,9 @@
                         <p class="text-[11px] mt-0.5">ສະແກຣນພາສປອດ ແລ້ວກົດບັນທຶກເພື່ອເລີ່ມຕົ້ນ</p>
                     </div>
 
-                    <!-- Records List (Chunked 25 at a time for 60fps mobile scroll) -->
-                    <div id="recordsGrid" onscroll="onRecordsGridScroll(this)" class="space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1"></div>
-                    <div id="recordsLoadMoreWrap" class="hidden pt-1 text-center">
+                    <!-- Records List (Chunked 25 at a time for 60fps mobile & independent desktop scroll) -->
+                    <div id="recordsGrid" onscroll="onRecordsGridScroll(this)" class="space-y-3 lg:pr-1"></div>
+                    <div id="recordsLoadMoreWrap" class="hidden pt-1 text-center shrink-0">
                         <button type="button" onclick="loadMoreRenderedRecords()" id="recordsLoadMoreBtn" class="kd-btn kd-btn-secondary w-full">
                             ສະແດງເພີ່ມເຕີມ...
                         </button>
@@ -1597,36 +1695,55 @@
         </div>
     </div>
 
-    <!-- MODAL 1: A4 PDF PRINT PREVIEW MODAL -->
-    <div id="printModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 overflow-y-auto p-2 sm:p-4">
-        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
-            <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 no-print">
-                <span class="font-bold text-sm flex items-center gap-1.5 flex-wrap">
-                    <span><i class="fa-solid fa-file-pdf text-rose-400 mr-1.5"></i>ຕົວຢ່າງໃບພິມ A4</span>
-                    <span id="printModalPageCountBadge" class="bg-slate-700 text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">2 ໜ້າ</span>
-                </span>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openCompanySettingsModal()" class="admin-only-control kd-btn kd-btn-secondary kd-btn-sm">
-                        <i class="fa-solid fa-building text-[#118a3f]" aria-hidden="true"></i><span>ໂລໂກ້/ຫົວຟອມ</span>
-                    </button>
-                    <button type="button" id="printDownloadPdfBtn" onclick="downloadCurrentDocPDF(this)" class="kd-btn kd-btn-pdf kd-btn-sm">
-                        <i class="fa-solid fa-download" aria-hidden="true"></i><span>ດາວໂຫຼດ PDF</span>
-                    </button>
-                    <button type="button" id="printExportPptxBtn" onclick="exportCurrentDocToPowerPoint(this)" class="kd-btn kd-btn-pptx kd-btn-sm">
-                        <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span>ສົ່ງອອກ PowerPoint</span>
-                    </button>
-                    <button type="button" onclick="window.print()" class="kd-btn kd-btn-primary kd-btn-sm">
-                        <i class="fa-solid fa-print" aria-hidden="true"></i><span>ສັ່ງພິມ</span>
-                    </button>
-                    <button type="button" onclick="shareRecordWhatsApp()" class="kd-btn kd-btn-excel kd-btn-sm">
-                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span>
-                    </button>
-                    <button type="button" onclick="closePrintModal()" class="kd-btn kd-btn-secondary kd-btn-sm">ປິດ</button>
+    <!-- MODAL 1: A4 PDF PRINT PREVIEW MODAL (Auto-Fit Mobile Scale + Interactive % Zoom + % Document Badge) -->
+    <div id="printModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 overflow-y-auto p-1.5 sm:p-4">
+        <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-1.5 sm:my-2">
+            <!-- Top Compact Action Bar (Never overflows mobile or desktop) -->
+            <div class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 space-y-2 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                        <span class="font-bold text-xs sm:text-sm flex items-center gap-1.5 truncate">
+                            <i class="fa-solid fa-file-pdf text-rose-400 shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">ຕົວຢ່າງໃບພິມ A4</span>
+                        </span>
+                        <span id="printModalPageCountBadge" class="bg-slate-700 text-emerald-300 text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0">2 ໜ້າ</span>
+                        <span id="printModalDocPctBadge" class="bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0">ເອກະສານ 100%</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="openCompanySettingsModal()" class="admin-only-control kd-btn kd-btn-secondary kd-btn-sm">
+                            <i class="fa-solid fa-building text-[#118a3f]" aria-hidden="true"></i><span class="hidden sm:inline">ໂລໂກ້/ຫົວຟອມ</span>
+                        </button>
+                        <button type="button" id="printDownloadPdfBtn" onclick="downloadCurrentDocPDF(this)" class="kd-btn kd-btn-pdf kd-btn-sm">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i><span>ດາວໂຫຼດ PDF</span>
+                        </button>
+                        <button type="button" id="printExportPptxBtn" onclick="exportCurrentDocToPowerPoint(this)" class="kd-btn kd-btn-pptx kd-btn-sm">
+                            <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="hidden sm:inline">PowerPoint</span><span class="sm:hidden">PPTX</span>
+                        </button>
+                        <button type="button" onclick="window.print()" class="kd-btn kd-btn-primary kd-btn-sm">
+                            <i class="fa-solid fa-print" aria-hidden="true"></i><span class="hidden sm:inline">ສັ່ງພິມ</span>
+                        </button>
+                        <button type="button" onclick="shareRecordWhatsApp()" class="kd-btn kd-btn-excel kd-btn-sm">
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="hidden sm:inline">WhatsApp</span>
+                        </button>
+                        <button type="button" onclick="closePrintModal()" class="kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>ປິດ</span></button>
+                    </div>
+                </div>
+                <!-- Interactive % Zoom Control Bar -->
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800 text-xs">
+                    <span class="text-[11px] text-slate-300 truncate"><i class="fa-solid fa-expand text-emerald-400 mr-1" aria-hidden="true"></i>ຍໍ່/ຂະຫຍາຍໜ້າເຈ້ຍ A4:</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="setPdfPreviewZoom('print', 'fit')" id="printZoomFitBtn" class="min-h-[30px] px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">ພໍດີຈໍ (Fit)</button>
+                        <button type="button" onclick="stepPdfPreviewZoom('print', -0.15)" aria-label="ຊູມອອກ" class="min-h-[30px] w-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i></button>
+                        <span id="printZoomPctLabel" class="min-w-[52px] text-center font-mono text-[11px] font-bold bg-slate-800 text-emerald-300 px-2 py-1 rounded-full">100%</span>
+                        <button type="button" onclick="stepPdfPreviewZoom('print', 0.15)" aria-label="ຊູມເຂົ້າ" class="min-h-[30px] w-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i></button>
+                        <button type="button" onclick="setPdfPreviewZoom('print', 1)" class="hidden sm:inline-flex min-h-[30px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold">100%</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-slate-100 overflow-x-auto py-2">
-                <div id="printDocumentArea" class="bg-white text-slate-900 text-xs w-[210mm] max-w-full mx-auto shadow-md">
+            <div id="printScaleViewport" class="kd-pdf-scale-viewport bg-slate-200/80 py-2.5 px-1.5 sm:px-3">
+                <div id="printScaleStage" class="kd-pdf-scale-stage">
+                <div id="printDocumentArea" class="kd-pdf-scale-target bg-white text-slate-900 text-xs w-[794px] shadow-md">
                 <!-- PAGE 1: PROFILE & INTERVIEW FORM -->
                 <div class="a4-page flex flex-col justify-between">
                     <div>
@@ -1849,7 +1966,8 @@
 
                 <!-- PAGE 3+: AUTO MULTI-PAGE FAMILY BOOK CONTAINER (SHOWN ONLY WHEN FAMILY BOOK PAGES EXIST) -->
                 <div id="docFamilyBookPagesContainer"></div>
-            </div>
+                </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2139,17 +2257,32 @@
         </div>
     </div>
 
-    <!-- MODAL 6: SUMMARY ROSTER PDF -->
-    <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 overflow-y-auto p-2 sm:p-4">
-        <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
-            <div class="bg-slate-900 text-white px-4 py-3 flex justify-between items-center gap-2 no-print">
-                <span class="font-bold text-sm">ໃບສະຫຼຸບລາຍຊື່ແຮງງານລວມໝູ່</span>
-                <div class="flex gap-2">
-                    <button type="button" id="rosterDownloadPdfBtn" onclick="downloadRosterPDF(this)" class="kd-btn kd-btn-pdf kd-btn-sm"><i class="fa-solid fa-download" aria-hidden="true"></i><span>ດາວໂຫຼດ PDF</span></button>
-                    <button type="button" onclick="document.getElementById('rosterModal').classList.add('hidden')" class="kd-btn kd-btn-secondary kd-btn-sm">ປິດ</button>
+    <!-- MODAL 6: SUMMARY ROSTER PDF (Auto-Fit Mobile Scale + Interactive % Zoom + % Document Column) -->
+    <div id="rosterModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 overflow-y-auto p-1.5 sm:p-4">
+        <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-1.5 sm:my-2">
+            <div class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 space-y-2 no-print">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="font-bold text-xs sm:text-sm truncate"><i class="fa-solid fa-table-list text-emerald-400 mr-1.5" aria-hidden="true"></i>ໃບສະຫຼຸບລາຍຊື່ແຮງງານລວມໝູ່</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="rosterDownloadPdfBtn" onclick="downloadRosterPDF(this)" class="kd-btn kd-btn-pdf kd-btn-sm"><i class="fa-solid fa-download" aria-hidden="true"></i><span>ດາວໂຫຼດ PDF</span></button>
+                        <button type="button" onclick="window.print()" class="kd-btn kd-btn-primary kd-btn-sm"><i class="fa-solid fa-print" aria-hidden="true"></i><span class="hidden sm:inline">ສັ່ງພິມ</span></button>
+                        <button type="button" onclick="closeRosterModal()" class="kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>ປິດ</span></button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800 text-xs">
+                    <span class="text-[11px] text-slate-300 truncate"><i class="fa-solid fa-expand text-emerald-400 mr-1" aria-hidden="true"></i>ຍໍ່/ຂະຫຍາຍຕາຕະລາງ A4 ລວງນອນ:</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="setPdfPreviewZoom('roster', 'fit')" id="rosterZoomFitBtn" class="min-h-[30px] px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">ພໍດີຈໍ (Fit)</button>
+                        <button type="button" onclick="stepPdfPreviewZoom('roster', -0.15)" aria-label="ຊູມອອກ" class="min-h-[30px] w-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i></button>
+                        <span id="rosterZoomPctLabel" class="min-w-[52px] text-center font-mono text-[11px] font-bold bg-slate-800 text-emerald-300 px-2 py-1 rounded-full">100%</span>
+                        <button type="button" onclick="stepPdfPreviewZoom('roster', 0.15)" aria-label="ຊູມເຂົ້າ" class="min-h-[30px] w-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i></button>
+                        <button type="button" onclick="setPdfPreviewZoom('roster', 1)" class="hidden sm:inline-flex min-h-[30px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold">100%</button>
+                    </div>
                 </div>
             </div>
-            <div id="rosterDocumentArea" class="p-6 bg-white text-slate-900 text-xs">
+            <div id="rosterScaleViewport" class="kd-pdf-scale-viewport bg-slate-200/80 py-2.5 px-1.5 sm:px-3">
+                <div id="rosterScaleStage" class="kd-pdf-scale-stage">
+            <div id="rosterDocumentArea" class="kd-pdf-scale-target p-6 bg-white text-slate-900 text-xs w-[1040px] shadow-md">
                 <div class="flex items-center justify-center gap-3 mb-1">
                     <img id="rosterCompanyLogo" src="" alt="Logo" class="w-14 h-12 object-contain">
                     <h2 id="rosterCompanyTitle" class="font-bold text-base text-center">ບໍລິສັດ ເຄດີ ຈັດຫາງານ ຈຳກັດຜູ້ດຽວ</h2>
@@ -2162,15 +2295,16 @@
                 <table class="w-full border-collapse border border-slate-400 text-[10px]">
                     <thead class="bg-slate-100">
                         <tr>
-                            <th class="border border-slate-400 p-1.5">ຄິວ</th>
-                            <th class="border border-slate-400 p-1.5">ເລກພາສປອດ</th>
-                            <th class="border border-slate-400 p-1.5">ຊື່-ນາມສະກຸນ (EN)</th>
-                            <th class="border border-slate-400 p-1.5">ຊື່-ນາມສະກຸນ (ລາວ)</th>
-                            <th class="border border-slate-400 p-1.5">ເພດ/ອາຍຸ</th>
-                            <th class="border border-slate-400 p-1.5">ເບີໂທ</th>
-                            <th class="border border-slate-400 p-1.5">ທີ່ຢູ່</th>
-                            <th class="border border-slate-400 p-1.5">ຕຳແໜ່ງ/ປະເທດ</th>
-                            <th class="border border-slate-400 p-1.5">ຜົນສຳພາດ</th>
+                            <th class="border border-slate-400 p-1.5 w-[9%]">ຄິວ</th>
+                            <th class="border border-slate-400 p-1.5 w-[9%]">ເລກພາສປອດ</th>
+                            <th class="border border-slate-400 p-1.5 w-[15%]">ຊື່-ນາມສະກຸນ (EN)</th>
+                            <th class="border border-slate-400 p-1.5 w-[13%]">ຊື່-ນາມສະກຸນ (ລາວ)</th>
+                            <th class="border border-slate-400 p-1.5 w-[6%]">ເພດ/ອາຍຸ</th>
+                            <th class="border border-slate-400 p-1.5 w-[10%]">ເບີໂທ</th>
+                            <th class="border border-slate-400 p-1.5 w-[16%]">ທີ່ຢູ່</th>
+                            <th class="border border-slate-400 p-1.5 w-[10%]">ປະເທດ</th>
+                            <th class="border border-slate-400 p-1.5 w-[5%]">ເອກະສານ</th>
+                            <th class="border border-slate-400 p-1.5 w-[7%]">ຜົນສຳພາດ</th>
                         </tr>
                     </thead>
                     <tbody id="rosterTableBody"></tbody>
@@ -2193,6 +2327,8 @@
                     </div>
                 </div>
             </div>
+                </div>
+            </div>
 
             <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 no-print">
                 <div class="max-w-md mx-auto space-y-1.5">
@@ -2209,17 +2345,21 @@
         </div>
     </div>
 
-    <!-- MODAL 7: BACKUP / RESTORE -->
+    <!-- MODAL 7: CLEAN BACKUP & IMPORT MODAL (Focused strictly on 1. Backup .ZIP/.JSON and 2. Import .JSON) -->
     <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-3">
-        <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 shadow-xl">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-sm"><i class="fa-solid fa-database text-[#118a3f] mr-1.5"></i>ສຳຮອງຂໍ້ມູນທັງໝົດ (Backup Sheet + ຮູບທຸກໃບ + ເອກະສານ)</h3>
+        <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3.5 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-2.5">
+                <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-[#118a3f]" aria-hidden="true"></i>
+                    <span>Backup & Import (ສຳຮອງ & ນຳເຂົ້າຂໍ້ມູນ)</span>
+                </h3>
                 <button type="button" onclick="document.getElementById('backupModal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center" aria-label="ປິດ"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2.5">
-                <p class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-file-zipper text-[#118a3f] mr-1"></i>ສຳຮອງຄົບຊຸດລົງເຄື່ອງ (.ZIP — ແຍກໂຟນເດີລາຍຄົນ)</p>
-                <p class="text-[11px] text-slate-600 leading-relaxed">ລວມຕາຕະລາງ <strong>Sheet_KD_database_001_24-12-2026 (.xlsx + .csv)</strong>, ໄຟລ໌ກູ້ຄືນລະບົບ <strong>(.json)</strong>, ໂຄ້ດເວັບ ແລະ <strong>ຮູບພາບ + ເອກະສານແນບທຸກໃບ</strong> ແຍກຕາມໂຟນເດີ <code class="bg-white px-1 rounded">ລະຫັດຄິວ_ຊື່ແຮງງານ/</code></p>
+            <!-- 1. BACKUP -->
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+                <p class="text-xs font-bold text-emerald-950"><i class="fa-solid fa-cloud-arrow-down text-[#118a3f] mr-1" aria-hidden="true"></i>1. ສຳຮອງຂໍ້ມູນລົງເຄື່ອງ (Backup)</p>
+                <p class="text-[11px] text-slate-600 leading-relaxed">ດາວໂຫຼດໄຟລ໌ <strong>.ZIP</strong> ລວມຕາຕະລາງລາຍຊື່ (.xlsx/.csv), ໄຟລ໌ກູ້ຄືນ (.json) ແລະ ຮູບເອກະສານແນບທຸກໃບແຍກຕາມຄົນ ຫຼື ດາວໂຫຼດໄຟລ໌ <strong>.JSON</strong> ກູ້ຄືນໄວ.</p>
                 <button type="button" id="fullZipBackupBtn" onclick="downloadFullLocalBackupZip(this)" class="kd-btn kd-btn-primary w-full">
                     <i class="fa-solid fa-file-zipper" aria-hidden="true"></i>
                     <span>ດາວໂຫຼດ Full Backup ທັງໝົດ (.ZIP)</span>
@@ -2233,15 +2373,16 @@
                         <div id="fullZipProgressBar" class="h-full bg-[#118a3f] transition-all duration-200" style="width:0%"></div>
                     </div>
                 </div>
+                <button type="button" onclick="downloadBackupJSON(this)" class="kd-btn kd-btn-secondary kd-btn-sm w-full">
+                    <i class="fa-solid fa-download text-[#118a3f]" aria-hidden="true"></i><span>ດາວໂຫຼດສະເພາະໄຟລ໌ກູ້ຄືນໄວ (.JSON)</span>
+                </button>
             </div>
 
-            <button type="button" onclick="downloadBackupJSON(this)" class="kd-btn kd-btn-secondary w-full">
-                <i class="fa-solid fa-download text-[#118a3f]" aria-hidden="true"></i><span>ດາວໂຫຼດສະເພາະໄຟລ໌ກູ້ຄືນໄວ (.json)</span>
-            </button>
-            <div class="border-t pt-2 space-y-1.5">
-                <label class="block text-xs font-bold">ນຳເຂົ້າໄຟລ໌ສຳຮອງ (.json) ເພື່ອກູ້ຄືນຂໍ້ມູນ:</label>
-                <label class="kd-pill-label kd-btn kd-btn-secondary kd-btn-sm w-full">
-                    <i class="fa-solid fa-file-import text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກໄຟລ໌ .json ເພື່ອນຳເຂົ້າ</span>
+            <!-- 2. IMPORT -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-file-import text-[#118a3f] mr-1" aria-hidden="true"></i>2. ນຳເຂົ້າຂໍ້ມູນກູ້ຄືນ (Import .JSON)</p>
+                <label class="kd-pill-label kd-btn kd-btn-secondary w-full">
+                    <i class="fa-solid fa-upload text-[#118a3f]" aria-hidden="true"></i><span>ເລືອກໄຟລ໌ .JSON ເພື່ອນຳເຂົ້າຂໍ້ມູນ</span>
                     <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
                 </label>
             </div>
@@ -2302,26 +2443,13 @@
                 </button>
             </div>
 
-            <!-- Direct Database Structure Links (Drive_KD_database_001_24-12-2026 & Sheet_KD_database_001_24-12-2026) -->
+            <!-- Apps Script Code & Subfolder Organizer (Drive links removed per user request: users check Drive directly) -->
             <div class="admin-only-control bg-amber-50/90 border border-amber-300 rounded-xl p-3 space-y-2.5 text-xs">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <p class="font-bold text-amber-950"><i class="fa-solid fa-database text-amber-600 mr-1.5"></i>ບ່ອນເກັບຂໍ້ມູນ Google Drive & Sheets:</p>
+                    <p class="font-bold text-amber-950"><i class="fa-solid fa-code text-amber-600 mr-1.5"></i>ອັບເດດໂຄ້ດ Apps Script & ຈັດໂຟລເດີລາຍຄົນ:</p>
                     <span id="dbVersionBadge" class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">ກຳລັງກວດສອບເວີຊັນ...</span>
                 </div>
-                <div class="bg-white border border-amber-200 rounded-lg p-2 text-[11px] text-slate-700 space-y-1 leading-snug">
-                    <div class="break-all"><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i>ໂຟລເດີຫຼັກໃນ Drive: <strong id="dbFolderNameDisplay" class="text-emerald-800">Drive_KD_database_001_24-12-2026</strong></div>
-                    <div class="break-all"><i class="fa-solid fa-folder-tree text-indigo-600 mr-1"></i>ໂຟລເດີຍ່ອຍແຕ່ລະຄົນ: <strong class="text-indigo-800">PA0551110_NAMFON_SY_AKHASONE</strong> <span class="text-slate-500">(+ ຖັນ WorkerFolderLink)</span></div>
-                    <div class="break-all"><i class="fa-solid fa-table text-green-700 mr-1"></i>ໄຟລ໌ & ແທັບ Google Sheets: <strong id="dbSheetNameDisplay" class="text-green-800">Sheet_KD_database_001_24-12-2026</strong></div>
-                    <div id="dbLegacyWarningText" class="text-[10px] text-amber-700 font-semibold pt-0.5">💡 ກົດປຸ່ມ "1) Copy ໂຄ້ດ v7" ໄປວາງ & Deploy New Version ໃນ Apps Script ແລ້ວກົດປຸ່ມ "2) ຈັດໂຟລເດີຍ່ອຍລາຍຄົນ" ດ້ານລຸ່ມ 1 ຄັ້ງ ເພື່ອຍ້າຍຮູບເກົ່າທັງ 400+ ຮູບເຂົ້າໂຟລເດີຂອງແຕ່ລະຄົນອັດຕະໂນມັດ.</div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <a id="db01FolderLinkBtn" href="https://drive.google.com/drive/search?q=Drive_KD_database_001_24-12-2026" target="_blank" rel="noopener" class="kd-btn kd-btn-primary kd-btn-sm w-full text-center">
-                        <i class="fa-brands fa-google-drive shrink-0" aria-hidden="true"></i><span class="truncate">ເປີດ Drive ຖານຂໍ້ມູນແມ່</span>
-                    </a>
-                    <a id="db1SheetLinkBtn" href="https://drive.google.com/drive/search?q=type:spreadsheet" target="_blank" rel="noopener" class="kd-btn kd-btn-excel kd-btn-sm w-full text-center">
-                        <i class="fa-solid fa-table shrink-0" aria-hidden="true"></i><span class="truncate">ເປີດ Google Sheets ແມ່</span>
-                    </a>
-                </div>
+                <div id="dbLegacyWarningText" class="text-[11px] text-amber-800 leading-snug">💡 ຮູບເອກະສານທັງໝົດຖືກແຍກເກັບຕາມໂຟລເດີຊື່ແຮງງານ (<strong id="dbFolderNameDisplay">Drive_KD_database_001_24-12-2026</strong> / <strong id="dbSheetNameDisplay">Sheet_KD_database_001_24-12-2026</strong>).</div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="copyGoogleAppsScriptCode()" class="flex-1 kd-btn kd-btn-secondary kd-btn-sm">
                         <i class="fa-solid fa-copy text-[#118a3f]" aria-hidden="true"></i><span>1) Copy ໂຄ້ດ v8 (Full Size)</span>
@@ -2561,8 +2689,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.6.0';
-        const KD_APP_BUILD = 260;
+        const KD_APP_VERSION = '2.7.0';
+        const KD_APP_BUILD = 270;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -7152,6 +7280,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 ctx.stroke();
             };
             canvas.onmouseup = canvas.onmouseleave = canvas.ontouchend = () => {
+                if (drawing && typeof updateLiveFormDocCompletenessUI === 'function') updateLiveFormDocCompletenessUI();
                 drawing = false;
             };
         }
@@ -7162,6 +7291,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             if (canvas) {
                 canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
                 sigDirtyState[key] = false;
+                if (typeof updateLiveFormDocCompletenessUI === 'function') updateLiveFormDocCompletenessUI();
             }
         }
 
@@ -7182,6 +7312,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             img.onload = () => {
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
                 sigDirtyState[key] = true;
+                if (typeof updateLiveFormDocCompletenessUI === 'function') updateLiveFormDocCompletenessUI();
             };
             img.src = dataUrl;
         }
@@ -7720,6 +7851,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             loadSignatureImageToCanvas('interviewer', rec.interviewerSig || '');
 
             calculateAgeAndValidity();
+            if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
             if (typeof setAllFormSectionsExpanded === 'function') setAllFormSectionsExpanded(true);
             switchMobileTab('scan');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7868,6 +8000,293 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         // ==========================================
+        // % DOCUMENT COMPLETENESS ENGINE (5 OFFICIAL CRITERIA = 100%)
+        // 1. ຂໍ້ມູນພາສປອດ (Passport No + EN Name + Passport Image) = 20%
+        // 2. ຂໍ້ມູນໃບຕາດິນ (Land Title Image) = 20%
+        // 3. ປຶ້ມສຳມະໂນຄົວ >= 2 ໜ້າຂຶ້ນໄປ (ໜ້າຫຼັກ + ໜ້າແຮງງານ) = 20%
+        // 4. ຮູບໜ້າ Facebook (Facebook Image) = 20%
+        // 5. ຮູບຖ່າຍແຮງງານ / ຮູບມື້ສຳພາດ (Worker Photo or Interview Day Photo) = 20%
+        // ==========================================
+        let currentDocCompletenessFilter = 'ALL'; // 'ALL' | 'COMPLETE' | 'INCOMPLETE'
+
+        function getFamilyBookImagesCount(rec) {
+            if (!rec) return 0;
+            if (Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length > 0) {
+                return rec.familyBookImgs.filter(x => typeof x === 'string' && x.trim().length > 0).length;
+            }
+            if (typeof rec.familyBookImg === 'string' && rec.familyBookImg.trim().length > 0) {
+                return 1;
+            }
+            return 0;
+        }
+
+        function computeWorkerDocCompleteness(rec) {
+            const r = rec || {};
+            const hasPassNo = String(r.passportNo || '').trim().length >= 4;
+            const hasNameEn = (String(r.givenNames || '').trim().length > 0) || (String(r.surname || '').trim().length > 0);
+            const hasPassImg = String(r.passportImg || '').trim().length > 0;
+            const okPassport = !!(hasPassNo && hasNameEn && hasPassImg);
+
+            const okLand = String(r.landTitleImg || '').trim().length > 0;
+
+            const fbPages = getFamilyBookImagesCount(r);
+            const okFamily = fbPages >= 2;
+
+            const okFacebook = String(r.facebookImg || '').trim().length > 0;
+
+            const hasWorkerPic = String(r.workerPhoto || '').trim().length > 0;
+            const hasInterviewPic = String(r.interviewDayImg || '').trim().length > 0;
+            const okWorkerInterview = !!(hasWorkerPic || hasInterviewPic);
+
+            const items = [
+                {
+                    key: 'passport',
+                    label: '1. ຂໍ້ມູນ & ຮູບພາສປອດ',
+                    shortLabel: 'ພາສປອດ',
+                    ok: okPassport,
+                    detail: okPassport ? 'ຄົບ' : (!hasPassImg ? 'ຂາດຮູບພາສປອດ' : 'ຂາດເລກ/ຊື່ພາສປອດ'),
+                    targetId: !hasPassImg ? 'tabScanSection' : 'passportNo',
+                    secNum: !hasPassImg ? 1 : 2
+                },
+                {
+                    key: 'land',
+                    label: '2. ຮູບໃບຕາດິນ',
+                    shortLabel: 'ໃບຕາດິນ',
+                    ok: okLand,
+                    detail: okLand ? 'ຄົບ' : 'ຂາດຮູບໃບຕາດິນ',
+                    targetId: 'docSlotLandTitle',
+                    secNum: 4
+                },
+                {
+                    key: 'family',
+                    label: '3. ປຶ້ມສຳມະໂນຄົວ (≥2 ໜ້າ)',
+                    shortLabel: fbPages === 1 ? 'ສຳມະໂນຄົວ (ມີ 1/2 ໜ້າ)' : 'ສຳມະໂນຄົວ (≥2 ໜ້າ)',
+                    ok: okFamily,
+                    detail: okFamily ? `ຄົບ (${fbPages} ໜ້າ)` : (fbPages === 1 ? 'ມີແຕ່ 1 ໜ້າ (ຕ້ອງ ≥2 ໜ້າ)' : 'ຂາດສຳມະໂນຄົວ ≥2 ໜ້າ'),
+                    targetId: 'docSlotFamilyBook',
+                    secNum: 4
+                },
+                {
+                    key: 'facebook',
+                    label: '4. ຮູບ Facebook',
+                    shortLabel: 'ຮູບ Facebook',
+                    ok: okFacebook,
+                    detail: okFacebook ? 'ຄົບ' : 'ຂາດຮູບ Facebook',
+                    targetId: 'docSlotFacebook',
+                    secNum: 4
+                },
+                {
+                    key: 'workerInterview',
+                    label: '5. ຮູບແຮງງານ / ມື້ສຳພາດ',
+                    shortLabel: 'ຮູບແຮງງານ/ມື້ສຳພາດ',
+                    ok: okWorkerInterview,
+                    detail: okWorkerInterview ? (hasWorkerPic && hasInterviewPic ? 'ຄົບທັງ 3x4 & ມື້ສຳພາດ' : 'ຄົບ') : 'ຂາດຮູບແຮງງານ/ມື້ສຳພາດ',
+                    targetId: !hasWorkerPic ? 'workerPhotoPlaceholder' : 'docSlotInterviewDay',
+                    secNum: !hasWorkerPic ? 3 : 4
+                }
+            ];
+
+            const doneCount = items.filter(x => x.ok).length;
+            const totalCount = items.length; // 5
+            const pct = Math.round((doneCount / totalCount) * 100);
+            const missing = items.filter(x => !x.ok);
+            const hasBothPhotos = hasWorkerPic && hasInterviewPic;
+            const hasSig = !!(String(r.workerSig || '').trim() || String(r.interviewerSig || '').trim());
+
+            return {
+                pct,
+                doneCount,
+                totalCount,
+                isComplete: doneCount === totalCount,
+                fbPages,
+                items,
+                missing,
+                hasBothPhotos,
+                hasSig
+            };
+        }
+
+        function computeFolderDocSummary(list) {
+            const arr = Array.isArray(list) ? list : [];
+            if (arr.length === 0) {
+                return { avgPct: 0, completeCount: 0, incompleteCount: 0, total: 0 };
+            }
+            let sumPct = 0;
+            let completeCount = 0;
+            for (const r of arr) {
+                const st = computeWorkerDocCompleteness(r);
+                sumPct += st.pct;
+                if (st.isComplete) completeCount++;
+            }
+            return {
+                avgPct: Math.round(sumPct / arr.length),
+                completeCount,
+                incompleteCount: arr.length - completeCount,
+                total: arr.length
+            };
+        }
+
+        function getDocPctVisualClasses(pct) {
+            if (pct >= 100) {
+                return {
+                    pill: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+                    bar: 'bg-[#118a3f]',
+                    card: 'bg-emerald-50/80 border-emerald-300',
+                    icon: 'fa-circle-check text-emerald-600'
+                };
+            }
+            if (pct >= 60) {
+                return {
+                    pill: 'bg-amber-100 text-amber-900 border border-amber-300',
+                    bar: 'bg-amber-500',
+                    card: 'bg-amber-50/70 border-amber-300',
+                    icon: 'fa-clock text-amber-600'
+                };
+            }
+            return {
+                pill: 'bg-rose-100 text-rose-900 border border-rose-300',
+                bar: 'bg-rose-500',
+                card: 'bg-rose-50/60 border-rose-200',
+                icon: 'fa-triangle-exclamation text-rose-600'
+            };
+        }
+
+        function collectLiveFormDocSnapshot() {
+            return {
+                passportNo: (document.getElementById('passportNo')?.value || '').trim(),
+                givenNames: (document.getElementById('givenNames')?.value || '').trim(),
+                surname: (document.getElementById('surname')?.value || '').trim(),
+                passportImg: currentPassportImg || '',
+                workerPhoto: currentWorkerPhoto || '',
+                interviewDayImg: currentInterviewDayImg || '',
+                familyBookImgs: Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs : (currentFamilyBookImg ? [currentFamilyBookImg] : []),
+                familyBookImg: currentFamilyBookImg || '',
+                landTitleImg: currentLandTitleImg || '',
+                facebookImg: currentFacebookImg || '',
+                workerSig: sigDirtyState?.worker ? '1' : '',
+                interviewerSig: sigDirtyState?.interviewer ? '1' : ''
+            };
+        }
+
+        function jumpToMissingDocSlot(targetId, secNum) {
+            if (window.innerWidth < 1024 && typeof switchMobileTab === 'function') {
+                switchMobileTab('scan');
+            }
+            if (secNum) {
+                const sec = document.querySelector(`#tabScanSection section[data-form-sec="${secNum}"]`);
+                if (sec) {
+                    const hdr = sec.querySelector('.kd-sec-header');
+                    const body = sec.querySelector('.kd-sec-body');
+                    if (body && body.classList.contains('hidden')) {
+                        expandSectionSmooth(hdr, body, true);
+                    }
+                }
+            }
+            setTimeout(() => {
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) {
+                        setTimeout(() => el.focus({ preventScroll: true }), 220);
+                    } else {
+                        el.classList.add('ring-2', 'ring-amber-400');
+                        setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400'), 1800);
+                    }
+                }
+            }, 70);
+        }
+
+        function openRecordAndJumpToMissingDoc(recordId) {
+            const rec = (savedRecords || []).find(r => r.id === recordId);
+            if (!rec) return;
+            const st = computeWorkerDocCompleteness(rec);
+            editRecord(recordId);
+            if (st.missing.length > 0) {
+                const firstMiss = st.missing[0];
+                setTimeout(() => jumpToMissingDocSlot(firstMiss.targetId, firstMiss.secNum), 260);
+                showToast(`📄 ${rec.givenNames || ''} ເອກະສານຄົບ ${st.pct}% — ຍັງຂາດ: ${st.missing.map(m => m.shortLabel).join(', ')}`, 'warning');
+            } else {
+                showToast(`✅ ${rec.givenNames || ''} ເອກະສານຄົບ 100% ທັງ 5 ລາຍການແລ້ວ!`, 'success');
+            }
+        }
+
+        function toggleFormMissingDocsDrawer() {
+            const snap = collectLiveFormDocSnapshot();
+            const st = computeWorkerDocCompleteness(snap);
+            if (st.missing.length > 0) {
+                jumpToMissingDocSlot(st.missing[0].targetId, st.missing[0].secNum);
+            } else {
+                showToast('✅ ເອກະສານຄົບ 100% ທັງ 5 ລາຍການແລ້ວ!', 'success');
+            }
+        }
+
+        function updateLiveFormDocCompletenessUI() {
+            const card = document.getElementById('formDocCompletenessCard');
+            const badge = document.getElementById('formDocPctBadge');
+            const bar = document.getElementById('formDocPctBar');
+            const hint = document.getElementById('formDocMissingHint');
+            const bonus = document.getElementById('formDocBonusPills');
+            const preNotice = document.getElementById('preSaveDocNotice');
+            if (!badge || !bar || !hint) return;
+
+            const st = computeWorkerDocCompleteness(collectLiveFormDocSnapshot());
+            const vis = getDocPctVisualClasses(st.pct);
+
+            if (card) {
+                card.className = `border rounded-xl px-3 py-2 space-y-1.5 transition-colors ${vis.card}`;
+            }
+            badge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${vis.pill}`;
+            badge.textContent = `${st.pct}% (${st.doneCount}/${st.totalCount})`;
+            bar.className = `h-full transition-all duration-300 rounded-full ${vis.bar}`;
+            bar.style.width = `${st.pct}%`;
+
+            if (bonus) {
+                const tags = [];
+                if (st.fbPages >= 2) tags.push(`<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ສຳມະໂນ ${st.fbPages} ໜ້າ ✓</span>`);
+                else if (st.fbPages === 1) tags.push(`<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">ສຳມະໂນ 1/2 ໜ້າ ⚠️</span>`);
+                if (st.hasSig) tags.push(`<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">+ລາຍເຊັນ</span>`);
+                bonus.innerHTML = tags.join('');
+            }
+
+            hint.innerHTML = st.items.map(item => {
+                if (item.ok) {
+                    return `<span class="inline-flex items-center gap-1 text-[10.5px] font-bold bg-white text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check text-emerald-600" aria-hidden="true"></i>${kdEsc(item.shortLabel)}</span>`;
+                }
+                return `<button type="button" onclick="jumpToMissingDocSlot('${item.targetId}', ${item.secNum})" class="inline-flex items-center gap-1 text-[10.5px] font-bold bg-white hover:bg-amber-50 text-rose-700 border border-rose-300 px-2 py-0.5 rounded-full cursor-pointer" title="ກົດເພື່ອເລື່ອນໄປເພີ່ມ ${kdEsc(item.label)}"><i class="fa-solid fa-circle-plus text-rose-500" aria-hidden="true"></i>ຂາດ: ${kdEsc(item.shortLabel)}</button>`;
+            }).join('');
+
+            if (preNotice) {
+                const hasStarted = st.doneCount > 0 || !!(document.getElementById('passportNo')?.value || '').trim();
+                if (!hasStarted) {
+                    preNotice.classList.add('hidden');
+                } else if (st.isComplete) {
+                    preNotice.className = 'rounded-2xl px-3.5 py-2 text-xs border bg-emerald-50 border-emerald-300 text-emerald-950 font-bold flex flex-wrap items-center justify-between gap-2';
+                    preNotice.innerHTML = `<span><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5" aria-hidden="true"></i>ເອກະສານຄົບຖ້ວນ 100% (ຄົບທັງ 5 ລາຍການຫຼັກ) — ພ້ອມບັນທຶກ & ສົ່ງອອກ PDF!</span>`;
+                } else {
+                    preNotice.className = 'rounded-2xl px-3.5 py-2 text-xs border bg-amber-50 border-amber-300 text-amber-950 font-semibold flex flex-wrap items-center justify-between gap-2';
+                    preNotice.innerHTML = `<span class="min-w-0 flex-1"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1.5" aria-hidden="true"></i>ເອກະສານປັດຈຸບັນຄົບ <strong>${st.pct}% (${st.doneCount}/5)</strong> — ຍັງຂາດ: ${st.missing.map(m => kdEsc(m.shortLabel)).join(', ')} (ຍັງສາມາດກົດບັນທຶກກ່ອນໄດ້)</span>`;
+                }
+            }
+        }
+
+        function setDocCompletenessFilter(mode) {
+            currentDocCompletenessFilter = mode || 'ALL';
+            ['ALL', 'COMPLETE', 'INCOMPLETE'].forEach(k => {
+                const btn = document.getElementById('docFilterBtn' + k);
+                if (!btn) return;
+                if (k === currentDocCompletenessFilter) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                    btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+                } else {
+                    btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                    btn.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+                }
+            });
+            currentRenderedLimit = RECORDS_PAGE_CHUNK;
+            renderRecordsList({ preserveFiltersDOM: true });
+        }
+
+        // ==========================================
         // RECORDS LIST, FILTER & STATS
         // ==========================================
         function setStatusFilter(filter) {
@@ -7893,6 +8312,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const passed = scoped.filter(r => (r.interviewStatus || '').includes('PASSED')).length;
             const pending = scoped.filter(r => (r.interviewStatus || '').includes('PENDING')).length;
             const failed = scoped.filter(r => (r.interviewStatus || '').includes('FAILED')).length;
+            const docSum = computeFolderDocSummary(scoped);
 
             const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
             setText('desktopRecordsBadge', total);
@@ -7901,6 +8321,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             setText('statPassed', passed);
             setText('statPending', pending);
             setText('statFailed', failed);
+            setText('statDocComplete', docSum.completeCount);
+            setText('statDocIncomplete', docSum.incompleteCount);
         }
 
         function getFilteredRecords() {
@@ -7909,6 +8331,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             return getFolderScopedRecords().filter(r => {
                 if (currentStatusFilter !== 'ALL' && !(r.interviewStatus || '').includes(currentStatusFilter)) return false;
                 if (countryFilter !== 'ALL' && (r.destinationCountry || '') !== countryFilter) return false;
+                if (currentDocCompletenessFilter === 'COMPLETE' && !computeWorkerDocCompleteness(r).isComplete) return false;
+                if (currentDocCompletenessFilter === 'INCOMPLETE' && computeWorkerDocCompleteness(r).isComplete) return false;
                 if (!query) return true;
                 const hay = `${r.queueNo} ${r.passportNo} ${r.givenNames} ${r.surname} ${r.laoFullname} ${r.phone} ${r.destinationCountry}`.toLowerCase();
                 return hay.includes(query);
@@ -8093,11 +8517,14 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         function folderStats(list) {
+            const docSum = computeFolderDocSummary(list);
             return {
                 total: list.length,
                 passed: list.filter(r => (r.interviewStatus || '').includes('PASSED')).length,
                 pending: list.filter(r => (r.interviewStatus || '').includes('PENDING')).length,
-                failed: list.filter(r => (r.interviewStatus || '').includes('FAILED')).length
+                failed: list.filter(r => (r.interviewStatus || '').includes('FAILED')).length,
+                avgPct: docSum.avgPct,
+                completeCount: docSum.completeCount
             };
         }
 
@@ -8108,29 +8535,47 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             if (currentFolderView !== 'ALL' && currentFolderView !== '__NONE__' && !folders.some(f => f.name === currentFolderView)) {
                 currentFolderView = 'ALL';
             }
-            const unassigned = savedRecords.filter(r => !(r.folderName || '').trim()).length;
-            const pill = (key, label, icon, count, extra, active) => `
+            const unassignedList = savedRecords.filter(r => !(r.folderName || '').trim());
+            const buildFolderDocBarHtml = (list) => {
+                const ds = computeFolderDocSummary(list);
+                const vis = getDocPctVisualClasses(ds.avgPct);
+                return `
+                    <div class="mt-1.5 space-y-1">
+                        <div class="flex items-center justify-between gap-1 text-[10px] font-bold">
+                            <span class="px-1.5 py-0.2 rounded-full ${vis.pill}">ເອກະສານ ${ds.avgPct}%</span>
+                            <span class="text-slate-500">ຄົບ ${ds.completeCount}/${ds.total}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${vis.bar} rounded-full transition-all" style="width:${ds.avgPct}%"></div>
+                        </div>
+                    </div>`;
+            };
+            const pill = (key, label, icon, count, docHtml, extra, active) => `
                 <button type="button" data-f="${kdEsc(key)}" onclick="openFolderView(this.dataset.f)" title="${kdEsc(label)}"
-                    class="kd-folder-card snap-start shrink-0 min-h-[60px] min-w-[144px] max-w-[205px] text-left rounded-2xl border px-3 py-2.5 ${active ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-300 shadow-xs' : 'border-slate-200 bg-white hover:bg-amber-50/50'}">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <i class="fa-solid ${icon} ${active ? 'text-amber-500' : 'text-slate-400'} shrink-0" aria-hidden="true"></i>
-                        <span class="text-xs font-bold text-slate-800 truncate">${kdEsc(label)}</span>
+                    class="kd-folder-card snap-start shrink-0 min-h-[76px] min-w-[162px] max-w-[215px] text-left rounded-2xl border px-3 py-2.5 ${active ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-300 shadow-xs' : 'border-slate-200 bg-white hover:bg-amber-50/50'}">
+                    <div class="flex items-center justify-between gap-1.5 min-w-0">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            <i class="fa-solid ${icon} ${active ? 'text-amber-500' : 'text-slate-400'} shrink-0" aria-hidden="true"></i>
+                            <span class="text-xs font-bold text-slate-800 truncate">${kdEsc(label)}</span>
+                        </div>
+                        <span class="text-[10.5px] font-extrabold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-full shrink-0">${count} ຄົນ</span>
                     </div>
-                    <div class="text-xs sm:text-[11px] font-bold text-slate-600 mt-0.5">${count} ຄົນ</div>
+                    ${docHtml}
                     ${extra}
                 </button>`;
-            let html = pill('ALL', 'ທັງໝົດ', 'fa-layer-group', savedRecords.length, '', currentFolderView === 'ALL');
-            html += pill('__NONE__', 'ຍັງບໍ່ຈັດໂຟນເດີ', 'fa-inbox', unassigned, '', currentFolderView === '__NONE__');
+            let html = pill('ALL', 'ທັງໝົດ', 'fa-layer-group', savedRecords.length, buildFolderDocBarHtml(savedRecords), '', currentFolderView === 'ALL');
+            html += pill('__NONE__', 'ຍັງບໍ່ຈັດໂຟນເດີ', 'fa-inbox', unassignedList.length, buildFolderDocBarHtml(unassignedList), '', currentFolderView === '__NONE__');
             folders.forEach(f => {
-                const st = folderStats(savedRecords.filter(r => (r.folderName || '').trim() === f.name));
+                const fMembers = savedRecords.filter(r => (r.folderName || '').trim() === f.name);
+                const st = folderStats(fMembers);
                 const extra = `
-                    <div class="flex items-center gap-1 mt-1 text-[10px] font-bold">
-                        <span class="text-emerald-700 bg-emerald-50 px-1 rounded">ຜ່ານ ${st.passed}</span>
-                        <span class="text-amber-700 bg-amber-100/70 px-1 rounded">ລໍ ${st.pending}</span>
-                        <span class="text-rose-700 bg-rose-50 px-1 rounded">ບໍ່ ${st.failed}</span>
+                    <div class="flex items-center gap-1 mt-1.5 text-[9.5px] font-bold flex-wrap">
+                        <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">ຜ່ານ ${st.passed}</span>
+                        <span class="text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded">ລໍ ${st.pending}</span>
+                        <span class="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">ບໍ່ ${st.failed}</span>
                     </div>
-                    <div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${f.createdAt ? formatDateDDMMYYYY(new Date(f.createdAt)) : '-'}</div>`;
-                html += pill(f.name, f.name, currentFolderView === f.name ? 'fa-folder-open' : 'fa-folder', st.total, extra, currentFolderView === f.name);
+                    <div class="text-[9.5px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${f.createdAt ? formatDateDDMMYYYY(new Date(f.createdAt)) : '-'}</div>`;
+                html += pill(f.name, f.name, currentFolderView === f.name ? 'fa-folder-open' : 'fa-folder', st.total, buildFolderDocBarHtml(fMembers), extra, currentFolderView === f.name);
             });
             row.innerHTML = html;
 
@@ -8138,7 +8583,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const nameEl = document.getElementById('folderOpenName');
             const isReal = currentFolderView !== 'ALL' && currentFolderView !== '__NONE__';
             if (bar) bar.classList.toggle('hidden', currentFolderView === 'ALL');
-            if (nameEl) nameEl.textContent = currentFolderView === '__NONE__' ? 'ຍັງບໍ່ຈັດໂຟນເດີ' : currentFolderView;
+            if (nameEl) {
+                const scopedNow = getFolderScopedRecords();
+                const dsNow = computeFolderDocSummary(scopedNow);
+                const baseTitle = currentFolderView === '__NONE__' ? 'ຍັງບໍ່ຈັດໂຟນເດີ' : currentFolderView;
+                nameEl.textContent = `${baseTitle} • ເອກະສານສະເລ່ຍ ${dsNow.avgPct}% (ຄົບ 100%: ${dsNow.completeCount}/${dsNow.total} ຄົນ)`;
+            }
             ['folderRenameBtn', 'folderDeleteBtn'].forEach(id => {
                 const b = document.getElementById(id);
                 if (b) b.style.display = (isReal && isCurrentUserAdmin()) ? '' : 'none';
@@ -8401,54 +8851,75 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const enHighlight = kdHighlightMatch(fullEn, query);
             const laoHighlight = kdHighlightMatch(r.laoFullname || '-', query);
             const passHighlight = kdHighlightMatch(r.passportNo || '-', query);
-            const driveBtnDesktop = (isAdmin && r.workerFolderUrl)
-                ? `<a href="${kdEsc(r.workerFolderUrl)}" target="_blank" rel="noopener" class="hidden sm:inline-flex kd-btn kd-btn-secondary kd-btn-sm" title="ເປີດໂຟລເດີ Google Drive ຂອງແຮງງານຄົນນີ້"><i class="fa-brands fa-google-drive text-[#118a3f] text-xs" aria-hidden="true"></i><span>Drive</span></a>`
-                : '';
-            const driveBtnMobile = (isAdmin && r.workerFolderUrl)
-                ? `<a href="${kdEsc(r.workerFolderUrl)}" target="_blank" rel="noopener" aria-label="ເປີດໂຟລເດີ Google Drive" class="sm:hidden kd-btn kd-btn-secondary kd-btn-icon shrink-0" title="ເປີດໂຟລເດີ Google Drive ຂອງຄົນນີ້"><i class="fa-brands fa-google-drive text-[#118a3f]" aria-hidden="true"></i></a>`
-                : '';
+
+            // 5-Item % Document Completeness for this Worker ID Card
+            const docSt = computeWorkerDocCompleteness(r);
+            const docVis = getDocPctVisualClasses(docSt.pct);
+            const docTooltip = docSt.isComplete
+                ? `ເອກະສານຄົບ 100% (5/5): ພາສປອດ ✓, ໃບຕາດິນ ✓, ສຳມະໂນຄົວ ${docSt.fbPages} ໜ້າ ✓, Facebook ✓, ຮູບສຳພາດ ✓`
+                : `ເອກະສານຄົບ ${docSt.pct}% (${docSt.doneCount}/5) • ຍັງຂາດ: ${docSt.missing.map(m => m.shortLabel).join(', ')} (ກົດເພື່ອເພີ່ມທັນທີ)`;
+
+            const miniCriteriaHtml = docSt.items.map(it => {
+                const cls = it.ok
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+                const ic = it.ok ? 'fa-check text-emerald-600' : 'fa-xmark text-rose-500';
+                return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border text-[9.5px] font-bold ${cls}" title="${kdEsc(it.label + ': ' + it.detail)}"><i class="fa-solid ${ic}" aria-hidden="true"></i>${kdEsc(it.shortLabel)}</span>`;
+            }).join('');
 
             return `
-                <div data-rec-card-id="${kdEsc(r.id)}" class="kd-record-card border ${isSel ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-300' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 hover:bg-white transition space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <label class="min-w-[42px] min-h-[42px] sm:min-w-0 sm:min-h-0 -ml-1.5 sm:ml-0 flex items-center justify-center cursor-pointer shrink-0" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ">
+                <div data-rec-card-id="${kdEsc(r.id)}" class="kd-record-card border ${isSel ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-300' : 'border-slate-200 bg-slate-50/70'} rounded-2xl p-3 hover:bg-white transition space-y-2 min-w-0 overflow-hidden">
+                    <div class="flex items-start justify-between gap-2 min-w-0">
+                        <div class="flex items-start gap-2 min-w-0 flex-1">
+                            <label class="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 -ml-1.5 sm:ml-0 sm:mt-1 flex items-center justify-center cursor-pointer shrink-0" title="ເລືອກຄົນນີ້ເພື່ອສົ່ງອອກແຍກ">
                                 <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-[#118a3f] focus:ring-emerald-500 cursor-pointer">
                             </label>
                             <div class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/80">
                                 ${r.workerPhoto ? `<img src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 'w240'))}" data-full-src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 's0'))}" alt="${kdEsc(r.givenNames || 'Worker')}" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.dataset.fullSrc || this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ Full Size" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[28px] sm:min-h-[24px] bg-emerald-50 hover:bg-emerald-100 text-[#0d6e32] border border-emerald-300 text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer shrink-0 inline-flex items-center gap-1" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ"><span>${qHighlight}</span><i class="fa-solid fa-pen text-[8px] opacity-80" aria-hidden="true"></i></button>
-                                    <span class="font-bold text-xs text-slate-900 truncate max-w-full">${enHighlight}</span>
-                                    ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-heart mr-0.5" aria-hidden="true"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
+                                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                                    <button type="button" onclick="openEditQueueModal('${r.id}')" class="min-h-[26px] sm:min-h-[23px] bg-emerald-50 hover:bg-emerald-100 text-[#0d6e32] border border-emerald-300 text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer shrink-0 inline-flex items-center gap-1" title="ກົດເພື່ອແກ້ໄຂ ຫຼື ຍ້າຍຄິວ"><span>${qHighlight}</span><i class="fa-solid fa-pen text-[8px] opacity-80" aria-hidden="true"></i></button>
+                                    <span class="font-bold text-xs text-slate-900 truncate max-w-full" title="${kdEsc(fullEn)}">${enHighlight}</span>
+                                    ${(r.coupleType || '').includes('Couple') ? `<span class="bg-pink-100 text-pink-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0"><i class="fa-solid fa-heart mr-0.5" aria-hidden="true"></i>ຄູ່ຜົວ-ເມຍ</span>` : ''}
                                 </div>
-                                <p class="text-xs sm:text-[11px] text-slate-600 truncate mt-0.5">${laoHighlight} | <strong class="text-slate-800">${passHighlight}</strong> | ເສື້ອ: <strong>${kdEsc(r.shirtSize || 'M')}</strong></p>
+                                <p class="text-xs sm:text-[11px] text-slate-600 truncate mt-0.5" title="${kdEsc((r.laoFullname || '-') + ' | ' + (r.passportNo || '-'))}">${laoHighlight} | <strong class="text-slate-800">${passHighlight}</strong> | ເສື້ອ: <strong>${kdEsc(r.shirtSize || 'M')}</strong></p>
                                 <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[10px] font-semibold">
                                     <span class="kd-card-cloud-slot">${buildCardCloudStatusHtml(r, pendingIdSet)}</span>
-                                    ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full max-w-[150px] truncate"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
-                                    ${((Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length > 0) || r.familyBookImg) ? `<span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-book mr-0.5" aria-hidden="true"></i>ສຳມະໂນ ${Array.isArray(r.familyBookImgs) && r.familyBookImgs.filter(Boolean).length ? r.familyBookImgs.filter(Boolean).length : 1} ໜ້າ</span>` : ''}
+                                    ${(r.folderName || '').trim() ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full max-w-[140px] truncate" title="${kdEsc(r.folderName)}"><i class="fa-solid fa-folder mr-0.5" aria-hidden="true"></i>${kdEsc(r.folderName)}</span>` : `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full"><i class="fa-solid fa-inbox mr-0.5" aria-hidden="true"></i>ຍັງບໍ່ຈັດໂຟນເດີ</span>`}
                                     <span class="text-slate-500"><i class="fa-regular fa-calendar mr-0.5" aria-hidden="true"></i>${formatDateDDMMYYYY(r.interviewDate || r.createdDate || (r.timestamp ? new Date(r.timestamp) : ''))}</span>
                                 </div>
                             </div>
                         </div>
-                        <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badgeClass}">${statusShort}</span>
-                    </div>
-                    <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-[11px]">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <span class="text-slate-600 font-medium truncate"><i class="fa-solid fa-earth-asia text-slate-400 mr-1 sm:hidden" aria-hidden="true"></i>${kdEsc(r.destinationCountry || '-')}</span>
-                            <div class="flex items-center gap-2 shrink-0 sm:hidden">
-                                ${driveBtnMobile}
-                                ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="kd-btn kd-btn-danger kd-btn-icon shrink-0" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
-                            </div>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${statusShort}</span>
+                            <button type="button" onclick="openRecordAndJumpToMissingDoc('${r.id}')" title="${kdEsc(docTooltip)}" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer ${docVis.pill}">
+                                <i class="fa-solid ${docVis.icon} text-[10px]" aria-hidden="true"></i>
+                                <span>${docSt.pct}% (${docSt.doneCount}/5)</span>
+                            </button>
                         </div>
-                        <div class="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-                            ${driveBtnDesktop}
-                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="kd-btn kd-btn-secondary kd-btn-sm w-full sm:w-auto" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[#118a3f] text-[11px]" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
-                            <button type="button" onclick="viewRecordPDF('${r.id}')" class="kd-btn kd-btn-pdf kd-btn-sm w-full sm:w-auto"><i class="fa-solid fa-file-pdf text-[11px]" aria-hidden="true"></i><span>PDF</span></button>
-                            <button type="button" onclick="editRecord('${r.id}')" class="kd-btn kd-btn-primary kd-btn-sm w-full sm:w-auto"><i class="fa-solid fa-pen-to-square text-[11px]" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
-                            ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="hidden sm:inline-flex kd-btn kd-btn-danger kd-btn-icon" title="ລຶບລາຍຊື່ (Admin)"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>` : ''}
+                    </div>
+
+                    <!-- Per-ID % Document Progress Bar + 5 Criteria Pills -->
+                    <div onclick="openRecordAndJumpToMissingDoc('${r.id}')" title="${kdEsc(docTooltip)}" class="bg-white/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 space-y-1 cursor-pointer hover:border-emerald-300 transition">
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${docVis.bar} rounded-full transition-all" style="width:${docSt.pct}%"></div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-wrap">
+                            ${miniCriteriaHtml}
+                        </div>
+                    </div>
+
+                    <!-- Clean 2-Row Card Footer: Row 1 [Country ... | Solid Red Delete 🗑️ ລຶບ], Row 2 [3 Equal Action Buttons: ຍ້າຍຄິວ | PDF | ແກ້ໄຂ] (Drive button removed per user request!) -->
+                    <div class="pt-2 border-t border-slate-200/80 space-y-2 text-xs sm:text-[11px]">
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <span class="text-slate-600 font-semibold truncate min-w-0 flex-1" title="${kdEsc(r.destinationCountry || '-')}"><i class="fa-solid fa-earth-asia text-[#118a3f] mr-1" aria-hidden="true"></i>${kdEsc(r.destinationCountry || '-')}</span>
+                            ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="kd-btn kd-btn-danger kd-btn-sm shrink-0" title="ລຶບລາຍຊື່ແຮງງານນີ້ (Admin)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 w-full">
+                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="kd-btn kd-btn-secondary kd-btn-sm w-full" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[#118a3f] text-[11px] shrink-0" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
+                            <button type="button" onclick="viewRecordPDF('${r.id}')" class="kd-btn kd-btn-pdf kd-btn-sm w-full" title="ເປີດໃບພິມ PDF A4"><i class="fa-solid fa-file-pdf text-[11px] shrink-0" aria-hidden="true"></i><span>PDF</span></button>
+                            <button type="button" onclick="editRecord('${r.id}')" class="kd-btn kd-btn-primary kd-btn-sm w-full" title="ໂຫຼດຂໍ້ມູນຂຶ້ນມາແກ້ໄຂ"><i class="fa-solid fa-pen-to-square text-[11px] shrink-0" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
                         </div>
                     </div>
                 </div>
@@ -8691,6 +9162,9 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     b5.textContent = '⏳ ລໍຖ້າ';
                     b5.className = 'text-[10.5px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full';
                 }
+            }
+            if (typeof updateLiveFormDocCompletenessUI === 'function') {
+                updateLiveFormDocCompletenessUI();
             }
         }
 
@@ -8990,12 +9464,104 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             if (rec.interviewerSig) { iSig.src = rec.interviewerSig; iSig.classList.remove('hidden'); }
             else iSig.classList.add('hidden');
 
+            const pdfDocBadge = document.getElementById('printModalDocPctBadge');
+            if (pdfDocBadge && typeof computeWorkerDocCompleteness === 'function') {
+                const dst = computeWorkerDocCompleteness(rec);
+                pdfDocBadge.textContent = dst.isComplete
+                    ? `ເອກະສານ 100% (5/5 ✓)`
+                    : `ເອກະສານ ${dst.pct}% (${dst.doneCount}/5 • ຂາດ ${dst.missing.map(m => m.shortLabel).join(', ')})`;
+                pdfDocBadge.className = dst.isComplete
+                    ? 'bg-emerald-900/90 text-emerald-200 border border-emerald-400/50 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0'
+                    : 'bg-amber-900/90 text-amber-200 border border-amber-400/50 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0';
+            }
+
             document.getElementById('printModal').classList.remove('hidden');
+            setPdfPreviewZoom('print', 'fit');
         }
 
         function closePrintModal() {
             document.getElementById('printModal').classList.add('hidden');
         }
+
+        // ==========================================
+        // RESPONSIVE AUTO-FIT PDF & ROSTER SCALE ENGINE (% ZOOM + ZERO MOBILE OVERFLOW)
+        // ==========================================
+        const pdfZoomState = {
+            print: { mode: 'fit', scale: 1, baseWidth: 794 },
+            roster: { mode: 'fit', scale: 1, baseWidth: 1040 }
+        };
+
+        function applyPdfPreviewScale(kind) {
+            const cfg = pdfZoomState[kind];
+            if (!cfg) return;
+            const vpId = kind === 'roster' ? 'rosterScaleViewport' : 'printScaleViewport';
+            const stageId = kind === 'roster' ? 'rosterScaleStage' : 'printScaleStage';
+            const docId = kind === 'roster' ? 'rosterDocumentArea' : 'printDocumentArea';
+            const lblId = kind === 'roster' ? 'rosterZoomPctLabel' : 'printZoomPctLabel';
+            const fitBtnId = kind === 'roster' ? 'rosterZoomFitBtn' : 'printZoomFitBtn';
+
+            const vp = document.getElementById(vpId);
+            const stage = document.getElementById(stageId);
+            const doc = document.getElementById(docId);
+            const lbl = document.getElementById(lblId);
+            const fitBtn = document.getElementById(fitBtnId);
+            if (!vp || !stage || !doc) return;
+
+            // Reset briefly to measure natural height accurately
+            const availW = Math.max(260, (vp.clientWidth || window.innerWidth) - 16);
+            let scale = cfg.scale;
+            if (cfg.mode === 'fit') {
+                scale = Math.min(1, Math.max(0.28, +(availW / cfg.baseWidth).toFixed(3)));
+                cfg.scale = scale;
+            }
+            const unscaledH = doc.scrollHeight || doc.offsetHeight || 1122;
+            doc.style.transform = `scale(${scale})`;
+            stage.style.width = `${Math.ceil(cfg.baseWidth * scale)}px`;
+            stage.style.height = `${Math.ceil(unscaledH * scale)}px`;
+
+            if (lbl) lbl.textContent = `${Math.round(scale * 100)}%`;
+            if (fitBtn) {
+                fitBtn.className = cfg.mode === 'fit'
+                    ? 'min-h-[30px] px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold'
+                    : 'min-h-[30px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold';
+            }
+        }
+
+        function setPdfPreviewZoom(kind, modeOrVal) {
+            const cfg = pdfZoomState[kind];
+            if (!cfg) return;
+            if (modeOrVal === 'fit') {
+                cfg.mode = 'fit';
+            } else {
+                cfg.mode = 'manual';
+                cfg.scale = Math.max(0.28, Math.min(1.75, Number(modeOrVal) || 1));
+            }
+            requestAnimationFrame(() => {
+                applyPdfPreviewScale(kind);
+                setTimeout(() => applyPdfPreviewScale(kind), 120);
+            });
+        }
+
+        function stepPdfPreviewZoom(kind, delta) {
+            const cfg = pdfZoomState[kind];
+            if (!cfg) return;
+            cfg.mode = 'manual';
+            cfg.scale = Math.max(0.28, Math.min(1.75, +((cfg.scale || 1) + delta).toFixed(2)));
+            applyPdfPreviewScale(kind);
+        }
+
+        function closeRosterModal() {
+            document.getElementById('rosterModal')?.classList.add('hidden');
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('printModal')?.classList.contains('hidden') && pdfZoomState.print.mode === 'fit') {
+                applyPdfPreviewScale('print');
+            }
+            if (!document.getElementById('rosterModal')?.classList.contains('hidden') && pdfZoomState.roster.mode === 'fit') {
+                applyPdfPreviewScale('roster');
+            }
+        });
 
         // ==========================================
         // FULL-SCREEN IMAGE ZOOM LIGHTBOX CONTROLLER
@@ -9205,7 +9771,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
 
                     const clone = element.cloneNode(true);
                     clone.id = 'printDocumentAreaClone';
-                    clone.style.cssText = 'width:794px;max-width:794px;margin:0;padding:0;background:#ffffff;box-shadow:none;';
+                    clone.style.cssText = 'width:794px;max-width:794px;margin:0;padding:0;background:#ffffff;box-shadow:none;transform:none !important;';
                     clone.querySelectorAll('.no-print').forEach(n => n.remove());
                     clone.querySelectorAll('.a4-page').forEach(p => {
                         p.style.width = '794px';
@@ -9575,53 +10141,60 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                         await loadExternalScript('https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js');
                     }
                 } catch (e) {}
-                const rows = targetList.map((r, idx) => ({
-                    'ລຳດັບ': idx + 1,
-                    'ເລກຄິວ': r.queueNo || '',
-                    'ວັນທີສຳພາດ': formatDateDDMMYYYY(r.interviewDate || r.interviewDateStr || r.createdDate),
-                    'ເລກພາສປອດ': r.passportNo || '',
-                    'ຊື່ (EN)': r.givenNames || '',
-                    'ນາມສະກຸນ (EN)': r.surname || '',
-                    'ຊື່-ນາມສະກຸນ (ລາວ)': r.laoFullname || '',
-                    'ເພດ': r.gender || '',
-                    'ວັນເດືອນປີເກີດ': r.dob ? formatDateDDMMYYYY(r.dob) : '',
-                    'ອາຍຸ': r.age || '',
-                    'ມື້ອອກພາສປອດ': r.issueDate ? formatDateDDMMYYYY(r.issueDate) : '',
-                    'ມື້ໝົດອາຍຸ': r.expiryDate ? formatDateDDMMYYYY(r.expiryDate) : '',
-                    'ສະຖານທີ່ເກີດ': r.placeOfBirth || '',
-                    'ເບີໂທ': r.phone || '',
-                    'ເລກບັດປະຈຳຕົວ': r.idCardNo || '',
-                    'ສະຖານະພາບ': r.maritalStatus || '',
-                    'ຊື່ພໍ່': r.fatherName || '',
-                    'ຊື່ແມ່': r.motherName || '',
-                    'ຜູ້ຕິດຕໍ່ສຸກເສີນ': `${r.emergencyName || ''} (${r.emergencyPhone || ''})`,
-                    'ທີ່ຢູ່ປັດຈຸບັນ': r.address || '',
-                    'ນ້ຳໜັກ (kg)': r.weight || '',
-                    'ລວງສູງ (cm)': r.height || '',
-                    'ຄວາມຖະໜັດຂອງແຂນ': r.dominantHand || 'ມືຂວາ (Right)',
-                    'ໄຊສ໌ເສື້ອ': r.shirtSize || 'M',
-                    'ປະເພດການເດີນທາງ': r.coupleType || 'ເດີນທາງຄົນດຽວ (Single)',
-                    'ຊື່ຄູ່ຜົວ/ເມຍ': r.spouseName || '',
-                    'ພາສປອດຄູ່ຜົວ/ເມຍ': r.spousePassportNo || '',
-                    'ເບີໂທຄູ່ຜົວ/ເມຍ': r.spousePhone || '',
-                    'ການສຶກສາ': r.education || '',
-                    'ຕຳແໜ່ງ': r.jobPosition || '',
-                    'ປະເທດປາຍທາງ': r.destinationCountry || '',
-                    'ຜູ້ແນະນຳ': r.referralAgent || '',
-                    'ທັກສະພາສາ': r.languageSkills || '',
-                    'ໃບຂັບຂີ່': r.drivingLicense || '',
-                    'ສຸຂະພາບ/ຮອຍສັກ': r.healthStatus || '',
-                    'ເອກະສານທີ່ຍື່ນ': (r.docChecklist || []).join(', '),
-                    'ຊື່ Facebook': r.facebookName || '',
-                    'ຜົນການສຳພາດ': r.interviewStatus || '',
-                    'ຜູ້ສຳພາດ': r.interviewer || '',
-                    'ໝາຍເຫດ': r.notes || '',
-                    'ລິ້ງຮູບຕິດບັດ': (r.workerPhoto && r.workerPhoto.startsWith('http')) ? r.workerPhoto : '',
-                    'ລິ້ງຮູບພາສປອດ': (r.passportImg && r.passportImg.startsWith('http')) ? r.passportImg : '',
-                    'ລິ້ງຮູບມື້ສຳພາດ': (r.interviewDayImg && r.interviewDayImg.startsWith('http')) ? r.interviewDayImg : '',
-                    'ລິ້ງປຶ້ມສຳມະໂນຄົວ': (Array.isArray(r.familyBookImgs) ? r.familyBookImgs : (r.familyBookImg ? [r.familyBookImg] : [])).filter(u => u && u.startsWith('http')).join(' | '),
-                    'ລິ້ງໃບຕາດິນ': (r.landTitleImg && r.landTitleImg.startsWith('http')) ? r.landTitleImg : ''
-                }));
+                const rows = targetList.map((r, idx) => {
+                    const docSt = computeWorkerDocCompleteness(r);
+                    return {
+                        'ລຳດັບ': idx + 1,
+                        'ເລກຄິວ': r.queueNo || '',
+                        '% ເອກະສານຄົບ': `${docSt.pct}% (${docSt.doneCount}/5)`,
+                        'ເອກະສານທີ່ຍັງຂາດ': docSt.isComplete ? 'ຄົບ 100%' : docSt.missing.map(m => m.shortLabel).join(', '),
+                        'ໂຟນເດີ / ລອບສົ່ງອອກ': r.folderName || 'ຍັງບໍ່ຈັດໂຟນເດີ',
+                        'ວັນທີສຳພາດ': formatDateDDMMYYYY(r.interviewDate || r.interviewDateStr || r.createdDate),
+                        'ເລກພາສປອດ': r.passportNo || '',
+                        'ຊື່ (EN)': r.givenNames || '',
+                        'ນາມສະກຸນ (EN)': r.surname || '',
+                        'ຊື່-ນາມສະກຸນ (ລາວ)': r.laoFullname || '',
+                        'ເພດ': r.gender || '',
+                        'ວັນເດືອນປີເກີດ': r.dob ? formatDateDDMMYYYY(r.dob) : '',
+                        'ອາຍຸ': r.age || '',
+                        'ມື້ອອກພາສປອດ': r.issueDate ? formatDateDDMMYYYY(r.issueDate) : '',
+                        'ມື້ໝົດອາຍຸ': r.expiryDate ? formatDateDDMMYYYY(r.expiryDate) : '',
+                        'ສະຖານທີ່ເກີດ': r.placeOfBirth || '',
+                        'ເບີໂທ': r.phone || '',
+                        'ເລກບັດປະຈຳຕົວ': r.idCardNo || '',
+                        'ສະຖານະພາບ': r.maritalStatus || '',
+                        'ຊື່ພໍ່': r.fatherName || '',
+                        'ຊື່ແມ່': r.motherName || '',
+                        'ຜູ້ຕິດຕໍ່ສຸກເສີນ': `${r.emergencyName || ''} (${r.emergencyPhone || ''})`,
+                        'ທີ່ຢູ່ປັດຈຸບັນ': r.address || '',
+                        'ນ້ຳໜັກ (kg)': r.weight || '',
+                        'ລວງສູງ (cm)': r.height || '',
+                        'ຄວາມຖະໜັດຂອງແຂນ': r.dominantHand || 'ມືຂວາ (Right)',
+                        'ໄຊສ໌ເສື້ອ': r.shirtSize || 'M',
+                        'ປະເພດການເດີນທາງ': r.coupleType || 'ເດີນທາງຄົນດຽວ (Single)',
+                        'ຊື່ຄູ່ຜົວ/ເມຍ': r.spouseName || '',
+                        'ພາສປອດຄູ່ຜົວ/ເມຍ': r.spousePassportNo || '',
+                        'ເບີໂທຄູ່ຜົວ/ເມຍ': r.spousePhone || '',
+                        'ການສຶກສາ': r.education || '',
+                        'ຕຳແໜ່ງ': r.jobPosition || '',
+                        'ປະເທດປາຍທາງ': r.destinationCountry || '',
+                        'ຜູ້ແນະນຳ': r.referralAgent || '',
+                        'ທັກສະພາສາ': r.languageSkills || '',
+                        'ໃບຂັບຂີ່': r.drivingLicense || '',
+                        'ສຸຂະພາບ/ຮອຍສັກ': r.healthStatus || '',
+                        'ເອກະສານທີ່ຍື່ນ': (r.docChecklist || []).join(', '),
+                        'ຊື່ Facebook': r.facebookName || '',
+                        'ຜົນການສຳພາດ': r.interviewStatus || '',
+                        'ຜູ້ສຳພາດ': r.interviewer || '',
+                        'ໝາຍເຫດ': r.notes || '',
+                        'ລິ້ງຮູບຕິດບັດ': (r.workerPhoto && r.workerPhoto.startsWith('http')) ? r.workerPhoto : '',
+                        'ລິ້ງຮູບພາສປອດ': (r.passportImg && r.passportImg.startsWith('http')) ? r.passportImg : '',
+                        'ລິ້ງຮູບມື້ສຳພາດ': (r.interviewDayImg && r.interviewDayImg.startsWith('http')) ? r.interviewDayImg : '',
+                        'ລິ້ງປຶ້ມສຳມະໂນຄົວ': (Array.isArray(r.familyBookImgs) ? r.familyBookImgs : (r.familyBookImg ? [r.familyBookImg] : [])).filter(u => u && u.startsWith('http')).join(' | '),
+                        'ລິ້ງໃບຕາດິນ': (r.landTitleImg && r.landTitleImg.startsWith('http')) ? r.landTitleImg : '',
+                        'ລິ້ງຮູບ Facebook': (r.facebookImg && r.facebookImg.startsWith('http')) ? r.facebookImg : ''
+                    };
+                });
 
                 if (window.XLSX) {
                     const ws = XLSX.utils.json_to_sheet(rows);
@@ -9672,20 +10245,26 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             updateRosterCompilerName();
 
             const tbody = document.getElementById('rosterTableBody');
-            tbody.innerHTML = targetList.map(r => `
+            tbody.innerHTML = targetList.map(r => {
+                const dst = computeWorkerDocCompleteness(r);
+                const docColor = dst.isComplete ? 'text-[#118a3f]' : (dst.pct >= 60 ? 'text-amber-600' : 'text-rose-600');
+                return `
                 <tr>
-                    <td class="border border-slate-400 p-1 text-center font-bold">${r.queueNo || '-'}</td>
-                    <td class="border border-slate-400 p-1 font-bold">${r.passportNo}</td>
-                    <td class="border border-slate-400 p-1">${r.givenNames} ${r.surname}</td>
-                    <td class="border border-slate-400 p-1">${r.laoFullname || '-'}</td>
-                    <td class="border border-slate-400 p-1 text-center">${r.gender}/${r.age || '-'}</td>
-                    <td class="border border-slate-400 p-1">${r.phone || '-'}</td>
-                    <td class="border border-slate-400 p-1">${r.address || '-'}</td>
-                    <td class="border border-slate-400 p-1">${r.destinationCountry || '-'}</td>
-                    <td class="border border-slate-400 p-1 font-bold ${(r.interviewStatus || '').includes('PASSED') ? 'text-[#118a3f]' : ((r.interviewStatus || '').includes('FAILED') ? 'text-red-600' : 'text-amber-600')}">${r.interviewStatus}</td>
+                    <td class="border border-slate-400 p-1 text-center font-bold">${kdEsc(r.queueNo || '-')}</td>
+                    <td class="border border-slate-400 p-1 font-bold">${kdEsc(r.passportNo || '-')}</td>
+                    <td class="border border-slate-400 p-1">${kdEsc((r.givenNames || '') + ' ' + (r.surname || ''))}</td>
+                    <td class="border border-slate-400 p-1">${kdEsc(r.laoFullname || '-')}</td>
+                    <td class="border border-slate-400 p-1 text-center">${kdEsc(r.gender || '-')}/${kdEsc(r.age || '-')}</td>
+                    <td class="border border-slate-400 p-1">${kdEsc(r.phone || '-')}</td>
+                    <td class="border border-slate-400 p-1">${kdEsc(r.address || '-')}</td>
+                    <td class="border border-slate-400 p-1">${kdEsc(r.destinationCountry || '-')}</td>
+                    <td class="border border-slate-400 p-1 text-center font-bold ${docColor}">${dst.pct}%</td>
+                    <td class="border border-slate-400 p-1 font-bold ${(r.interviewStatus || '').includes('PASSED') ? 'text-[#118a3f]' : ((r.interviewStatus || '').includes('FAILED') ? 'text-red-600' : 'text-amber-600')}">${kdEsc(r.interviewStatus || '-')}</td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
             document.getElementById('rosterModal').classList.remove('hidden');
+            setPdfPreviewZoom('roster', 'fit');
         }
 
         async function downloadRosterPDF(btnEl) {
@@ -9701,13 +10280,23 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                         const rProc = 'rpdf_' + Date.now();
                         if (window.kdProcess) window.kdProcess.start(rProc, { title: 'ກຳລັງດາວໂຫຼດ PDF ລາຍຊື່ລວມ', detail: rFile, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ', progress: 45 });
                         showToast('ກຳລັງສ້າງໄຟລ໌ PDF ລາຍຊື່ລວມ...', 'info');
-                        await html2pdf().set({
-                            margin: 8,
-                            filename: rFile,
-                            image: { type: 'jpeg', quality: 0.95 },
-                            html2canvas: { scale: 2, useCORS: true, allowTaint: true },
-                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-                        }).from(el).save();
+                        const cloneHost = document.createElement('div');
+                        cloneHost.style.cssText = 'position:absolute;left:0;top:0;width:1040px;margin:0;padding:0;background:#ffffff;z-index:-9999;pointer-events:none;';
+                        const clone = el.cloneNode(true);
+                        clone.style.cssText = 'width:1040px;max-width:1040px;margin:0;padding:24px;background:#ffffff;box-shadow:none;transform:none !important;';
+                        cloneHost.appendChild(clone);
+                        document.body.appendChild(cloneHost);
+                        try {
+                            await html2pdf().set({
+                                margin: 8,
+                                filename: rFile,
+                                image: { type: 'jpeg', quality: 0.95 },
+                                html2canvas: { scale: 2, useCORS: true, allowTaint: true, width: 1040, windowWidth: 1040, scrollX: 0, scrollY: 0 },
+                                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                            }).from(clone).save();
+                        } finally {
+                            cloneHost.remove();
+                        }
                         if (window.kdProcess) window.kdProcess.done(rProc, { title: 'ດາວໂຫຼດ PDF ລາຍຊື່ລວມສຳເລັດ', detail: rFile, where: 'ໂຟລເດີ Downloads ຂອງເຄື່ອງ' });
                         showToast('ດາວໂຫຼດ PDF ລາຍຊື່ລວມສຳເລັດ!', 'success');
                         return true;
@@ -10793,6 +11382,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                         document.getElementById(id)?.classList.add('hidden');
                     });
                     if (typeof closePrintModal === 'function') closePrintModal();
+                    if (typeof closeRosterModal === 'function') closeRosterModal();
                     if (typeof closeMobileHeaderMoreMenu === 'function') closeMobileHeaderMoreMenu();
                     return;
                 }

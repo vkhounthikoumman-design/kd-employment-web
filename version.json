@@ -1,6 +1,6 @@
 {
-  "version": "2.6.0",
-  "build": 260,
-  "releasedAt": "2026-12-25T09:42:00+07:00",
-  "notes": "v2.6.0 Full-Size Original Resolution Image Engine + Apps Script v8: 100% original bytes passthrough up to 8MB (Ultra-HD 4K 3840px above 8MB), automatic iPhone .HEIC conversion, true file extensions (.jpg/.png/.webp), chunked per-photo Google Drive upload with live progress, =s0 full-resolution Drive links across Lightbox Zoom (with 1:1 pixel zoom + 1-click Full-Size Download), A4 PDF, HD PPTX, and .ZIP backup (with fast =w240 thumbnails on worker list cards), plus Worker Photo Full-Size vs AI 3x4 switch"
+  "version": "2.7.0",
+  "build": 270,
+  "releasedAt": "2026-12-28T10:25:00+07:00",
+  "notes": "v2.7.0 Desktop Anti-Overflow Layout (1440px adaptive 7:5 / 8:4 split + independent sticky right panel), High-Contrast Solid Red Delete Buttons (Drive card buttons removed & single clean Backup/Import modal), Responsive Auto-Fit Mobile PDF & Roster Preview with Interactive % Zoom, and 5-Item % Document Completeness System (Passport, Land Title, Family Book >=2 pages, Facebook, Worker/Interview Photo) across Form, every Worker ID Card, and every Folder Card"
 }
