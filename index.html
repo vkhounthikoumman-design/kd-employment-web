@@ -574,7 +574,7 @@
     <!-- ===================================================================== -->
     <!-- TOP NAVIGATION BAR (DIAGONAL WHITE & KD GREEN DESIGN — 0px OVERFLOW)  -->
     <!-- ===================================================================== -->
-    <header class="kd-diagonal-header shadow-md border-b border-slate-200 sticky top-0 z-40 no-print">
+    <header id="kdMainAppHeader" class="kd-diagonal-header shadow-md border-b border-slate-200 sticky top-0 z-40 no-print">
         <div class="max-w-[1440px] mx-auto px-2 sm:px-6 min-h-[60px] sm:min-h-[64px] py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 relative">
             <div class="flex items-center gap-2 min-w-0 flex-1 bg-white sm:bg-transparent px-2 py-1 sm:p-0 rounded-xl shadow-xs sm:shadow-none">
                 <img id="headerCompanyLogo" src="" alt="KD Logo" width="44" height="44" class="h-8 sm:h-11 lg:h-12 w-auto object-contain shrink-0">
@@ -672,7 +672,7 @@
     </div>
 
     <!-- Main Container (1440px Desktop Wide + Adaptive 7:5 Laptop / 8:4 Large Monitor Split) -->
-    <main class="max-w-[1440px] mx-auto px-3 sm:px-5 xl:px-6 pt-4">
+    <main id="kdMainAppWorkspace" class="max-w-[1440px] mx-auto px-3 sm:px-5 xl:px-6 pt-4">
         
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5">
             
@@ -2204,15 +2204,18 @@
         </div>
     </div>
 
-    <!-- MODAL 5: WORKER SELF REGISTRATION VIEW -->
-    <div id="workerSelfRegModal" class="hidden fixed inset-0 bg-slate-900 z-50 overflow-y-auto p-3">
+    <!-- MODAL 5: WORKER SELF REGISTRATION VIEW (ZERO-LEAK EXTERNAL KIOSK WHEN ?mode=worker) -->
+    <div id="workerSelfRegModal" class="hidden fixed inset-0 bg-slate-900 z-[105] overflow-y-auto p-3">
         <div class="max-w-md mx-auto bg-white rounded-2xl p-4 space-y-3 my-2 shadow-2xl">
-            <div class="flex items-center justify-between border-b pb-2">
-                <div>
-                    <h3 class="font-bold text-base text-[#118a3f]">ຟອມລົງທະບຽນຂໍ້ມູນແຮງງານລ່ວງໜ້າ</h3>
-                    <p class="text-[11px] text-slate-500">ປ້ອນຂໍ້ມູນໃຫ້ຄົບ ແລ້ວກົດສ້າງ QR Code ຍື່ນໃຫ້ພະນັກງານ</p>
+            <div class="flex items-center justify-between border-b pb-2.5 gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="workerSelfRegLogo" src="" alt="KD Logo" class="h-10 w-auto object-contain shrink-0">
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm sm:text-base text-[#118a3f] leading-tight">ຟອມລົງທະບຽນຂໍ້ມູນແຮງງານລ່ວງໜ້າ</h3>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">ປ້ອນຂໍ້ມູນໃຫ້ຄົບ ແລ້ວກົດສ້າງ QR Code ຍື່ນໃຫ້ພະນັກງານ</p>
+                    </div>
                 </div>
-                <button type="button" onclick="document.getElementById('workerSelfRegModal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center" aria-label="ປິດ"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" id="workerSelfRegCloseBtn" onclick="document.getElementById('workerSelfRegModal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center shrink-0" aria-label="ປິດ"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div class="space-y-2.5 text-xs">
@@ -2280,11 +2283,11 @@
                     <div id="workerPersonalQrBox" class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm inline-block"></div>
                 </div>
                 <div class="flex gap-2.5">
-                    <button type="button" onclick="applySelfRegDirectlyToMainForm()" class="flex-1 kd-btn kd-btn-primary">
+                    <button type="button" id="selfRegApplyToFormBtn" onclick="applySelfRegDirectlyToMainForm()" class="flex-1 kd-btn kd-btn-primary">
                         <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i><span>ນຳເຂົ້າຟອມເຄື່ອງນີ້ເລີຍ</span>
                     </button>
-                    <button type="button" onclick="copySelfRegText()" class="kd-btn kd-btn-secondary">
-                        <span>Copy</span>
+                    <button type="button" onclick="copySelfRegText()" class="flex-1 kd-btn kd-btn-secondary">
+                        <i class="fa-solid fa-copy text-[#118a3f]" aria-hidden="true"></i><span>Copy ລະຫັດ</span>
                     </button>
                 </div>
                 <textarea id="selfRegOutputText" rows="1" readonly class="w-full p-1.5 text-[10px] bg-white border rounded-lg text-slate-500"></textarea>
@@ -2724,8 +2727,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.8.1';
-        const KD_APP_BUILD = 281;
+        const KD_APP_VERSION = '2.8.2';
+        const KD_APP_BUILD = 282;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -3552,8 +3555,8 @@
         window.pullFromGoogleSheetsNow = async function(silent = false, forceFullReconcile = false) {
             const { sheetUrl, roomId } = getSyncConfig();
             const auth = getSessionAuthPair();
-            const isWorkerSelfMode = new URLSearchParams(window.location.search).get('mode') === 'worker';
-            if (!auth.role && !isWorkerSelfMode) return;
+            // STRICT SECURITY: NEVER pull or sync internal worker records without an authenticated Admin/Staff session!
+            if (!auth.role) return;
             if (!sheetUrl || !navigator.onLine || isPollingSheets || isFlushingOutbox) return;
 
             isPollingSheets = true;
@@ -3936,15 +3939,42 @@
             }
         }
 
+        function isExternalWorkerKioskMode() {
+            const isUrlWorker = new URLSearchParams(window.location.search).get('mode') === 'worker';
+            const role = sessionStorage.getItem('kd_app_role');
+            return isUrlWorker && role !== 'admin' && role !== 'staff';
+        }
+
+        function enforceExternalWorkerKioskIsolation() {
+            const isExternal = isExternalWorkerKioskMode();
+            const closeBtn = document.getElementById('workerSelfRegCloseBtn');
+            const applyBtn = document.getElementById('selfRegApplyToFormBtn');
+            const selfLogo = document.getElementById('workerSelfRegLogo');
+            if (selfLogo) selfLogo.src = companySettings.logo || DEFAULT_KD_LOGO_SVG;
+
+            if (isExternal) {
+                // Hide X close button, hide "Import directly to this PC's form", and completely hide internal back-office workspace!
+                if (closeBtn) closeBtn.classList.add('hidden');
+                if (applyBtn) applyBtn.classList.add('hidden');
+                ['kdMainAppHeader', 'kdMainAppWorkspace', 'mobileQuickSaveBar', 'mobileBottomNav', 'kdNetworkStatusBanner'].forEach(id => {
+                    document.getElementById(id)?.classList.add('hidden');
+                });
+            } else {
+                if (closeBtn) closeBtn.classList.remove('hidden');
+                if (applyBtn) applyBtn.classList.remove('hidden');
+            }
+        }
+
         function initAppSecurityLock() {
             const overlay = document.getElementById('appLockOverlay');
             if (!overlay) return;
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('mode') === 'worker') {
+            const role = sessionStorage.getItem('kd_app_role');
+            if (isExternalWorkerKioskMode()) {
+                // Keep back-office completely hidden & locked; open ONLY the isolated external QR pre-registration card!
                 overlay.classList.add('hidden');
+                enforceExternalWorkerKioskIsolation();
                 return;
             }
-            const role = sessionStorage.getItem('kd_app_role');
             if (role === 'admin' || role === 'staff') {
                 overlay.classList.add('hidden');
                 applyRolePermissionsUI();
@@ -11073,10 +11103,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const docLogo = document.getElementById('docCompanyLogo');
             const docPage2Logo = document.getElementById('docPage2Logo');
 
+            const selfLogo = document.getElementById('workerSelfRegLogo');
             if (headerLogo) headerLogo.src = logo;
             if (lockLogo) lockLogo.src = logo;
             if (docLogo) docLogo.src = logo;
             if (docPage2Logo) docPage2Logo.src = logo;
+            if (selfLogo) selfLogo.src = logo;
         }
 
         function openCompanySettingsModal() {
@@ -11293,6 +11325,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     sel.appendChild(opt);
                 });
             }
+            enforceExternalWorkerKioskIsolation();
             document.getElementById('workerSelfRegModal').classList.remove('hidden');
         }
 
@@ -11361,6 +11394,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         function applySelfRegDirectlyToMainForm() {
+            if (isExternalWorkerKioskMode()) return;
             const raw = document.getElementById('selfRegOutputText').value;
             applyWorkerPreRegPayload(raw);
             document.getElementById('workerSelfRegModal').classList.add('hidden');
@@ -11740,6 +11774,15 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             loadCompanySettings();
             initAppSecurityLock();
             initLaoLocationDropdowns();
+
+            // STRICT ZERO-LEAK ISOLATION FOR EXTERNAL PUBLIC QR (?mode=worker without Admin/Staff login):
+            // Never load IndexedDB worker records, never restore drafts, never wire shortcuts, and never connect Cloud Sync!
+            if (isExternalWorkerKioskMode()) {
+                openWorkerSelfRegForm();
+                startAutoAppVersionWatcher();
+                return;
+            }
+
             initSignaturePads();
             initWorkerAiPhotoToggle();
             updateAiKeyButtonStatus();
@@ -11969,6 +12012,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const key = (ev.key || '').toLowerCase();
 
                 if (ev.key === 'Escape') {
+                    if (isExternalWorkerKioskMode()) return;
                     ['duplicatePassportModal', 'shortcutsModal', 'activityLogModal', 'folderModal', 'cloudSyncModal', 'backupModal', 'companySettingsModal', 'apiKeyModal', 'qrQueueModal', 'editQueueModal', 'confirmDeleteModal'].forEach(id => {
                         document.getElementById(id)?.classList.add('hidden');
                     });

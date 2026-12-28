@@ -1,6 +1,6 @@
 {
-  "version": "2.8.1",
-  "build": 281,
-  "releasedAt": "2026-12-28T15:48:00+07:00",
-  "notes": "v2.8.1 Strict Interview Day Photo Verification for % Document Item 5 (checks interviewDayImg strictly without counting 3x4 portrait as Interview Day photo), plus Universal Full-HD Photo Rotate & Auto-Save and Real-File Verification"
+  "version": "2.8.2",
+  "build": 282,
+  "releasedAt": "2026-12-28T16:06:00+07:00",
+  "notes": "v2.8.2 Zero-Leak External QR Pre-Registration Isolation (?mode=worker locks out back-office UI, hides X close & direct-import buttons, and blocks all IndexedDB/Cloud Sync worker data access unless logged in as Admin/Staff), plus Strict Interview Day Photo Verification, Universal Full-HD Rotate & Auto-Save, and Real-File Verification"
 }
