@@ -1,6 +1,6 @@
 {
-  "version": "2.7.0",
-  "build": 270,
-  "releasedAt": "2026-12-28T10:25:00+07:00",
-  "notes": "v2.7.0 Desktop Anti-Overflow Layout (1440px adaptive 7:5 / 8:4 split + independent sticky right panel), High-Contrast Solid Red Delete Buttons (Drive card buttons removed & single clean Backup/Import modal), Responsive Auto-Fit Mobile PDF & Roster Preview with Interactive % Zoom, and 5-Item % Document Completeness System (Passport, Land Title, Family Book >=2 pages, Facebook, Worker/Interview Photo) across Form, every Worker ID Card, and every Folder Card"
+  "version": "2.8.0",
+  "build": 280,
+  "releasedAt": "2026-12-28T11:45:00+07:00",
+  "notes": "v2.8.0 Rotate & Auto-Save on Every Single Image (3x4 Worker Portrait, Passport Scan, Interview Day Photo, every Multi-Page Family Book page, Land Title, Facebook Profile, plus Full-Screen Lightbox from Form/Card/PDF Preview), Strict Real-File Verification for % Document & Checklist (eliminates phantom checkmarks when no real photo file exists), and Fast Full HD 1920px Resolution Lock with Single-Shot Batch Upload"
 }

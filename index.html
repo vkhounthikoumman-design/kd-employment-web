@@ -787,8 +787,8 @@
                         <div id="passportPreviewContainer" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
                             <div class="flex flex-col sm:flex-row gap-3 items-center">
                                 <div class="relative w-full sm:w-64 h-48 bg-slate-900 rounded-xl border border-slate-300 overflow-hidden flex items-center justify-center shrink-0">
-                                    <img id="passportPreviewImg" src="" alt="Passport Preview" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentPassportImg || this.src, 'ສຳເນົາໜ້າພາສປອດ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="max-w-full max-h-full object-contain cursor-zoom-in">
-                                    <span id="passportResBadge" class="hidden absolute top-1.5 left-1.5 bg-slate-900/80 text-emerald-300 border border-emerald-400/40 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
+                                    <img id="passportPreviewImg" src="" alt="Passport Preview" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentPassportImg || this.src, 'ສຳເນົາໜ້າພາສປອດ (Full HD)', { type: 'passport', recordId: document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ" class="max-w-full max-h-full object-contain cursor-zoom-in">
+                                    <span id="passportResBadge" class="hidden absolute top-1.5 left-1.5 bg-slate-900/80 text-emerald-300 border border-emerald-400/40 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full HD</span>
                                     <div class="absolute bottom-0 inset-x-0 h-[28%] border-t-2 border-dashed border-emerald-400 bg-emerald-500/10 pointer-events-none flex items-center justify-center">
                                         <span class="text-[9px] font-bold text-emerald-200 bg-black/70 px-1.5 rounded">ແຖບ MRZ 2 ແຖວ</span>
                                     </div>
@@ -800,8 +800,11 @@
                                             <button type="button" onclick="openInteractiveCropModal()" class="kd-btn kd-btn-secondary kd-btn-sm">
                                                 <i class="fa-solid fa-crop-simple text-[#118a3f]" aria-hidden="true"></i><span>ຕັດສະເພາະໜ້າພາສປອດ</span>
                                             </button>
-                                            <button type="button" onclick="rotatePassportImage(90)" class="kd-btn kd-btn-secondary kd-btn-sm">
-                                                <i class="fa-solid fa-rotate-right text-slate-600" aria-hidden="true"></i><span>ໝຸນ 90°</span>
+                                            <button type="button" onclick="rotatePassportImage(-90, this)" class="kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຊ້າຍ 90° & ບັນທຶກ">
+                                                <i class="fa-solid fa-rotate-left text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນຊ້າຍ</span>
+                                            </button>
+                                            <button type="button" onclick="rotatePassportImage(90, this)" class="kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຂວາ 90° & ບັນທຶກ">
+                                                <i class="fa-solid fa-rotate-right text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນຂວາ & ບັນທຶກ</span>
                                             </button>
                                             <button type="button" id="rescanPassportBtn" onclick="rescanCurrentPassportImage(this)" class="kd-btn kd-btn-primary kd-btn-sm">
                                                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>ສະແກຣນໃໝ່</span>
@@ -946,11 +949,11 @@
                         <div class="flex flex-col sm:flex-row gap-4 items-start bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <div class="flex items-center gap-3 w-full sm:w-auto shrink-0">
                                 <div class="w-28 h-36 sm:w-24 sm:h-32 rounded-xl bg-white border-2 border-dashed border-slate-300 overflow-hidden flex items-center justify-center shrink-0 relative">
-                                    <img id="workerPhotoPreview" src="" alt="Worker" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentWorkerPhoto || this.src, 'ຮູບແຮງງານ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-w-full max-h-full object-contain cursor-zoom-in">
-                                    <span id="workerResBadge" class="hidden absolute bottom-1 inset-x-1 bg-slate-900/78 text-emerald-300 text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded-full text-center truncate pointer-events-none">Full Size</span>
+                                    <img id="workerPhotoPreview" src="" alt="Worker" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentWorkerPhoto || this.src, 'ຮູບແຮງງານ 3x4 (Full HD)', { type: 'worker', recordId: document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ" class="hidden max-w-full max-h-full object-contain cursor-zoom-in">
+                                    <span id="workerResBadge" class="hidden absolute bottom-1 inset-x-1 bg-slate-900/78 text-emerald-300 text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded-full text-center truncate pointer-events-none">Full HD</span>
                                     <div id="workerPhotoPlaceholder" class="text-center text-slate-400 p-1">
                                         <i class="fa-solid fa-user text-xl" aria-hidden="true"></i>
-                                        <p class="text-[10px] mt-0.5 leading-tight">ຮູບຕິດບັດ 3x4<br>ຫຼື Full Size</p>
+                                        <p class="text-[10px] mt-0.5 leading-tight">ຮູບຕິດບັດ 3x4<br>Full HD</p>
                                     </div>
                                     <div id="workerPhotoAiLoading" class="hidden absolute inset-0 bg-slate-900/70 text-white flex flex-col items-center justify-center p-1 text-center">
                                         <i class="fa-solid fa-wand-magic-sparkles fa-spin text-amber-300 text-sm" aria-hidden="true"></i>
@@ -966,14 +969,27 @@
                                         <i class="fa-solid fa-upload text-[#118a3f]" aria-hidden="true"></i> <span>ເລືອກຮູບ</span>
                                         <input type="file" accept="image/*,.heic,.heif" class="hidden" onchange="handleExtraPhotoUpload(event, 'worker')">
                                     </label>
-                                    <label class="kd-pill-label min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-2 text-[11px] font-bold text-[#0d6e32] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full cursor-pointer select-none" title="ເປີດ = ຄອບ 3x4 ພື້ນຂາວ HD • ປິດ = ເກັບຮູບຕົ້ນສະບັບເຕັມໃບ Full Size ບໍ່ຕັດຂອບ!">
+                                    <div id="workerRotateActionRow" class="hidden grid grid-cols-2 gap-1.5">
+                                        <button type="button" onclick="rotateAndSavePhotoSlot('worker', -90, undefined, this)" class="kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຮູບ 3x4 ຊ້າຍ 90° & ບັນທຶກ">
+                                            <i class="fa-solid fa-rotate-left text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນຊ້າຍ</span>
+                                        </button>
+                                        <button type="button" onclick="rotateAndSavePhotoSlot('worker', 90, undefined, this)" class="kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຮູບ 3x4 ຂວາ 90° & ບັນທຶກ">
+                                            <i class="fa-solid fa-rotate-right text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນຂວາ</span>
+                                        </button>
+                                    </div>
+                                    <label class="kd-pill-label min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-2 text-[11px] font-bold text-[#0d6e32] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full cursor-pointer select-none" title="ເປີດ = ຄອບ 3x4 ພື້ນຂາວ HD • ປິດ = ເກັບຮູບເຕັມໃບ Full HD ບໍ່ຕັດຂອບ!">
                                         <input type="checkbox" id="workerAiPhotoToggle" onchange="saveWorkerAiToggle()" checked class="w-4 h-4 rounded text-[#118a3f]">
                                         <i class="fa-solid fa-wand-magic-sparkles text-[#118a3f]" aria-hidden="true"></i>
                                         <span id="workerAiToggleLabelText">AI 3x4 ພື້ນຂາວ</span>
                                     </label>
-                                    <button type="button" id="reEnhanceWorkerPhotoBtn" onclick="reopenAiPhotoStudio()" class="hidden kd-btn kd-btn-secondary kd-btn-sm">
-                                        <i class="fa-solid fa-wand-magic-sparkles text-[#118a3f]" aria-hidden="true"></i> <span>ປັບຮູບ AI ໃໝ່</span>
-                                    </button>
+                                    <div class="flex gap-1.5">
+                                        <button type="button" id="reEnhanceWorkerPhotoBtn" onclick="reopenAiPhotoStudio()" class="hidden flex-1 kd-btn kd-btn-secondary kd-btn-sm">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-[#118a3f]" aria-hidden="true"></i> <span>ປັບ AI ໃໝ່</span>
+                                        </button>
+                                        <button type="button" id="clearWorkerPhotoBtn" onclick="clearExtraPhoto('worker')" class="hidden kd-btn kd-btn-danger kd-btn-sm" title="ລຶບຮູບ 3x4">
+                                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1222,29 +1238,36 @@
                             </div>
                         </div>
 
-                        <!-- Document Checklist (44px touch rows on mobile) -->
+                        <!-- Document Checklist (Synced strictly with actual uploaded files so phantom checkmarks never happen!) -->
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                            <p class="text-xs font-bold text-slate-700 mb-2">ເຊັກລິສເອກະສານທີ່ແຮງງານຍື່ນແລ້ວ (Document Checklist):</p>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <p class="text-xs font-bold text-slate-700">ເຊັກລິສເອກະສານທີ່ແຮງງານຍື່ນແລ້ວ (ອ້າງອີງຈາກໄຟລ໌ທີ່ອັບໂຫຼດຈິງ 100%):</p>
+                                <span class="text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">✓ ຕິກອັດຕະໂນມັດເມື່ອມີໄຟລ໌ຈິງເທົ່ານັ້ນ</span>
+                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-semibold">
-                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ພາສປອດຕົວຈິງ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ພາສປອດຕົວຈິງ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ພາສປອດຕົວຈິງ" onchange="enforceRealFileOnDocCheckbox(this)" class="w-4 h-4 rounded text-[#118a3f]"> <span>ພາສປອດຕົວຈິງ</span></label>
                                 <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ບັດປະຈຳຕົວ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ບັດປະຈຳຕົວ</span></label>
-                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ປຶ້ມສຳມະໂນຄົວ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ປຶ້ມສຳມະໂນຄົວ</span></label>
-                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ໃບຕາດິນ" class="w-4 h-4 rounded text-[#118a3f]"> <span>ໃບຕາດິນ</span></label>
-                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ຮູບຕິດບັດ 3x4" class="w-4 h-4 rounded text-[#118a3f]"> <span>ຮູບຕິດບັດ 3x4</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ປຶ້ມສຳມະໂນຄົວ" onchange="enforceRealFileOnDocCheckbox(this)" class="w-4 h-4 rounded text-[#118a3f]"> <span>ປຶ້ມສຳມະໂນຄົວ (≥2 ໜ້າ)</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ໃບຕາດິນ" onchange="enforceRealFileOnDocCheckbox(this)" class="w-4 h-4 rounded text-[#118a3f]"> <span>ໃບຕາດິນ</span></label>
+                                <label class="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 cursor-pointer hover:border-emerald-400"><input type="checkbox" name="docCheck" value="ຮູບຕິດບັດ 3x4" onchange="enforceRealFileOnDocCheckbox(this)" class="w-4 h-4 rounded text-[#118a3f]"> <span>ຮູບຕິດບັດ 3x4</span></label>
                             </div>
                         </div>
 
-                        <!-- Interview Day Photo, Multi-Page Family Book, Land Title & Facebook Profile (Full Uncropped Frame + Original Resolution Badges) -->
+                        <!-- Interview Day Photo, Multi-Page Family Book, Land Title & Facebook Profile (Full HD + Rotate & Save on every single image!) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- 1. Interview Day Live Photo -->
                             <div id="docSlotInterviewDay" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
-                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                <div class="flex items-center justify-between gap-1.5 min-w-0">
                                     <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-solid fa-camera-retro text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບຖ່າຍແຮງງານມື້ສຳພາດ</span>
-                                    <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" id="rotLInterviewDayBtn" onclick="rotateAndSavePhotoSlot('interviewDay', -90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຊ້າຍ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-left text-[#118a3f]" aria-hidden="true"></i></button>
+                                        <button type="button" id="rotRInterviewDayBtn" onclick="rotateAndSavePhotoSlot('interviewDay', 90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຂວາ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-right text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນ</span></button>
+                                        <button type="button" id="clearInterviewDayBtn" onclick="clearExtraPhoto('interviewDay')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
+                                    </div>
                                 </div>
                                 <div class="relative h-44 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
-                                    <img id="interviewDayPreview" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentInterviewDayImg || this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
-                                    <span id="interviewDayResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
+                                    <img id="interviewDayPreview" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentInterviewDayImg || this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Full HD)', { type: 'interviewDay', recordId: document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
+                                    <span id="interviewDayResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full HD</span>
                                     <span id="interviewDayPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບຖ່າຍມື້ສຳພາດ</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
@@ -1270,7 +1293,7 @@
                                     <button type="button" id="clearFamilyBookBtn" onclick="clearExtraPhoto('familyBook')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບທັງໝົດ</span></button>
                                 </div>
                                 <div id="familyBookGallery" class="min-h-[176px] max-h-56 overflow-y-auto bg-white border border-dashed border-slate-300 rounded-xl p-1.5 flex items-center justify-center">
-                                    <span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ເພີ່ມໄດ້ຫຼາຍໜ້າ • Full Size)</span>
+                                    <span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ຕ້ອງ ≥2 ໜ້າ • Full HD)</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
                                     <label class="kd-pill-label kd-btn kd-btn-primary text-center">
@@ -1286,13 +1309,17 @@
 
                             <!-- 3. Land Title -->
                             <div id="docSlotLandTitle" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
-                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                <div class="flex items-center justify-between gap-1.5 min-w-0">
                                     <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-solid fa-map-location-dot text-[#118a3f] mr-1.5" aria-hidden="true"></i>ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ</span>
-                                    <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" id="rotLLandTitleBtn" onclick="rotateAndSavePhotoSlot('landTitle', -90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຊ້າຍ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-left text-[#118a3f]" aria-hidden="true"></i></button>
+                                        <button type="button" id="rotRLandTitleBtn" onclick="rotateAndSavePhotoSlot('landTitle', 90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຂວາ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-right text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນ</span></button>
+                                        <button type="button" id="clearLandTitleBtn" onclick="clearExtraPhoto('landTitle')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
+                                    </div>
                                 </div>
                                 <div class="relative h-44 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
-                                    <img id="landTitlePreview" src="" alt="Land Title" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentLandTitleImg || this.src, 'ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
-                                    <span id="landTitleResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
+                                    <img id="landTitlePreview" src="" alt="Land Title" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentLandTitleImg || this.src, 'ຮູບໃບຕາດິນ / ຄ້ຳປະກັນ (Full HD)', { type: 'landTitle', recordId: document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
+                                    <span id="landTitleResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full HD</span>
                                     <span id="landTitlePlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໃບຕາດິນ</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
@@ -1309,13 +1336,17 @@
 
                             <!-- 4. Facebook Profile -->
                             <div id="docSlotFacebook" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5 min-w-0 overflow-hidden">
-                                <div class="flex items-center justify-between gap-2 min-w-0">
+                                <div class="flex items-center justify-between gap-1.5 min-w-0">
                                     <span class="text-xs font-bold text-slate-800 min-w-0 truncate"><i class="fa-brands fa-facebook text-blue-600 mr-1.5" aria-hidden="true"></i>ຮູບໜ້າເຟສບຸກ (Facebook)</span>
-                                    <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບຮູບ</span></button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" id="rotLFacebookBtn" onclick="rotateAndSavePhotoSlot('facebook', -90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຊ້າຍ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-left text-[#118a3f]" aria-hidden="true"></i></button>
+                                        <button type="button" id="rotRFacebookBtn" onclick="rotateAndSavePhotoSlot('facebook', 90, undefined, this)" class="hidden kd-btn kd-btn-secondary kd-btn-sm" title="ໝຸນຂວາ 90° & ບັນທຶກ"><i class="fa-solid fa-rotate-right text-[#118a3f]" aria-hidden="true"></i><span>ໝຸນ</span></button>
+                                        <button type="button" id="clearFacebookBtn" onclick="clearExtraPhoto('facebook')" class="hidden kd-btn kd-btn-danger kd-btn-sm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
+                                    </div>
                                 </div>
                                 <div class="relative h-36 bg-white border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden p-1">
-                                    <img id="facebookPreview" src="" alt="Facebook Profile" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentFacebookImg || this.src, 'ຮູບໜ້າເຟສບຸກ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
-                                    <span id="facebookResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full Size</span>
+                                    <img id="facebookPreview" src="" alt="Facebook Profile" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(currentFacebookImg || this.src, 'ຮູບໜ້າເຟສບຸກ (Full HD)', { type: 'facebook', recordId: document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ" class="hidden max-h-full max-w-full object-contain cursor-zoom-in">
+                                    <span id="facebookResBadge" class="hidden absolute bottom-1.5 right-1.5 bg-slate-900/80 text-emerald-300 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full pointer-events-none">Full HD</span>
                                     <span id="facebookPlaceholder" class="text-[11px] text-slate-400">ຍັງບໍ່ມີຮູບໜ້າເຟສບຸກ</span>
                                 </div>
                                 <input type="text" id="facebookName" placeholder="ຊື່ Facebook ຫຼື Link..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white outline-none">
@@ -1795,7 +1826,7 @@
                             </table>
 
                             <div class="w-28 h-36 border-2 border-[#118a3f] flex items-center justify-center bg-white shrink-0 overflow-hidden relative group">
-                                <img id="docWorkerPhoto" src="" alt="Worker Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບແຮງງານ (Full Size)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size" class="hidden max-w-full max-h-full object-contain cursor-zoom-in">
+                                <img id="docWorkerPhoto" src="" alt="Worker Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບແຮງງານ 3x4 (Full HD)', { type: 'worker', recordId: currentViewingRecord?.id || document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ" class="hidden max-w-full max-h-full object-contain cursor-zoom-in">
                                 <span id="docWorkerPhotoPlaceholder" class="text-[10px] text-slate-400 text-center p-1">ຮູບຕິດບັດ<br>3x4 cm</span>
                             </div>
                         </div>
@@ -1916,10 +1947,10 @@
                         <div class="border border-slate-300 rounded-lg p-2.5 flex flex-col bg-white min-h-0">
                             <div class="flex items-center justify-between mb-1.5 shrink-0">
                                 <p class="font-bold text-[11px] text-slate-800">ສຳເນົາໜ້າພາສປອດ (Passport Bio Page):</p>
-                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ກົດຊູມ</span>
+                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ຊູມ/ໝຸນ</span>
                             </div>
                             <div class="flex-1 min-h-[106mm] flex items-center justify-center bg-slate-50 rounded border border-slate-100 overflow-hidden p-1">
-                                <img id="docPassportScanImg" src="" alt="Passport Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ສຳເນົາໜ້າພາສປອດ (Passport Bio Page)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
+                                <img id="docPassportScanImg" src="" alt="Passport Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ສຳເນົາໜ້າພາສປອດ (Passport Bio Page)', { type: 'passport', recordId: currentViewingRecord?.id || document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
                                 <span id="docNoPassportScan" class="text-slate-400 text-xs">ບໍ່ມີຮູບພາບພາສປອດ</span>
                             </div>
                         </div>
@@ -1927,10 +1958,10 @@
                         <div class="border border-slate-300 rounded-lg p-2.5 flex flex-col bg-white min-h-0">
                             <div class="flex items-center justify-between mb-1.5 shrink-0">
                                 <p class="font-bold text-[11px] text-slate-800">ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Interview Day):</p>
-                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ກົດຊູມ</span>
+                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ຊູມ/ໝຸນ</span>
                             </div>
                             <div class="flex-1 min-h-[106mm] flex items-center justify-center bg-slate-50 rounded border border-slate-100 overflow-hidden p-1">
-                                <img id="docInterviewDayScanImg" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Interview Day)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
+                                <img id="docInterviewDayScanImg" src="" alt="Interview Day Photo" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Interview Day)', { type: 'interviewDay', recordId: currentViewingRecord?.id || document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
                                 <span id="docNoInterviewDayScan" class="text-slate-400 text-xs">ບໍ່ມີຮູບຖ່າຍມື້ສຳພາດ</span>
                             </div>
                         </div>
@@ -1938,10 +1969,10 @@
                         <div class="border border-slate-300 rounded-lg p-2.5 flex flex-col bg-white min-h-0">
                             <div class="flex items-center justify-between mb-1.5 shrink-0">
                                 <p class="font-bold text-[11px] text-slate-800 truncate">ຮູບໜ້າໂປຣໄຟລ໌ Facebook: <span id="docFacebookNameText" class="text-blue-700 font-normal"></span></p>
-                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold shrink-0 ml-1"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ກົດຊູມ</span>
+                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold shrink-0 ml-1"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ຊູມ/ໝຸນ</span>
                             </div>
                             <div class="flex-1 min-h-[106mm] flex items-center justify-center bg-slate-50 rounded border border-slate-100 overflow-hidden p-1">
-                                <img id="docFacebookScanImg" src="" alt="Facebook Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບໜ້າໂປຣໄຟລ໌ Facebook')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
+                                <img id="docFacebookScanImg" src="" alt="Facebook Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ຮູບໜ້າໂປຣໄຟລ໌ Facebook', { type: 'facebook', recordId: currentViewingRecord?.id || document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
                                 <span id="docNoFacebookScan" class="text-slate-400 text-xs">ບໍ່ມີຮູບໜ້າເຟສບຸກ</span>
                             </div>
                         </div>
@@ -1949,10 +1980,10 @@
                         <div class="border border-slate-300 rounded-lg p-2.5 flex flex-col bg-white min-h-0">
                             <div class="flex items-center justify-between mb-1.5 shrink-0">
                                 <p class="font-bold text-[11px] text-slate-800">ສຳເນົາໃບຕາດິນ (Land Title):</p>
-                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ກົດຊູມ</span>
+                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ຊູມ/ໝຸນ</span>
                             </div>
                             <div class="flex-1 min-h-[106mm] flex items-center justify-center bg-slate-50 rounded border border-slate-100 overflow-hidden p-1">
-                                <img id="docLandTitleScanImg" src="" alt="Land Title Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ສຳເນົາໃບຕາດິນ (Land Title)')" title="ກົດເພື່ອຊູມເບິ່ງຮູບ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
+                                <img id="docLandTitleScanImg" src="" alt="Land Title Scan" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.src, 'ສຳເນົາໃບຕາດິນ (Land Title)', { type: 'landTitle', recordId: currentViewingRecord?.id || document.getElementById('editingRecordId')?.value || '' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ" class="hidden max-h-[103mm] max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
                                 <span id="docNoLandTitleScan" class="text-slate-400 text-xs">ບໍ່ມີຮູບໃບຕາດິນ</span>
                             </div>
                         </div>
@@ -1985,10 +2016,14 @@
                 <span id="imageZoomPercent" class="text-xs font-mono font-bold bg-slate-800 px-2.5 py-1.5 rounded-full min-w-[56px] text-center">100%</span>
                 <button type="button" onclick="adjustImageZoom(0.25)" title="ຊູມເຂົ້າ" class="bg-slate-800 hover:bg-slate-700 text-white w-9 h-9 rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
                 <button type="button" onclick="zoomImageToActualPixels()" title="ຊູມຂະໜາດພິກເຊວແທ້ 1:1 (100% Real Pixels)" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 px-3 h-9 rounded-full text-xs font-bold">1:1 ແທ້</button>
-                <button type="button" onclick="rotateImageZoom()" title="ໝຸນຮູບ 90°" class="bg-slate-800 hover:bg-slate-700 text-white w-9 h-9 rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+                <button type="button" onclick="rotateImageZoom(-90)" title="ໝຸນຊ້າຍ 90°" class="bg-slate-800 hover:bg-slate-700 text-white w-9 h-9 rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                <button type="button" onclick="rotateImageZoom(90)" title="ໝຸນຂວາ 90°" class="bg-slate-800 hover:bg-slate-700 text-white w-9 h-9 rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+                <button type="button" id="imageZoomSaveRotateBtn" onclick="saveLightboxRotatedImage(this)" title="ບັນທຶກມຸມໝຸນຂອງຮູບໃບນີ້ລົງຟອມ & ຖານຂໍ້ມູນທັນທີ" class="hidden kd-btn kd-btn-primary kd-btn-sm">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>ບັນທຶກມຸມໝຸນ</span>
+                </button>
                 <button type="button" onclick="resetImageZoom()" title="ພໍດີໜ້າຈໍ (Fit)" class="bg-slate-800 hover:bg-slate-700 text-white px-3 h-9 rounded-full text-xs font-semibold">ພໍດີຈໍ</button>
-                <button type="button" id="imageZoomDownloadBtn" onclick="downloadCurrentLightboxFullSizeImage(this)" title="ດາວໂຫຼດຮູບຕົ້ນສະບັບ Full Size ລົງເຄື່ອງ" class="kd-btn kd-btn-primary kd-btn-sm">
-                    <i class="fa-solid fa-download" aria-hidden="true"></i><span>ດາວໂຫຼດ Full Size</span>
+                <button type="button" id="imageZoomDownloadBtn" onclick="downloadCurrentLightboxFullSizeImage(this)" title="ດາວໂຫຼດຮູບ Full HD ລົງເຄື່ອງ" class="kd-btn kd-btn-secondary kd-btn-sm">
+                    <i class="fa-solid fa-download text-[#118a3f]" aria-hidden="true"></i><span>ດາວໂຫຼດຮູບ</span>
                 </button>
                 <button type="button" onclick="closeImageZoomLightbox()" title="ປິດ (ESC)" class="kd-btn-danger-solid w-9 h-9 rounded-full flex items-center justify-center text-sm ml-0.5"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
@@ -1997,7 +2032,7 @@
             <img id="imageZoomImg" src="" alt="Zoom Preview" referrerpolicy="no-referrer" draggable="false" class="max-w-[94vw] max-h-[82vh] object-contain transition-transform duration-100 ease-out shadow-2xl rounded">
         </div>
         <div class="text-center text-[11px] text-slate-400 py-1.5 bg-slate-900/80 border-t border-slate-800 shrink-0">
-            ເລື່ອນລູກກິ້ງເມົ້າເພື່ອຊູມ • ກົດ <strong>"1:1 ແທ້"</strong> ເພື່ອເບິ່ງຄວາມລະອຽດພິກເຊວຕົ້ນສະບັບ • ກົດ <strong>"ດາວໂຫຼດ Full Size"</strong> ເພື່ອບັນທຶກຮູບເຕັມຂະໜາດ
+            ເລື່ອນລູກກິ້ງເມົ້າເພື່ອຊູມ • ກົດປຸ່ມ <strong>ໝຸນຊ້າຍ/ຂວາ</strong> ແລ້ວກົດ <strong>"ບັນທຶກມຸມໝຸນ"</strong> ເພື່ອໝຸນ & ບັນທຶກຮູບ Full HD ທັນທີ
         </div>
     </div>
 
@@ -2689,8 +2724,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.7.0';
-        const KD_APP_BUILD = 270;
+        const KD_APP_VERSION = '2.8.0';
+        const KD_APP_BUILD = 280;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -2842,22 +2877,24 @@
         let detectedSheetVersion = 2;
 
         // =========================================================================
-        // v2.6.0 FULL-SIZE ORIGINAL RESOLUTION IMAGE ENGINE + GOOGLE DRIVE =s0 URLs
+        // v2.8.0 FAST FULL HD (1920px @ 0.85) IMAGE ENGINE + PARALLEL UPLOAD + REAL FILE VERIFIER
         // =========================================================================
-        const KD_ORIGINAL_PASSTHROUGH_MAX_BYTES = 8 * 1024 * 1024; // <= 8 MB: keep 100% untouched original bytes!
-        const KD_ULTRA_HD_4K_MAX_DIM = 3840;                       // > 8 MB: Ultra-HD 4K 3840px @ 95% quality
+        const KD_FULL_HD_MAX_DIM = 1920;           // Locked strictly to Full HD 1920px (fast upload, ~220-380 KB, razor-sharp print!)
+        const KD_FULL_HD_JPEG_QUALITY = 0.85;
+        const KD_FAST_PASSTHROUGH_MAX_BYTES = 450 * 1024; // Only passthrough untouched if already <= 1920px AND <= 450 KB
 
         // Format Google Drive lh3.googleusercontent.com/d/<ID> links to exact desired resolution:
-        //   sizeParam = 's0'   -> 100% Original Full Resolution (for Lightbox Zoom, PDF A4, PPTX, ZIP Backup)
-        //   sizeParam = 'w240' -> Fast lightweight thumbnail (for Worker List Cards so scrolling stays 60fps)
-        //   sizeParam = 's1200'-> Crisp medium preview in form boxes
-        function formatDriveImageUrl(url, sizeParam = 's0') {
+        //   sizeParam = 's1920'-> Fast crisp Full HD 1920px (for Lightbox Zoom, PDF A4, PPTX, Form Previews)
+        //   sizeParam = 'w240' -> Ultra-fast lightweight thumbnail (for Worker List Cards so scrolling stays 60fps)
+        //   sizeParam = 's1200'-> Crisp medium preview in multi-page galleries
+        function formatDriveImageUrl(url, sizeParam = 's1920') {
             if (!url || typeof url !== 'string') return url || '';
             const u = url.trim();
             if (!u.startsWith('http')) return u;
+            const resolvedSize = (sizeParam === 's0') ? 's1920' : sizeParam;
             const m = u.match(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[A-Za-z0-9_-]{15,})(?:=[^/?#]*)?$/i);
             if (m) {
-                return sizeParam ? `${m[1]}=${sizeParam}` : m[1];
+                return resolvedSize ? `${m[1]}=${resolvedSize}` : m[1];
             }
             return u;
         }
@@ -2879,7 +2916,7 @@
         function probeImageDimensions(src) {
             return new Promise((resolve) => {
                 if (!src) { resolve(null); return; }
-                const probeSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's0') : src;
+                const probeSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's1920') : src;
                 const img = new Image();
                 img.onload = () => resolve({ w: img.naturalWidth || img.width || 0, h: img.naturalHeight || img.height || 0 });
                 img.onerror = () => resolve(null);
@@ -2887,9 +2924,8 @@
             });
         }
 
-        // Reads an uploaded File while preserving 100% Original Full Resolution & true MIME (.jpg / .png / .webp),
-        // automatically converting iPhone .heic / .heif to full-resolution .jpg (quality 0.96),
-        // and capping files > 8 MB to Ultra-HD 4K (3840px @ 0.95) so mobile browsers never run out of RAM.
+        // Reads an uploaded File and locks resolution strictly to Full HD (max 1920px longest side, JPEG quality 0.85),
+        // converting iPhone .heic/.heif automatically so every photo uploads & saves 8x-10x faster!
         async function readUploadedImageFullSize(file) {
             if (!file) return null;
             let workBlob = file;
@@ -2900,11 +2936,11 @@
             if (isHeic) {
                 try {
                     if (!window.heic2any) {
-                        showToast('ກຳລັງແປງໄຟລ໌ຮູບ iPhone (.HEIC) ເປັນ Full-Size JPG...', 'info');
+                        showToast('ກຳລັງແປງໄຟລ໌ຮູບ iPhone (.HEIC) ເປັນ Full HD JPG...', 'info');
                         await loadExternalScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
                     }
                     if (window.heic2any) {
-                        const converted = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.96 });
+                        const converted = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: KD_FULL_HD_JPEG_QUALITY });
                         workBlob = Array.isArray(converted) ? converted[0] : converted;
                     }
                 } catch (heicErr) {
@@ -2923,60 +2959,64 @@
             const byteSize = workBlob.size || estimateDataUrlBytes(rawDataUrl);
             const dims = await probeImageDimensions(rawDataUrl);
 
-            // Case 1: <= 8 MB and standard web-native image (JPEG / PNG / WebP) -> keep 100% UNTOUCHED ORIGINAL BYTES!
-            const isWebNative = /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawDataUrl);
-            if (byteSize <= KD_ORIGINAL_PASSTHROUGH_MAX_BYTES && isWebNative && dims && dims.w > 0) {
+            // Fast passthrough ONLY if already <= Full HD (1920px) AND already compact (<= 450 KB)
+            const isCompactJpgWebp = /^data:image\/(jpeg|jpg|webp);base64,/i.test(rawDataUrl);
+            if (isCompactJpgWebp && dims && dims.w > 0 && dims.w <= KD_FULL_HD_MAX_DIM && dims.h <= KD_FULL_HD_MAX_DIM && byteSize <= KD_FAST_PASSTHROUGH_MAX_BYTES) {
                 return {
                     dataUrl: rawDataUrl,
                     width: dims.w,
                     height: dims.h,
                     bytes: byteSize,
-                    isOriginalBytes: true
+                    isFullHd: true
                 };
             }
 
-            // Case 2: > 8 MB (e.g. 24MP–48MP raw camera file) or non-standard container -> render Ultra-HD 4K (3840px @ 95%)
+            // Lock to Full HD (max 1920px longest side @ 0.85 JPEG quality) for super-fast saving & upload!
             return await new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
-                    const origW = img.naturalWidth || img.width;
-                    const origH = img.naturalHeight || img.height;
+                    const origW = img.naturalWidth || img.width || 1280;
+                    const origH = img.naturalHeight || img.height || 960;
                     let w = origW, h = origH;
-                    const maxDim = byteSize > KD_ORIGINAL_PASSTHROUGH_MAX_BYTES ? KD_ULTRA_HD_4K_MAX_DIM : Math.max(origW, origH, KD_ULTRA_HD_4K_MAX_DIM);
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    if (w > KD_FULL_HD_MAX_DIM || h > KD_FULL_HD_MAX_DIM) {
+                        if (w >= h) {
+                            h = Math.max(1, Math.round((h * KD_FULL_HD_MAX_DIM) / w));
+                            w = KD_FULL_HD_MAX_DIM;
+                        } else {
+                            w = Math.max(1, Math.round((w * KD_FULL_HD_MAX_DIM) / h));
+                            h = KD_FULL_HD_MAX_DIM;
+                        }
                     }
                     const canvas = document.createElement('canvas');
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, w, h);
-                    const keepPng = /^data:image\/png/i.test(rawDataUrl) && byteSize <= KD_ORIGINAL_PASSTHROUGH_MAX_BYTES;
-                    const outMime = keepPng ? 'image/png' : 'image/jpeg';
-                    const outUrl = keepPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.95);
+                    const outUrl = canvas.toDataURL('image/jpeg', KD_FULL_HD_JPEG_QUALITY);
                     resolve({
                         dataUrl: outUrl,
                         width: w,
                         height: h,
                         bytes: estimateDataUrlBytes(outUrl),
-                        isOriginalBytes: (w === origW && h === origH && outMime === 'image/png')
+                        isFullHd: true
                     });
                 };
-                img.onerror = () => resolve({ dataUrl: rawDataUrl, width: dims?.w || 0, height: dims?.h || 0, bytes: byteSize, isOriginalBytes: true });
+                img.onerror = () => resolve(null);
                 img.src = rawDataUrl;
             });
         }
 
-        // Upload a single base64 photo to Google Drive (compatible with BOTH new v8 `uploadPhoto` AND existing live v7 `upsert`!)
+        // Upload a single Full HD base64 photo to Google Drive (compatible with BOTH v8 `uploadPhoto` AND live v7 `upsert`)
         async function uploadSingleFullSizePhotoToDrive(rec, roomId, kind, dataUrl, workerMetaStub) {
             if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) return { url: dataUrl || '' };
-            // Guard single-POST payload under Apps Script's limit (if an individual photo somehow exceeds 14 MB base64, step to 3840px 0.93)
+            // Enforce Full HD cap even on rotated/cropped/AI images before sending over network
             let safeDataUrl = dataUrl;
-            if (safeDataUrl.length > 14 * 1024 * 1024) {
-                safeDataUrl = await recompressBase64ForCloud(safeDataUrl, 3840, 0.93);
+            if (safeDataUrl.length > 900 * 1024) {
+                safeDataUrl = await recompressBase64ForCloud(safeDataUrl, KD_FULL_HD_MAX_DIM, KD_FULL_HD_JPEG_QUALITY);
             }
 
             // 1) If server is already v8+, use fast dedicated `action: 'uploadPhoto'`
@@ -3084,16 +3124,18 @@
 
             const isModernDriveServer = detectedSheetVersion >= 3;
 
-            // MODERN FULL-SIZE CHUNKED PER-PHOTO UPLOAD (Master v7 / v8+):
-            // Upload each pending `data:image/...` photo one-by-one at FULL ORIGINAL RESOLUTION without downscaling!
+            // MODERN FULL-HD UPLOAD ENGINE (Master v7 / v8+):
+            // Because images are locked to Full HD 1920px (~250-380 KB each), if total base64 payload across all new photos is <= 3.6 MB,
+            // we send ALL photos in ONE single fast `upsert` call (2-3 seconds total instead of 6 sequential round-trips!).
+            // If > 3.6 MB (e.g. 8 pages of Family Book at once), upload in parallel pairs for maximum speed!
             if (isModernDriveServer) {
                 const pendingTasks = [];
                 const singleSlots = [
-                    { field: 'passportImg', kind: 'passport', label: 'ຮູບພາສປອດ (Full Size)' },
-                    { field: 'workerPhoto', kind: '3x4', label: 'ຮູບແຮງງານ (Full Size)' },
-                    { field: 'interviewDayImg', kind: 'interview', label: 'ຮູບມື້ສຳພາດ (Full Size)' },
-                    { field: 'landTitleImg', kind: 'land', label: 'ຮູບໃບຕາດິນ (Full Size)' },
-                    { field: 'facebookImg', kind: 'fb', label: 'ຮູບ Facebook (Full Size)' }
+                    { field: 'passportImg', kind: 'passport', label: 'ຮູບພາສປອດ (Full HD)' },
+                    { field: 'workerPhoto', kind: '3x4', label: 'ຮູບແຮງງານ (Full HD)' },
+                    { field: 'interviewDayImg', kind: 'interview', label: 'ຮູບມື້ສຳພາດ (Full HD)' },
+                    { field: 'landTitleImg', kind: 'land', label: 'ຮູບໃບຕາດິນ (Full HD)' },
+                    { field: 'facebookImg', kind: 'fb', label: 'ຮູບ Facebook (Full HD)' }
                 ];
                 singleSlots.forEach(s => {
                     if (typeof copy[s.field] === 'string' && copy[s.field].startsWith('data:image')) {
@@ -3102,9 +3144,31 @@
                 });
                 copy.familyBookImgs.forEach((img, idx) => {
                     if (typeof img === 'string' && img.startsWith('data:image')) {
-                        pendingTasks.push({ type: 'family', index: idx, kind: `family_${idx + 1}`, label: `ສຳມະໂນຄົວ ໜ້າ ${idx + 1} (Full Size)`, dataUrl: img });
+                        pendingTasks.push({ type: 'family', index: idx, kind: `family_${idx + 1}`, label: `ສຳມະໂນຄົວ ໜ້າ ${idx + 1} (Full HD)`, dataUrl: img });
                     }
                 });
+
+                // Recompress any oversized >900KB base64 image to Full HD 1920px @ 0.85 upfront
+                for (const t of pendingTasks) {
+                    if (t.dataUrl.length > 900 * 1024) {
+                        const shrunk = await recompressBase64ForCloud(t.dataUrl, KD_FULL_HD_MAX_DIM, KD_FULL_HD_JPEG_QUALITY);
+                        if (shrunk) {
+                            t.dataUrl = shrunk;
+                            if (t.type === 'single') copy[t.field] = shrunk;
+                            else copy.familyBookImgs[t.index] = shrunk;
+                        }
+                    }
+                }
+
+                const totalBase64Chars = pendingTasks.reduce((acc, t) => acc + (t.dataUrl ? t.dataUrl.length : 0), 0);
+                // Fast Single-Shot Upload when total new photos <= 3.6 MB base64 (covers 95% of saves in 1 single HTTP request!)
+                if (pendingTasks.length > 0 && totalBase64Chars <= 3.6 * 1024 * 1024) {
+                    if (typeof onPhotoProgress === 'function') {
+                        onPhotoProgress(pendingTasks.length, pendingTasks.length, `ອັບໂຫຼດ Full HD ລວດດຽວ ${pendingTasks.length} ຮູບ`);
+                    }
+                    copy.familyBookImg = copy.familyBookImgs[0] || '';
+                    return copy;
+                }
 
                 if (pendingTasks.length > 0) {
                     const workerMetaStub = {
@@ -3388,10 +3452,10 @@
 
                         const payload = await preparePayloadWithOptimizedImages(rec, roomId, (curIdx, totPhotos, photoLabel) => {
                             const pct = Math.round(20 + (curIdx / Math.max(1, totPhotos)) * 70);
-                            updateCloudUI('syncing', `ກຳລັງອັບໂຫຼດຮູບ Full Size ${curIdx}/${totPhotos}: ${photoLabel}...`);
+                            updateCloudUI('syncing', `ກຳລັງອັບໂຫຼດຮູບ Full HD ${curIdx}/${totPhotos}: ${photoLabel}...`);
                             if (window.kdProcess) {
                                 window.kdProcess.update(syncProcId, {
-                                    title: `ກຳລັງອັບໂຫຼດຮູບ Full Size (${curIdx}/${totPhotos})`,
+                                    title: `ກຳລັງອັບໂຫຼດຮູບ Full HD (${curIdx}/${totPhotos})`,
                                     detail: `${rec.queueNo || ''} • ${photoLabel}`,
                                     where: `Google Drive (${KD_TARGET_DRIVE_FOLDER})`,
                                     progress: pct
@@ -4371,6 +4435,7 @@
             updateBadgesAndStats();
             renderRecordsList();
             updateQueuePreviewBadge();
+            if (typeof scheduleVerifyAllRecordImages === 'function') scheduleVerifyAllRecordImages(savedRecords);
         };
 
         // ==========================================
@@ -5193,35 +5258,212 @@ function doPost(e) {
             const container = document.getElementById('passportPreviewContainer');
             const img = document.getElementById('passportPreviewImg');
             if (container && img) {
-                img.src = (typeof dataUrl === 'string' && dataUrl.startsWith('http')) ? formatDriveImageUrl(dataUrl, 's0') : dataUrl;
+                img.src = (typeof dataUrl === 'string' && dataUrl.startsWith('http')) ? formatDriveImageUrl(dataUrl, 's1920') : dataUrl;
                 container.classList.remove('hidden');
                 updateImageResolutionBadge('passportResBadge', dataUrl);
             }
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
             if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
         }
 
-        function rotatePassportImage(deg) {
-            if (!currentPassportImg) return;
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.naturalHeight || img.height;
-                canvas.height = img.naturalWidth || img.width;
-                const ctx = canvas.getContext('2d');
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.translate(canvas.width / 2, canvas.height / 2);
-                ctx.rotate((deg * Math.PI) / 180);
-                ctx.drawImage(img, -(img.naturalWidth || img.width) / 2, -(img.naturalHeight || img.height) / 2);
-                const keepPng = /^data:image\/png/i.test(currentPassportImg);
-                const rotated = keepPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.96);
-                displayPassportPreview(rotated);
-            };
-            img.src = (typeof currentPassportImg === 'string' && currentPassportImg.startsWith('http'))
-                ? formatDriveImageUrl(currentPassportImg, 's0')
-                : currentPassportImg;
+        // =========================================================================
+        // v2.8.0 UNIVERSAL FULL-HD PHOTO ROTATION + INSTANT AUTO-SAVE (ALL SLOTS & LIGHTBOX)
+        // =========================================================================
+        async function rotateImageSourceToFullHdDataUrl(src, deg) {
+            if (!src || typeof src !== 'string') throw new Error('ບໍ່ພົບຮູບພາບ');
+            const normDeg = (((Number(deg) || 90) % 360) + 360) % 360;
+            if (normDeg === 0) return src;
+
+            let loadSrc = src;
+            let revokeUrl = '';
+            if (src.startsWith('http://') || src.startsWith('https://')) {
+                const fetchUrl = formatDriveImageUrl(src, 's1920');
+                try {
+                    const resp = await fetch(fetchUrl, { mode: 'cors', credentials: 'omit' });
+                    if (resp.ok) {
+                        const blob = await resp.blob();
+                        revokeUrl = URL.createObjectURL(blob);
+                        loadSrc = revokeUrl;
+                    } else {
+                        loadSrc = fetchUrl;
+                    }
+                } catch (e) {
+                    loadSrc = fetchUrl;
+                }
+            }
+
+            try {
+                return await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    if (!loadSrc.startsWith('data:') && !loadSrc.startsWith('blob:')) {
+                        img.crossOrigin = 'anonymous';
+                    }
+                    img.referrerPolicy = 'no-referrer';
+                    img.onload = () => {
+                        try {
+                            const srcW = img.naturalWidth || img.width || 1280;
+                            const srcH = img.naturalHeight || img.height || 960;
+                            const swapAxes = (normDeg === 90 || normDeg === 270);
+                            let outW = swapAxes ? srcH : srcW;
+                            let outH = swapAxes ? srcW : srcH;
+                            let scale = 1;
+                            if (outW > KD_FULL_HD_MAX_DIM || outH > KD_FULL_HD_MAX_DIM) {
+                                scale = KD_FULL_HD_MAX_DIM / Math.max(outW, outH);
+                                outW = Math.max(1, Math.round(outW * scale));
+                                outH = Math.max(1, Math.round(outH * scale));
+                            }
+                            const drawW = Math.max(1, Math.round(srcW * scale));
+                            const drawH = Math.max(1, Math.round(srcH * scale));
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = outW;
+                            canvas.height = outH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, outW, outH);
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.translate(outW / 2, outH / 2);
+                            ctx.rotate((normDeg * Math.PI) / 180);
+                            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                            resolve(canvas.toDataURL('image/jpeg', KD_FULL_HD_JPEG_QUALITY));
+                        } catch (errCanvas) {
+                            reject(errCanvas);
+                        }
+                    };
+                    img.onerror = () => reject(new Error('ໂຫຼດຮູບເພື່ອໝຸນບໍ່ສຳເລັດ'));
+                    img.src = loadSrc;
+                });
+            } finally {
+                if (revokeUrl) setTimeout(() => URL.revokeObjectURL(revokeUrl), 3000);
+            }
+        }
+
+        async function persistRotatedPhotoToRecordAndUI(targetRecordId, slotType, rotatedDataUrl, familyIdx) {
+            const activeEditingId = (document.getElementById('editingRecordId')?.value || '').trim();
+            const recId = (targetRecordId || activeEditingId || '').trim();
+
+            // 1) Update active form state if we are in a new form OR editing this same worker
+            const touchesCurrentForm = (!recId) || (activeEditingId === recId);
+            if (touchesCurrentForm) {
+                if (slotType === 'passport') {
+                    displayPassportPreview(rotatedDataUrl);
+                } else if (slotType === 'worker') {
+                    aiPhotoRawSource = rotatedDataUrl;
+                    aiPhotoOriginal3x4 = rotatedDataUrl;
+                    setExtraPhoto('worker', rotatedDataUrl);
+                } else if (slotType === 'interviewDay' || slotType === 'landTitle' || slotType === 'facebook') {
+                    setExtraPhoto(slotType, rotatedDataUrl);
+                } else if (slotType === 'familyBook') {
+                    const idx = Number(familyIdx);
+                    if (!isNaN(idx) && idx >= 0 && idx < currentFamilyBookImgs.length) {
+                        currentFamilyBookImgs[idx] = rotatedDataUrl;
+                        currentFamilyBookImg = currentFamilyBookImgs[0] || '';
+                        renderFamilyBookGallery();
+                        if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
+                        if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
+                        if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
+                    }
+                }
+            }
+
+            // 2) If this photo belongs to an already-saved worker record, save immediately to IndexedDB + Google Drive!
+            let savedToRecord = false;
+            if (recId && Array.isArray(savedRecords)) {
+                const existing = savedRecords.find(r => r.id === recId);
+                if (existing) {
+                    const updated = { ...existing };
+                    if (slotType === 'passport') updated.passportImg = rotatedDataUrl;
+                    else if (slotType === 'worker') updated.workerPhoto = rotatedDataUrl;
+                    else if (slotType === 'interviewDay') updated.interviewDayImg = rotatedDataUrl;
+                    else if (slotType === 'landTitle') updated.landTitleImg = rotatedDataUrl;
+                    else if (slotType === 'facebook') updated.facebookImg = rotatedDataUrl;
+                    else if (slotType === 'familyBook') {
+                        const arr = Array.isArray(updated.familyBookImgs) && updated.familyBookImgs.length
+                            ? [...updated.familyBookImgs]
+                            : (updated.familyBookImg ? [updated.familyBookImg] : []);
+                        const idx = Number(familyIdx);
+                        if (!isNaN(idx) && idx >= 0 && idx < arr.length) {
+                            arr[idx] = rotatedDataUrl;
+                        }
+                        updated.familyBookImgs = arr;
+                        updated.familyBookImg = arr[0] || '';
+                    }
+                    if (typeof sanitizeRecordDocChecklistWithRealFiles === 'function') {
+                        updated.docChecklist = sanitizeRecordDocChecklistWithRealFiles(updated);
+                    }
+                    await saveRecordToDB(updated);
+                    savedToRecord = true;
+
+                    // Refresh open PDF preview modal immediately if viewing this worker
+                    const printModal = document.getElementById('printModal');
+                    if (printModal && !printModal.classList.contains('hidden') && currentViewingRecord && currentViewingRecord.id === recId) {
+                        openPrintPreviewModal(updated);
+                    }
+                    updateBadgesAndStats();
+                    renderRecordsList({ preserveFiltersDOM: true });
+                }
+            }
+
+            // Also refresh open PDF preview if previewing an unsaved form
+            const printModal = document.getElementById('printModal');
+            if (!savedToRecord && printModal && !printModal.classList.contains('hidden') && currentViewingRecord && !recId) {
+                openPrintPreviewModal(collectFormData());
+            }
+
+            return savedToRecord;
+        }
+
+        async function rotatePassportImage(deg = 90, btnEl = null) {
+            if (!currentPassportImg) {
+                showToast('ຍັງບໍ່ມີຮູບພາສປອດໃຫ້ໝຸນ', 'warning');
+                return;
+            }
+            return runWithButtonFeedback(btnEl, 'ກຳລັງໝຸນ...', 'ບັນທຶກແລ້ວ ✓', async () => {
+                try {
+                    const rotated = await rotateImageSourceToFullHdDataUrl(currentPassportImg, deg);
+                    const editingId = (document.getElementById('editingRecordId')?.value || '').trim();
+                    const savedToRec = await persistRotatedPhotoToRecordAndUI(editingId, 'passport', rotated);
+                    showToast(savedToRec
+                        ? '🔄 ໝຸນຮູບພາສປອດ & ບັນທຶກ Full HD ຂຶ້ນລະບົບສຳເລັດ!'
+                        : '🔄 ໝຸນຮູບພາສປອດ (Full HD) ແລ້ວ — ພ້ອມບັນທຶກ!', 'success');
+                    return true;
+                } catch (err) {
+                    showToast('ບໍ່ສາມາດໝຸນຮູບພາສປອດໄດ້ ກະລຸນາລອງໃໝ່', 'warning');
+                    return false;
+                }
+            });
+        }
+
+        async function rotateAndSavePhotoSlot(type, deg = 90, familyIdx = undefined, btnEl = null) {
+            let src = '';
+            if (type === 'worker') src = currentWorkerPhoto;
+            else if (type === 'interviewDay') src = currentInterviewDayImg;
+            else if (type === 'landTitle') src = currentLandTitleImg;
+            else if (type === 'facebook') src = currentFacebookImg;
+            else if (type === 'familyBook') {
+                const idx = Number(familyIdx);
+                src = (!isNaN(idx) && currentFamilyBookImgs[idx]) ? currentFamilyBookImgs[idx] : '';
+            }
+            if (!src) {
+                showToast('ຍັງບໍ່ມີຮູບພາບໃນຊ່ອງນີ້', 'warning');
+                return;
+            }
+            return runWithButtonFeedback(btnEl, 'ໝຸນ...', 'ບັນທຶກ ✓', async () => {
+                try {
+                    const rotated = await rotateImageSourceToFullHdDataUrl(src, deg);
+                    const editingId = (document.getElementById('editingRecordId')?.value || '').trim();
+                    const savedToRec = await persistRotatedPhotoToRecordAndUI(editingId, type, rotated, familyIdx);
+                    showToast(savedToRec
+                        ? '🔄 ໝຸນຮູບ & ບັນທຶກ Full HD ລົງຖານຂໍ້ມູນສຳເລັດ!'
+                        : '🔄 ໝຸນຮູບ (Full HD) ຮຽບຮ້ອຍແລ້ວ!', 'success');
+                    return true;
+                } catch (err) {
+                    showToast('ບໍ່ສາມາດໝຸນຮູບພາບໄດ້ ກະລຸນາກວດສອບອິນເຕີເນັດ', 'warning');
+                    return false;
+                }
+            });
         }
 
         async function rescanCurrentPassportImage(btnEl) {
@@ -5937,14 +6179,23 @@ function doPost(e) {
             const sw = Math.max(50, Math.round(cropRect.w * cropImgObj.width));
             const sh = Math.max(50, Math.round(cropRect.h * cropImgObj.height));
 
+            let outW = sw, outH = sh;
+            if (outW > KD_FULL_HD_MAX_DIM || outH > KD_FULL_HD_MAX_DIM) {
+                const sc = KD_FULL_HD_MAX_DIM / Math.max(outW, outH);
+                outW = Math.max(50, Math.round(outW * sc));
+                outH = Math.max(50, Math.round(outH * sc));
+            }
+
             const out = document.createElement('canvas');
-            out.width = sw;
-            out.height = sh;
+            out.width = outW;
+            out.height = outH;
             const octx = out.getContext('2d');
+            octx.fillStyle = '#ffffff';
+            octx.fillRect(0, 0, outW, outH);
             octx.imageSmoothingEnabled = true;
             octx.imageSmoothingQuality = 'high';
-            octx.drawImage(cropImgObj, sx, sy, sw, sh, 0, 0, sw, sh);
-            const croppedDataUrl = out.toDataURL('image/jpeg', 0.96);
+            octx.drawImage(cropImgObj, sx, sy, sw, sh, 0, 0, outW, outH);
+            const croppedDataUrl = out.toDataURL('image/jpeg', KD_FULL_HD_JPEG_QUALITY);
             closeInteractiveCropModal();
             displayPassportPreview(croppedDataUrl);
             runPassportAutoOCR(croppedDataUrl);
@@ -5961,7 +6212,7 @@ function doPost(e) {
             const cb = document.getElementById('workerAiPhotoToggle');
             const lbl = document.getElementById('workerAiToggleLabelText');
             if (cb && lbl) {
-                lbl.textContent = cb.checked ? 'AI 3x4 ພື້ນຂາວ' : 'ຮູບເຕັມໃບ Full Size';
+                lbl.textContent = cb.checked ? 'AI 3x4 ພື້ນຂາວ' : 'ຮູບເຕັມໃບ Full HD';
             }
         }
 
@@ -6831,12 +7082,10 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 currentFamilyBookImg = currentFamilyBookImgs[0] || '';
                 renderFamilyBookGallery();
                 if (added > 0) {
-                    document.querySelectorAll('input[name="docCheck"]').forEach(chk => {
-                        if (chk.value === 'ປຶ້ມສຳມະໂນຄົວ') chk.checked = true;
-                    });
+                    if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
                     if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
                     if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
-                    showToast(`✅ ເພີ່ມໜ້າສຳມະໂນຄົວ Full Size ສຳເລັດ (ລວມ ${currentFamilyBookImgs.length} ໜ້າ)`, 'success');
+                    showToast(`✅ ເພີ່ມໜ້າສຳມະໂນຄົວ Full HD ສຳເລັດ (ລວມ ${currentFamilyBookImgs.length} ໜ້າ)`, 'success');
                 }
                 return;
             }
@@ -6851,14 +7100,14 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     if (aiEnabled) {
                         autoEnhanceWorkerPhotoInstant(full.dataUrl);
                     } else {
-                        // Switch OFF -> Keep 100% Full-Size uncropped original image!
+                        // Switch OFF -> Keep Full-HD uncropped image!
                         aiPhotoOriginal3x4 = full.dataUrl;
                         setExtraPhoto('worker', full.dataUrl);
-                        showToast(`🖼️ ອັບໂຫຼດຮູບແຮງງານເຕັມໃບ Full Size (${full.width}×${full.height} px) ສຳເລັດ!`, 'success');
+                        showToast(`🖼️ ອັບໂຫຼດຮູບແຮງງານເຕັມໃບ Full HD (${full.width}×${full.height} px • ${formatByteSizeShort(full.bytes)}) ສຳເລັດ!`, 'success');
                     }
                 } else {
                     setExtraPhoto(type, full.dataUrl);
-                    showToast(`🖼️ ອັບໂຫຼດຮູບ Full Size (${full.width}×${full.height} px • ${formatByteSizeShort(full.bytes)}) ສຳເລັດ!`, 'success');
+                    showToast(`🖼️ ອັບໂຫຼດຮູບ Full HD (${full.width}×${full.height} px • ${formatByteSizeShort(full.bytes)}) ສຳເລັດ!`, 'success');
                 }
             } catch (err) {
                 showToast('ບໍ່ສາມາດອ່ານໄຟລ໌ຮູບພາບໄດ້', 'warning');
@@ -6870,6 +7119,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             currentFamilyBookImgs.splice(index, 1);
             currentFamilyBookImg = currentFamilyBookImgs[0] || '';
             renderFamilyBookGallery();
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
             if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
             showToast(`ລຶບໜ້າສຳມະໂນຄົວແລ້ວ (ເຫຼືອ ${currentFamilyBookImgs.length} ໜ້າ)`, 'info');
@@ -6879,12 +7129,15 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const gallery = document.getElementById('familyBookGallery');
             const badge = document.getElementById('familyBookCountBadge');
             const clearBtn = document.getElementById('clearFamilyBookBtn');
-            if (badge) badge.textContent = `${currentFamilyBookImgs.length} ໜ້າ`;
+            const validCount = Array.isArray(currentFamilyBookImgs)
+                ? currentFamilyBookImgs.filter(x => typeof isRealUploadedImageRef === 'function' ? isRealUploadedImageRef(x) : !!x).length
+                : 0;
+            if (badge) badge.textContent = `${validCount} ໜ້າ`;
             if (!gallery) return;
 
             if (!currentFamilyBookImgs.length) {
                 gallery.className = 'min-h-[176px] max-h-56 overflow-y-auto bg-white border border-dashed border-slate-300 rounded-xl p-1.5 flex items-center justify-center';
-                gallery.innerHTML = '<span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ເພີ່ມໄດ້ຫຼາຍໜ້າ • Full Size)</span>';
+                gallery.innerHTML = '<span id="familyBookPlaceholder" class="text-[11px] text-slate-400 text-center">ຍັງບໍ່ມີຮູບປຶ້ມສຳມະໂນຄົວ (ຕ້ອງ ≥2 ໜ້າ • Full HD)</span>';
                 if (clearBtn) clearBtn.classList.add('hidden');
                 return;
             }
@@ -6892,17 +7145,27 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             if (clearBtn) clearBtn.classList.remove('hidden');
             gallery.className = 'min-h-[176px] max-h-56 overflow-y-auto bg-white border border-dashed border-slate-300 rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-3 gap-2 content-start';
             gallery.innerHTML = currentFamilyBookImgs.map((src, idx) => {
-                const fullSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's0') : src;
+                const fullSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's1920') : src;
                 const prevSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's1200') : src;
                 return `
                 <div class="relative group border border-slate-200 rounded-lg overflow-hidden bg-slate-900/5 h-28 flex items-center justify-center p-0.5">
                     <img src="${prevSrc}" data-full-src="${kdEsc(fullSrc)}" alt="Family Book Page ${idx + 1}" referrerpolicy="no-referrer"
-                         onclick="openImageZoomLightbox(this.dataset.fullSrc || this.src, 'ປຶ້ມສຳມະໂນຄົວ - ໜ້າ ${idx + 1} (Full Size)')"
-                         title="ກົດເພື່ອຊູມເບິ່ງຮູບ Full Size"
+                         onclick="openImageZoomLightbox(this.dataset.fullSrc || this.src, 'ປຶ້ມສຳມະໂນຄົວ - ໜ້າ ${idx + 1} (Full HD)', { type: 'familyBook', pageIndex: ${idx}, recordId: document.getElementById('editingRecordId')?.value || '' })"
+                         title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ"
                          class="max-w-full max-h-full object-contain cursor-zoom-in">
-                    <span class="absolute bottom-0.5 left-0.5 bg-[#118a3f]/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">ໜ້າ ${idx + 1}</span>
+                    <span class="absolute bottom-0.5 left-0.5 bg-[#118a3f]/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full pointer-events-none">ໜ້າ ${idx + 1}</span>
+                    <div class="absolute bottom-0.5 right-0.5 flex items-center gap-0.5">
+                        <button type="button" onclick="event.stopPropagation(); rotateAndSavePhotoSlot('familyBook', -90, ${idx}, this)" title="ໝຸນຊ້າຍ 90° & ບັນທຶກ"
+                                class="bg-slate-900/85 hover:bg-[#118a3f] text-white w-5 h-5 rounded-full flex items-center justify-center text-[9px] shadow cursor-pointer">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); rotateAndSavePhotoSlot('familyBook', 90, ${idx}, this)" title="ໝຸນຂວາ 90° & ບັນທຶກ"
+                                class="bg-slate-900/85 hover:bg-[#118a3f] text-white w-5 h-5 rounded-full flex items-center justify-center text-[9px] shadow cursor-pointer">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <button type="button" onclick="event.stopPropagation(); removeFamilyBookPage(${idx})" title="ລຶບໜ້ານີ້"
-                            class="absolute top-1 right-1 kd-btn-danger-solid w-5 h-5 rounded-full flex items-center justify-center text-[9px] shadow">
+                            class="absolute top-1 right-1 kd-btn-danger-solid w-5 h-5 rounded-full flex items-center justify-center text-[9px] shadow cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>`;
@@ -6915,24 +7178,30 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         function setExtraPhoto(type, dataUrl) {
-            const toPreviewSrc = (u) => (typeof u === 'string' && u.startsWith('http')) ? formatDriveImageUrl(u, 's0') : (u || '');
+            const toPreviewSrc = (u) => (typeof u === 'string' && u.startsWith('http')) ? formatDriveImageUrl(u, 's1920') : (u || '');
             if (type === 'worker') {
                 currentWorkerPhoto = dataUrl || '';
                 const img = document.getElementById('workerPhotoPreview');
                 const ph = document.getElementById('workerPhotoPlaceholder');
                 const reBtn = document.getElementById('reEnhanceWorkerPhotoBtn');
+                const rotRow = document.getElementById('workerRotateActionRow');
+                const clrBtn = document.getElementById('clearWorkerPhotoBtn');
                 if (img && ph) {
                     if (currentWorkerPhoto) {
                         img.src = toPreviewSrc(currentWorkerPhoto);
                         img.classList.remove('hidden');
                         ph.classList.add('hidden');
                         if (reBtn) reBtn.classList.remove('hidden');
+                        if (rotRow) rotRow.classList.remove('hidden');
+                        if (clrBtn) clrBtn.classList.remove('hidden');
                         updateImageResolutionBadge('workerResBadge', currentWorkerPhoto);
                     } else {
                         img.src = '';
                         img.classList.add('hidden');
                         ph.classList.remove('hidden');
                         if (reBtn) reBtn.classList.add('hidden');
+                        if (rotRow) rotRow.classList.add('hidden');
+                        if (clrBtn) clrBtn.classList.add('hidden');
                         updateImageResolutionBadge('workerResBadge', '');
                     }
                 }
@@ -6941,18 +7210,24 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const img = document.getElementById('interviewDayPreview');
                 const ph = document.getElementById('interviewDayPlaceholder');
                 const btn = document.getElementById('clearInterviewDayBtn');
+                const rotL = document.getElementById('rotLInterviewDayBtn');
+                const rotR = document.getElementById('rotRInterviewDayBtn');
                 if (img && ph) {
                     if (currentInterviewDayImg) {
                         img.src = toPreviewSrc(currentInterviewDayImg);
                         img.classList.remove('hidden');
                         ph.classList.add('hidden');
                         if (btn) btn.classList.remove('hidden');
+                        if (rotL) rotL.classList.remove('hidden');
+                        if (rotR) rotR.classList.remove('hidden');
                         updateImageResolutionBadge('interviewDayResBadge', currentInterviewDayImg);
                     } else {
                         img.src = '';
                         img.classList.add('hidden');
                         ph.classList.remove('hidden');
                         if (btn) btn.classList.add('hidden');
+                        if (rotL) rotL.classList.add('hidden');
+                        if (rotR) rotR.classList.add('hidden');
                         updateImageResolutionBadge('interviewDayResBadge', '');
                     }
                 }
@@ -6971,18 +7246,24 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const img = document.getElementById('landTitlePreview');
                 const ph = document.getElementById('landTitlePlaceholder');
                 const btn = document.getElementById('clearLandTitleBtn');
+                const rotL = document.getElementById('rotLLandTitleBtn');
+                const rotR = document.getElementById('rotRLandTitleBtn');
                 if (img && ph) {
                     if (currentLandTitleImg) {
                         img.src = toPreviewSrc(currentLandTitleImg);
                         img.classList.remove('hidden');
                         ph.classList.add('hidden');
                         if (btn) btn.classList.remove('hidden');
+                        if (rotL) rotL.classList.remove('hidden');
+                        if (rotR) rotR.classList.remove('hidden');
                         updateImageResolutionBadge('landTitleResBadge', currentLandTitleImg);
                     } else {
                         img.src = '';
                         img.classList.add('hidden');
                         ph.classList.remove('hidden');
                         if (btn) btn.classList.add('hidden');
+                        if (rotL) rotL.classList.add('hidden');
+                        if (rotR) rotR.classList.add('hidden');
                         updateImageResolutionBadge('landTitleResBadge', '');
                     }
                 }
@@ -6991,22 +7272,29 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const img = document.getElementById('facebookPreview');
                 const ph = document.getElementById('facebookPlaceholder');
                 const btn = document.getElementById('clearFacebookBtn');
+                const rotL = document.getElementById('rotLFacebookBtn');
+                const rotR = document.getElementById('rotRFacebookBtn');
                 if (img && ph) {
                     if (currentFacebookImg) {
                         img.src = toPreviewSrc(currentFacebookImg);
                         img.classList.remove('hidden');
                         ph.classList.add('hidden');
                         if (btn) btn.classList.remove('hidden');
+                        if (rotL) rotL.classList.remove('hidden');
+                        if (rotR) rotR.classList.remove('hidden');
                         updateImageResolutionBadge('facebookResBadge', currentFacebookImg);
                     } else {
                         img.src = '';
                         img.classList.add('hidden');
                         ph.classList.remove('hidden');
                         if (btn) btn.classList.add('hidden');
+                        if (rotL) rotL.classList.add('hidden');
+                        if (rotR) rotR.classList.add('hidden');
                         updateImageResolutionBadge('facebookResBadge', '');
                     }
                 }
             }
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             if (typeof updateFormSectionSummaryBadges === 'function') updateFormSectionSummaryBadges();
             if (typeof saveFormDraft === 'function' && !window.__kdRestoringDraft && !window.__kdResettingForm) saveFormDraft();
         }
@@ -7400,9 +7688,20 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         function collectFormData() {
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             const editingId = document.getElementById('editingRecordId').value;
             const existingQueue = document.getElementById('editingQueueNo').value;
-            const checkedDocs = Array.from(document.querySelectorAll('input[name="docCheck"]:checked')).map(c => c.value);
+            const rawCheckedDocs = Array.from(document.querySelectorAll('input[name="docCheck"]:checked')).map(c => c.value);
+            const checkedDocs = (typeof sanitizeRecordDocChecklistWithRealFiles === 'function')
+                ? sanitizeRecordDocChecklistWithRealFiles({
+                    docChecklist: rawCheckedDocs,
+                    passportImg: currentPassportImg,
+                    workerPhoto: currentWorkerPhoto,
+                    familyBookImgs: currentFamilyBookImgs,
+                    familyBookImg: currentFamilyBookImgs[0] || currentFamilyBookImg || '',
+                    landTitleImg: currentLandTitleImg
+                })
+                : rawCheckedDocs;
             const prov = document.getElementById('provinceSelect').value;
             const dist = document.getElementById('districtSelect').value;
 
@@ -7839,7 +8138,10 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             document.getElementById('notes').value = rec.notes || '';
 
             if (rec.passportImg) displayPassportPreview(rec.passportImg);
-            else document.getElementById('passportPreviewContainer').classList.add('hidden');
+            else {
+                currentPassportImg = '';
+                document.getElementById('passportPreviewContainer').classList.add('hidden');
+            }
 
             setExtraPhoto('worker', rec.workerPhoto || '');
             setExtraPhoto('interviewDay', rec.interviewDayImg || '');
@@ -7847,6 +8149,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             setExtraPhoto('landTitle', rec.landTitleImg || '');
             document.getElementById('facebookName').value = rec.facebookName || '';
             setExtraPhoto('facebook', rec.facebookImg || '');
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             loadSignatureImageToCanvas('worker', rec.workerSig || '');
             loadSignatureImageToCanvas('interviewer', rec.interviewerSig || '');
 
@@ -8000,21 +8303,239 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         // ==========================================
-        // % DOCUMENT COMPLETENESS ENGINE (5 OFFICIAL CRITERIA = 100%)
-        // 1. ຂໍ້ມູນພາສປອດ (Passport No + EN Name + Passport Image) = 20%
-        // 2. ຂໍ້ມູນໃບຕາດິນ (Land Title Image) = 20%
-        // 3. ປຶ້ມສຳມະໂນຄົວ >= 2 ໜ້າຂຶ້ນໄປ (ໜ້າຫຼັກ + ໜ້າແຮງງານ) = 20%
-        // 4. ຮູບໜ້າ Facebook (Facebook Image) = 20%
-        // 5. ຮູບຖ່າຍແຮງງານ / ຮູບມື້ສຳພາດ (Worker Photo or Interview Day Photo) = 20%
+        // % DOCUMENT COMPLETENESS ENGINE (5 OFFICIAL CRITERIA = 100%) + STRICT REAL-FILE VERIFIER (v2.8.0)
+        // 1. ຂໍ້ມູນພາສປອດ (Passport No + EN Name + Verified Real Passport Image) = 20%
+        // 2. ຂໍ້ມູນໃບຕາດິນ (Verified Real Land Title Image) = 20%
+        // 3. ປຶ້ມສຳມະໂນຄົວ >= 2 ໜ້າຈິງຂຶ້ນໄປ (ໜ້າຫຼັກ + ໜ້າແຮງງານ) = 20%
+        // 4. ຮູບໜ້າ Facebook (Verified Real Facebook Image) = 20%
+        // 5. ຮູບຖ່າຍແຮງງານ / ຮູບມື້ສຳພາດ (Verified Real Worker Photo or Interview Day Photo) = 20%
         // ==========================================
         let currentDocCompletenessFilter = 'ALL'; // 'ALL' | 'COMPLETE' | 'INCOMPLETE'
+        const deadImageKeySet = new Set();        // Drive IDs / URLs confirmed broken or missing (404 / deleted / 0px)
+        const verifiedImageKeySet = new Set();    // Drive IDs / URLs confirmed loadable with real pixels > 0
+        const probingImageKeySet = new Set();
+        let deadImageRefreshTimer = null;
+
+        function getImageVerifyKey(src) {
+            if (!src || typeof src !== 'string') return '';
+            const u = src.trim();
+            const m = u.match(/googleusercontent\.com\/d\/([A-Za-z0-9_-]{15,})/i);
+            if (m) return 'gdrive:' + m[1];
+            const m2 = u.match(/[?&]id=([A-Za-z0-9_-]{15,})/i);
+            if (m2) return 'gdrive:' + m2[1];
+            return u.replace(/=[^/?#]*$/, '');
+        }
+
+        // Strict verification: returns true ONLY when `src` is a genuine base64 image payload or a live loadable HTTP image URL
+        // (Rejects empty strings, "true", "1", "null", filenames without URLs, broken data URLs, and deleted/404 Drive files!)
+        function isRealUploadedImageRef(src) {
+            if (!src || typeof src !== 'string') return false;
+            const s = src.trim();
+            if (s.length < 18) return false;
+            if (/^(null|undefined|false|true|none|na|-|0|1)$/i.test(s)) return false;
+
+            if (s.startsWith('data:image/')) {
+                const commaIdx = s.indexOf(';base64,');
+                if (commaIdx < 0) return false;
+                const payloadLen = s.length - (commaIdx + 8);
+                return payloadLen >= 160; // Reject tiny 1x1 blank/corrupt data URLs
+            }
+
+            if (s.startsWith('https://') || s.startsWith('http://')) {
+                const key = getImageVerifyKey(s);
+                if (key && deadImageKeySet.has(key)) return false;
+                return true;
+            }
+            return false;
+        }
+        window.isRealUploadedImageRef = isRealUploadedImageRef;
+
+        function markImageUrlAsDeadAndRefresh(src) {
+            const key = getImageVerifyKey(src);
+            if (!key || deadImageKeySet.has(key)) return;
+            deadImageKeySet.add(key);
+            verifiedImageKeySet.delete(key);
+            clearTimeout(deadImageRefreshTimer);
+            deadImageRefreshTimer = setTimeout(() => {
+                if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
+                if (typeof updateBadgesAndStats === 'function') updateBadgesAndStats();
+                if (typeof renderRecordsList === 'function') renderRecordsList({ preserveFiltersDOM: true });
+                if (typeof updateLiveFormDocCompletenessUI === 'function') updateLiveFormDocCompletenessUI();
+            }, 180);
+        }
+
+        function probeSingleRemoteImageExists(url) {
+            return new Promise((resolve) => {
+                if (!url || typeof url !== 'string' || !url.startsWith('http')) { resolve(true); return; }
+                const key = getImageVerifyKey(url);
+                if (!key) { resolve(false); return; }
+                if (verifiedImageKeySet.has(key)) { resolve(true); return; }
+                if (deadImageKeySet.has(key)) { resolve(false); return; }
+                if (probingImageKeySet.has(key)) { resolve(true); return; }
+
+                probingImageKeySet.add(key);
+                const img = new Image();
+                img.referrerPolicy = 'no-referrer';
+                const timer = setTimeout(() => {
+                    probingImageKeySet.delete(key);
+                    resolve(true); // Network timeout is not treated as deleted file
+                }, 12000);
+
+                img.onload = () => {
+                    clearTimeout(timer);
+                    probingImageKeySet.delete(key);
+                    const nw = img.naturalWidth || img.width || 0;
+                    const nh = img.naturalHeight || img.height || 0;
+                    if (nw > 1 && nh > 1) {
+                        verifiedImageKeySet.add(key);
+                        resolve(true);
+                    } else {
+                        markImageUrlAsDeadAndRefresh(url);
+                        resolve(false);
+                    }
+                };
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    probingImageKeySet.delete(key);
+                    if (navigator.onLine) {
+                        markImageUrlAsDeadAndRefresh(url);
+                    }
+                    resolve(false);
+                };
+                img.src = formatDriveImageUrl(url, 'w240');
+            });
+        }
+
+        // Background throttled real-file existence verifier across all loaded records (detects any missing/deleted Drive photo automatically!)
+        let verifyQueueRunning = false;
+        async function scheduleVerifyAllRecordImages(records) {
+            if (!navigator.onLine || verifyQueueRunning || !Array.isArray(records) || !records.length) return;
+            const urlsToProbe = [];
+            const seenKeys = new Set();
+            const collectUrl = (u) => {
+                if (!u || typeof u !== 'string' || !u.startsWith('http')) return;
+                const k = getImageVerifyKey(u);
+                if (!k || seenKeys.has(k) || verifiedImageKeySet.has(k) || deadImageKeySet.has(k) || probingImageKeySet.has(k)) return;
+                seenKeys.add(k);
+                urlsToProbe.push(u);
+            };
+            for (const r of records) {
+                if (!r) continue;
+                collectUrl(r.passportImg);
+                collectUrl(r.workerPhoto);
+                collectUrl(r.interviewDayImg);
+                collectUrl(r.landTitleImg);
+                collectUrl(r.facebookImg);
+                if (Array.isArray(r.familyBookImgs) && r.familyBookImgs.length) {
+                    r.familyBookImgs.forEach(collectUrl);
+                } else {
+                    collectUrl(r.familyBookImg);
+                }
+            }
+            if (!urlsToProbe.length) return;
+
+            verifyQueueRunning = true;
+            try {
+                const CONCURRENCY = 8;
+                for (let i = 0; i < urlsToProbe.length; i += CONCURRENCY) {
+                    if (!navigator.onLine) break;
+                    const batch = urlsToProbe.slice(i, i + CONCURRENCY);
+                    await Promise.all(batch.map(probeSingleRemoteImageExists));
+                }
+            } finally {
+                verifyQueueRunning = false;
+            }
+        }
+
+        // Sanitizes `docChecklist` array against actual uploaded files on a record (eliminates phantom checkmarks on [KOD-0024] PAN, [VK-010] SONETHANA, etc.!)
+        function sanitizeRecordDocChecklistWithRealFiles(rec) {
+            const r = rec || {};
+            const rawList = Array.isArray(r.docChecklist) ? r.docChecklist : [];
+            const hasPassportFile = isRealUploadedImageRef(r.passportImg);
+            const hasFamilyFiles = getFamilyBookImagesCount(r) >= 2;
+            const hasLandFile = isRealUploadedImageRef(r.landTitleImg);
+            const hasWorker3x4File = isRealUploadedImageRef(r.workerPhoto);
+
+            const kept = rawList.filter(item => {
+                if (item === 'ພາສປອດຕົວຈິງ') return hasPassportFile;
+                if (item === 'ປຶ້ມສຳມະໂນຄົວ') return hasFamilyFiles;
+                if (item === 'ໃບຕາດິນ') return hasLandFile;
+                if (item === 'ຮູບຕິດບັດ 3x4') return hasWorker3x4File;
+                return true; // e.g. 'ບັດປະຈຳຕົວ' (text/ID card number)
+            });
+
+            // Auto-add verified uploaded files so checklist always matches real uploaded files 100%!
+            const ensure = (val, cond) => { if (cond && !kept.includes(val)) kept.push(val); };
+            ensure('ພາສປອດຕົວຈິງ', hasPassportFile);
+            ensure('ປຶ້ມສຳມະໂນຄົວ', hasFamilyFiles);
+            ensure('ໃບຕາດິນ', hasLandFile);
+            ensure('ຮູບຕິດບັດ 3x4', hasWorker3x4File);
+            return kept;
+        }
+
+        // Auto-syncs Section 4 checkboxes with actual uploaded files in the live form
+        function syncDocChecklistWithRealFiles() {
+            const hasPassportFile = isRealUploadedImageRef(currentPassportImg);
+            const realFamilyPages = Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs.filter(isRealUploadedImageRef).length : 0;
+            const hasFamilyFiles = realFamilyPages >= 2;
+            const hasLandFile = isRealUploadedImageRef(currentLandTitleImg);
+            const hasWorker3x4File = isRealUploadedImageRef(currentWorkerPhoto);
+
+            document.querySelectorAll('input[name="docCheck"]').forEach(chk => {
+                if (chk.value === 'ພາສປອດຕົວຈິງ') chk.checked = hasPassportFile;
+                else if (chk.value === 'ປຶ້ມສຳມະໂນຄົວ') chk.checked = hasFamilyFiles;
+                else if (chk.value === 'ໃບຕາດິນ') chk.checked = hasLandFile;
+                else if (chk.value === 'ຮູບຕິດບັດ 3x4') chk.checked = hasWorker3x4File;
+            });
+        }
+
+        // Prevents manual ticking of file-backed checkboxes when no real file is uploaded yet, and scrolls straight to that upload slot!
+        function enforceRealFileOnDocCheckbox(chkEl) {
+            if (!chkEl) return;
+            const val = chkEl.value;
+            const rules = {
+                'ພາສປອດຕົວຈິງ': {
+                    ok: isRealUploadedImageRef(currentPassportImg),
+                    msg: '⚠️ ຍັງບໍ່ມີໄຟລ໌ຮູບພາສປອດຕົວຈິງ — ກະລຸນາຖ່າຍ ຫຼື ອັບໂຫຼດຮູບພາສປອດກ່ອນ (ລະບົບຈະຕິກໃຫ້ອັດຕະໂນມັດ)',
+                    targetId: 'tabScanSection',
+                    secNum: 1
+                },
+                'ປຶ້ມສຳມະໂນຄົວ': {
+                    ok: (Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs.filter(isRealUploadedImageRef).length : 0) >= 2,
+                    msg: '⚠️ ປຶ້ມສຳມະໂນຄົວຕ້ອງອັບໂຫຼດໄຟລ໌ຈິງຢ່າງໜ້ອຍ 2 ໜ້າຂຶ້ນໄປ (ໜ້າຫຼັກ + ໜ້າແຮງງານ)',
+                    targetId: 'docSlotFamilyBook',
+                    secNum: 4
+                },
+                'ໃບຕາດິນ': {
+                    ok: isRealUploadedImageRef(currentLandTitleImg),
+                    msg: '⚠️ ຍັງບໍ່ມີໄຟລ໌ຮູບໃບຕາດິນ — ກະລຸນາອັບໂຫຼດຮູບໃບຕາດິນຕົວຈິງກ່ອນ',
+                    targetId: 'docSlotLandTitle',
+                    secNum: 4
+                },
+                'ຮູບຕິດບັດ 3x4': {
+                    ok: isRealUploadedImageRef(currentWorkerPhoto),
+                    msg: '⚠️ ຍັງບໍ່ມີໄຟລ໌ຮູບຕິດບັດ 3x4 — ກະລຸນາຖ່າຍ ຫຼື ເລືອກຮູບແຮງງານກ່ອນ',
+                    targetId: 'workerPhotoPlaceholder',
+                    secNum: 3
+                }
+            };
+            const rule = rules[val];
+            if (!rule) return;
+            if (!rule.ok) {
+                chkEl.checked = false;
+                showToast(rule.msg, 'warning');
+                jumpToMissingDocSlot(rule.targetId, rule.secNum);
+            } else {
+                chkEl.checked = true;
+            }
+        }
 
         function getFamilyBookImagesCount(rec) {
             if (!rec) return 0;
             if (Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length > 0) {
-                return rec.familyBookImgs.filter(x => typeof x === 'string' && x.trim().length > 0).length;
+                return rec.familyBookImgs.filter(isRealUploadedImageRef).length;
             }
-            if (typeof rec.familyBookImg === 'string' && rec.familyBookImg.trim().length > 0) {
+            if (isRealUploadedImageRef(rec.familyBookImg)) {
                 return 1;
             }
             return 0;
@@ -8024,18 +8545,18 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const r = rec || {};
             const hasPassNo = String(r.passportNo || '').trim().length >= 4;
             const hasNameEn = (String(r.givenNames || '').trim().length > 0) || (String(r.surname || '').trim().length > 0);
-            const hasPassImg = String(r.passportImg || '').trim().length > 0;
+            const hasPassImg = isRealUploadedImageRef(r.passportImg);
             const okPassport = !!(hasPassNo && hasNameEn && hasPassImg);
 
-            const okLand = String(r.landTitleImg || '').trim().length > 0;
+            const okLand = isRealUploadedImageRef(r.landTitleImg);
 
             const fbPages = getFamilyBookImagesCount(r);
             const okFamily = fbPages >= 2;
 
-            const okFacebook = String(r.facebookImg || '').trim().length > 0;
+            const okFacebook = isRealUploadedImageRef(r.facebookImg);
 
-            const hasWorkerPic = String(r.workerPhoto || '').trim().length > 0;
-            const hasInterviewPic = String(r.interviewDayImg || '').trim().length > 0;
+            const hasWorkerPic = isRealUploadedImageRef(r.workerPhoto);
+            const hasInterviewPic = isRealUploadedImageRef(r.interviewDayImg);
             const okWorkerInterview = !!(hasWorkerPic || hasInterviewPic);
 
             const items = [
@@ -8875,7 +9396,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                                 <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleRecordSelection('${r.id}', this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-[#118a3f] focus:ring-emerald-500 cursor-pointer">
                             </label>
                             <div class="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-200 overflow-hidden shrink-0 flex items-center justify-center border border-slate-200/80">
-                                ${r.workerPhoto ? `<img src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 'w240'))}" data-full-src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 's0'))}" alt="${kdEsc(r.givenNames || 'Worker')}" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="openImageZoomLightbox(this.dataset.fullSrc || this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}')" title="ກົດເພື່ອຊູມຮູບ Full Size" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
+                                ${isRealUploadedImageRef(r.workerPhoto) ? `<img src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 'w240'))}" data-full-src="${kdEsc(formatDriveImageUrl(r.workerPhoto, 's1920'))}" alt="${kdEsc(r.givenNames || 'Worker')}" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="markImageUrlAsDeadAndRefresh(this.dataset.fullSrc || this.src); this.style.display='none';" onclick="openImageZoomLightbox(this.dataset.fullSrc || this.src, '${(r.givenNames || '').replace(/'/g, '')} ${(r.surname || '').replace(/'/g, '')}', { type: 'worker', recordId: '${kdEsc(r.id)}' })" title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ 3x4 & ບັນທຶກ" class="w-full h-full object-cover cursor-zoom-in">` : `<i class="fa-solid fa-user text-slate-400" aria-hidden="true"></i>`}
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
@@ -9126,7 +9647,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const b3 = document.getElementById('secSummaryBadge3');
             if (b3) {
                 const ph = (document.getElementById('phone')?.value || '').trim();
-                const hasPic = !!currentWorkerPhoto;
+                const hasPic = isRealUploadedImageRef(currentWorkerPhoto);
                 if (ph && hasPic) {
                     b3.textContent = '✓ ຄົບ + ຮູບ 3x4';
                     b3.className = 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs';
@@ -9138,11 +9659,11 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                     b3.className = 'text-[10.5px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full';
                 }
             }
-            // Section 4: Attached extra photos count
+            // Section 4: Attached extra photos count (verified real files only)
             const b4 = document.getElementById('secSummaryBadge4');
             if (b4) {
-                const fbCount = Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs.filter(Boolean).length : (currentFamilyBookImg ? 1 : 0);
-                const attCount = (currentInterviewDayImg ? 1 : 0) + fbCount + (currentLandTitleImg ? 1 : 0) + (currentFacebookImg ? 1 : 0);
+                const fbCount = Array.isArray(currentFamilyBookImgs) ? currentFamilyBookImgs.filter(isRealUploadedImageRef).length : (isRealUploadedImageRef(currentFamilyBookImg) ? 1 : 0);
+                const attCount = (isRealUploadedImageRef(currentInterviewDayImg) ? 1 : 0) + fbCount + (isRealUploadedImageRef(currentLandTitleImg) ? 1 : 0) + (isRealUploadedImageRef(currentFacebookImg) ? 1 : 0);
                 b4.textContent = attCount > 0 ? `✓ ແນບ ${attCount} ຮູບ` : '0 ຮູບແນບ';
                 b4.className = attCount > 0
                     ? 'text-[10.5px] font-bold bg-white text-[#118a3f] px-2 py-0.5 rounded-full shadow-xs'
@@ -9346,7 +9867,8 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             set('docAgent', rec.referralAgent);
             set('docSkills', `ພາສາ: ${rec.languageSkills || '-'} | ໃບຂັບຂີ່: ${rec.drivingLicense || '-'}`);
             set('docAbroad', rec.abroadHistory);
-            set('docChecklistText', (rec.docChecklist && rec.docChecklist.length > 0) ? rec.docChecklist.join(', ') : '-');
+            const verifiedChecklist = sanitizeRecordDocChecklistWithRealFiles(rec);
+            set('docChecklistText', (verifiedChecklist && verifiedChecklist.length > 0) ? verifiedChecklist.join(', ') : '-');
             set('docNotes', rec.notes);
 
             set('docSignWorkerName', `(${rec.laoFullname || (rec.givenNames + ' ' + rec.surname)})`);
@@ -9360,12 +9882,19 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const toggleImg = (imgId, phId, src) => {
                 const img = document.getElementById(imgId);
                 const ph = document.getElementById(phId);
-                const fullSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's0') : src;
+                const hasReal = isRealUploadedImageRef(src);
+                const fullSrc = hasReal ? ((typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's1920') : src) : '';
                 if (fullSrc) {
+                    img.onerror = () => {
+                        markImageUrlAsDeadAndRefresh(src);
+                        img.classList.add('hidden');
+                        if (ph) ph.classList.remove('hidden');
+                    };
                     img.src = fullSrc;
                     img.classList.remove('hidden');
                     if (ph) ph.classList.add('hidden');
                 } else {
+                    img.onerror = null;
                     img.classList.add('hidden');
                     if (ph) ph.classList.remove('hidden');
                 }
@@ -9377,12 +9906,20 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             toggleImg('docLandTitleScanImg', 'docNoLandTitleScan', rec.landTitleImg);
             toggleImg('docFacebookScanImg', 'docNoFacebookScan', rec.facebookImg);
 
-            // Auto-render Page 3+ for Multi-Page Family Book (Full-Size =s0 HD images)
-            const fbList = ((Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length)
-                ? rec.familyBookImgs.filter(Boolean)
-                : (rec.familyBookImg ? [rec.familyBookImg] : [])).map(u => (typeof u === 'string' && u.startsWith('http')) ? formatDriveImageUrl(u, 's0') : u);
+            // Auto-render Page 3+ for Multi-Page Family Book (Full-HD 1920px images + Rotate & Save in Lightbox)
+            const rawFbEntries = (Array.isArray(rec.familyBookImgs) && rec.familyBookImgs.length)
+                ? rec.familyBookImgs
+                : (rec.familyBookImg ? [rec.familyBookImg] : []);
+            const fbEntries = rawFbEntries
+                .map((u, origIdx) => ({
+                    origIdx,
+                    raw: u,
+                    src: (typeof u === 'string' && u.startsWith('http')) ? formatDriveImageUrl(u, 's1920') : u
+                }))
+                .filter(item => isRealUploadedImageRef(item.raw));
+            const fbList = fbEntries.map(x => x.src);
             const fbContainer = document.getElementById('docFamilyBookPagesContainer');
-            const totalExtraPages = Math.ceil(fbList.length / 4);
+            const totalExtraPages = Math.ceil(fbEntries.length / 4);
             const totalDocPages = 2 + totalExtraPages;
             const p2Foot = document.getElementById('docPage2FooterNum');
             if (p2Foot) p2Foot.textContent = `ໜ້າ 2 / ${totalDocPages}`;
@@ -9394,16 +9931,17 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             }
 
             if (fbContainer) {
-                if (!fbList.length) {
+                if (!fbEntries.length) {
                     fbContainer.innerHTML = '';
                 } else {
                     const logoSrc = document.getElementById('docPage2Logo')?.src || '';
                     const refTxt = rec.queueNo || rec.id || '-';
                     const passTxt = rec.passportNo || '-';
                     const nameTxt = `${rec.givenNames || ''} ${rec.surname || ''}`.trim();
+                    const safeRecId = kdEsc(rec.id || document.getElementById('editingRecordId')?.value || '');
                     let html = '';
                     for (let p = 0; p < totalExtraPages; p++) {
-                        const chunk = fbList.slice(p * 4, p * 4 + 4);
+                        const chunk = fbEntries.slice(p * 4, p * 4 + 4);
                         const pageNum = 3 + p;
                         const gridCls = chunk.length === 1
                             ? 'grid-cols-1 grid-rows-1'
@@ -9418,7 +9956,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         <img src="${logoSrc}" alt="Logo" class="w-14 h-9 object-contain bg-white rounded-md p-1 shadow-sm shrink-0">
                                         <div class="min-w-0">
-                                            <h3 class="font-bold text-[13px] leading-tight">5. ສຳເນົາປຶ້ມສຳມະໂນຄົວ (Family Book — ${fbList.length} ໜ້າ)</h3>
+                                            <h3 class="font-bold text-[13px] leading-tight">5. ສຳເນົາປຶ້ມສຳມະໂນຄົວ (Family Book — ${fbEntries.length} ໜ້າ)</h3>
                                             <p class="text-[10px] text-emerald-100 leading-tight mt-0.5">ເອກະສານປະກອບຄອບຄົວແຮງງານ</p>
                                         </div>
                                     </div>
@@ -9428,18 +9966,19 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                                     </div>
                                 </div>
                                 <div class="flex-1 grid ${gridCls} gap-3.5 min-h-0">
-                                    ${chunk.map((src, ci) => {
+                                    ${chunk.map((entry, ci) => {
                                         const pageIdx = p * 4 + ci + 1;
                                         return `
                                         <div class="border border-slate-300 rounded-lg p-2.5 flex flex-col bg-white min-h-0">
                                             <div class="flex items-center justify-between mb-1.5 shrink-0">
-                                                <p class="font-bold text-[11px] text-slate-800">ປຶ້ມສຳມະໂນຄົວ — ໜ້າທີ ${pageIdx} / ${fbList.length}</p>
-                                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ກົດຊູມ</span>
+                                                <p class="font-bold text-[11px] text-slate-800">ປຶ້ມສຳມະໂນຄົວ — ໜ້າທີ ${pageIdx} / ${fbEntries.length}</p>
+                                                <span class="no-print text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold"><i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i>ຊູມ/ໝຸນ</span>
                                             </div>
                                             <div class="flex-1 ${boxMinH} flex items-center justify-center bg-slate-50 rounded border border-slate-100 overflow-hidden p-1">
-                                                <img src="${src}" alt="Family Book Page ${pageIdx}" referrerpolicy="no-referrer"
-                                                     onclick="openImageZoomLightbox(this.src, 'ປຶ້ມສຳມະໂນຄົວ — ໜ້າທີ ${pageIdx}')"
-                                                     title="ກົດເພື່ອຊູມເບິ່ງຮູບ"
+                                                <img src="${entry.src}" alt="Family Book Page ${pageIdx}" referrerpolicy="no-referrer"
+                                                     onerror="markImageUrlAsDeadAndRefresh(this.src)"
+                                                     onclick="openImageZoomLightbox(this.src, 'ປຶ້ມສຳມະໂນຄົວ — ໜ້າທີ ${pageIdx}', { type: 'familyBook', pageIndex: ${entry.origIdx}, recordId: '${safeRecId}' })"
+                                                     title="ກົດເພື່ອຊູມ ຫຼື ໝຸນຮູບ & ບັນທຶກ"
                                                      class="${imgMaxH} max-w-full object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]">
                                             </div>
                                         </div>`;
@@ -9580,9 +10119,21 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         let currentLightboxFullSrc = '';
-        let currentLightboxTitle = 'KD_FullSize_Photo';
+        let currentLightboxTitle = 'KD_FullHD_Photo';
+        let currentLightboxMeta = null;
 
-        function openImageZoomLightbox(src, title = 'ເບິ່ງຮູບພາບ') {
+        function updateLightboxRotateSaveBtnState() {
+            const btn = document.getElementById('imageZoomSaveRotateBtn');
+            if (!btn) return;
+            const normDeg = (((zoomRotate % 360) + 360) % 360);
+            if (currentLightboxMeta && currentLightboxMeta.type && normDeg !== 0) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function openImageZoomLightbox(src, title = 'ເບິ່ງຮູບພາບ', slotMeta = null) {
             if (!src) return;
             const modal = document.getElementById('imageZoomModal');
             const img = document.getElementById('imageZoomImg');
@@ -9590,12 +10141,13 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const resBadge = document.getElementById('imageZoomResolutionBadge');
             if (!modal || !img) return;
 
-            const fullSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's0') : src;
+            const fullSrc = (typeof src === 'string' && src.startsWith('http')) ? formatDriveImageUrl(src, 's1920') : src;
             currentLightboxFullSrc = fullSrc;
             currentLightboxTitle = title;
+            currentLightboxMeta = (slotMeta && typeof slotMeta === 'object' && slotMeta.type) ? { ...slotMeta } : null;
 
             if (resBadge) {
-                resBadge.textContent = 'ກຳລັງໂຫຼດ Full Size...';
+                resBadge.textContent = 'ກຳລັງໂຫຼດ Full HD...';
                 resBadge.classList.remove('hidden');
             }
             img.onload = () => {
@@ -9603,14 +10155,19 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 const nh = img.naturalHeight || 0;
                 if (resBadge && nw > 0 && nh > 0) {
                     const bytes = fullSrc.startsWith('data:') ? estimateDataUrlBytes(fullSrc) : 0;
-                    resBadge.textContent = `${nw}×${nh} px${bytes > 0 ? ' • ' + formatByteSizeShort(bytes) : ' • Full Size'}`;
+                    resBadge.textContent = `${nw}×${nh} px${bytes > 0 ? ' • ' + formatByteSizeShort(bytes) : ' • Full HD'}`;
                     resBadge.classList.remove('hidden');
                 }
+            };
+            img.onerror = () => {
+                markImageUrlAsDeadAndRefresh(src);
+                if (resBadge) resBadge.textContent = 'ບໍ່ພົບໄຟລ໌ຮູບຈິງ';
             };
             img.src = fullSrc;
             if (titleEl) titleEl.textContent = title;
             zoomScale = 1; zoomRotate = 0; zoomPanX = 0; zoomPanY = 0;
             applyImageZoomTransform();
+            updateLightboxRotateSaveBtnState();
             modal.classList.remove('hidden');
 
             if (!zoomListenersReady) {
@@ -9728,14 +10285,46 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             });
         }
 
-        function rotateImageZoom() {
-            zoomRotate = (zoomRotate + 90) % 360;
+        function rotateImageZoom(deltaDeg = 90) {
+            const step = Number(deltaDeg) || 90;
+            zoomRotate = (((zoomRotate + step) % 360) + 360) % 360;
             applyImageZoomTransform();
+            updateLightboxRotateSaveBtnState();
+        }
+
+        async function saveLightboxRotatedImage(btnEl) {
+            const normDeg = (((zoomRotate % 360) + 360) % 360);
+            if (!currentLightboxFullSrc || !currentLightboxMeta || !currentLightboxMeta.type || normDeg === 0) return;
+            return runWithButtonFeedback(btnEl || document.getElementById('imageZoomSaveRotateBtn'), 'ກຳລັງບັນທຶກ...', 'ບັນທຶກແລ້ວ ✓', async () => {
+                try {
+                    const rotated = await rotateImageSourceToFullHdDataUrl(currentLightboxFullSrc, normDeg);
+                    const savedToRec = await persistRotatedPhotoToRecordAndUI(
+                        currentLightboxMeta.recordId || '',
+                        currentLightboxMeta.type,
+                        rotated,
+                        currentLightboxMeta.pageIndex
+                    );
+                    currentLightboxFullSrc = rotated;
+                    const img = document.getElementById('imageZoomImg');
+                    if (img) img.src = rotated;
+                    zoomRotate = 0;
+                    applyImageZoomTransform();
+                    updateLightboxRotateSaveBtnState();
+                    showToast(savedToRec
+                        ? '✅ ໝຸນຮູບ & ບັນທຶກ Full HD ຂຶ້ນຖານຂໍ້ມູນສຳເລັດ!'
+                        : '✅ ໝຸນຮູບ (Full HD) ໃນຟອມຮຽບຮ້ອຍແລ້ວ!', 'success');
+                    return true;
+                } catch (err) {
+                    showToast('ບໍ່ສາມາດບັນທຶກຮູບທີ່ໝຸນໄດ້ ກະລຸນາກວດສອບອິນເຕີເນັດ', 'warning');
+                    return false;
+                }
+            });
         }
 
         function resetImageZoom() {
             zoomScale = 1; zoomRotate = 0; zoomPanX = 0; zoomPanY = 0;
             applyImageZoomTransform();
+            updateLightboxRotateSaveBtnState();
         }
 
         function closeImageZoomLightbox() {
@@ -10182,7 +10771,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                         'ທັກສະພາສາ': r.languageSkills || '',
                         'ໃບຂັບຂີ່': r.drivingLicense || '',
                         'ສຸຂະພາບ/ຮອຍສັກ': r.healthStatus || '',
-                        'ເອກະສານທີ່ຍື່ນ': (r.docChecklist || []).join(', '),
+                        'ເອກະສານທີ່ຍື່ນ': sanitizeRecordDocChecklistWithRealFiles(r).join(', '),
                         'ຊື່ Facebook': r.facebookName || '',
                         'ຜົນການສຳພາດ': r.interviewStatus || '',
                         'ຜູ້ສຳພາດ': r.interviewer || '',
@@ -11170,7 +11759,9 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             renderRecordsList();
             updateQueuePreviewBadge();
             await restoreFormDraft();
+            if (typeof syncDocChecklistWithRealFiles === 'function') syncDocChecklistWithRealFiles();
             updateFormSectionSummaryBadges();
+            if (typeof scheduleVerifyAllRecordImages === 'function') scheduleVerifyAllRecordImages(savedRecords);
             refreshOutboxBadgeUI();
             if (!navigator.onLine) updateNetworkTopBanner('offline');
             initMobileVirtualKeyboardGuard();
