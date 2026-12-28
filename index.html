@@ -2724,8 +2724,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.8.0';
-        const KD_APP_BUILD = 280;
+        const KD_APP_VERSION = '2.8.1';
+        const KD_APP_BUILD = 281;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -8303,12 +8303,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
         }
 
         // ==========================================
-        // % DOCUMENT COMPLETENESS ENGINE (5 OFFICIAL CRITERIA = 100%) + STRICT REAL-FILE VERIFIER (v2.8.0)
+        // % DOCUMENT COMPLETENESS ENGINE (5 OFFICIAL CRITERIA = 100%) + STRICT REAL-FILE VERIFIER (v2.8.1)
         // 1. ຂໍ້ມູນພາສປອດ (Passport No + EN Name + Verified Real Passport Image) = 20%
         // 2. ຂໍ້ມູນໃບຕາດິນ (Verified Real Land Title Image) = 20%
         // 3. ປຶ້ມສຳມະໂນຄົວ >= 2 ໜ້າຈິງຂຶ້ນໄປ (ໜ້າຫຼັກ + ໜ້າແຮງງານ) = 20%
         // 4. ຮູບໜ້າ Facebook (Verified Real Facebook Image) = 20%
-        // 5. ຮູບຖ່າຍແຮງງານ / ຮູບມື້ສຳພາດ (Verified Real Worker Photo or Interview Day Photo) = 20%
+        // 5. ຮູບຖ່າຍແຮງງານມື້ສຳພາດ (Verified Real Interview Day Photo `interviewDayImg` ONLY — NOT 3x4!) = 20%
         // ==========================================
         let currentDocCompletenessFilter = 'ALL'; // 'ALL' | 'COMPLETE' | 'INCOMPLETE'
         const deadImageKeySet = new Set();        // Drive IDs / URLs confirmed broken or missing (404 / deleted / 0px)
@@ -8557,7 +8557,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
 
             const hasWorkerPic = isRealUploadedImageRef(r.workerPhoto);
             const hasInterviewPic = isRealUploadedImageRef(r.interviewDayImg);
-            const okWorkerInterview = !!(hasWorkerPic || hasInterviewPic);
+            const okInterviewDay = !!hasInterviewPic;
 
             const items = [
                 {
@@ -8598,12 +8598,12 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                 },
                 {
                     key: 'workerInterview',
-                    label: '5. ຮູບແຮງງານ / ມື້ສຳພາດ',
-                    shortLabel: 'ຮູບແຮງງານ/ມື້ສຳພາດ',
-                    ok: okWorkerInterview,
-                    detail: okWorkerInterview ? (hasWorkerPic && hasInterviewPic ? 'ຄົບທັງ 3x4 & ມື້ສຳພາດ' : 'ຄົບ') : 'ຂາດຮູບແຮງງານ/ມື້ສຳພາດ',
-                    targetId: !hasWorkerPic ? 'workerPhotoPlaceholder' : 'docSlotInterviewDay',
-                    secNum: !hasWorkerPic ? 3 : 4
+                    label: '5. ຮູບຖ່າຍມື້ສຳພາດ',
+                    shortLabel: 'ຮູບມື້ສຳພາດ',
+                    ok: okInterviewDay,
+                    detail: okInterviewDay ? 'ຄົບ (ມີໄຟລ໌ຮູບມື້ສຳພາດຈິງ)' : 'ຂາດຮູບຖ່າຍມື້ສຳພາດ',
+                    targetId: 'docSlotInterviewDay',
+                    secNum: 4
                 }
             ];
 
@@ -9377,7 +9377,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const docSt = computeWorkerDocCompleteness(r);
             const docVis = getDocPctVisualClasses(docSt.pct);
             const docTooltip = docSt.isComplete
-                ? `ເອກະສານຄົບ 100% (5/5): ພາສປອດ ✓, ໃບຕາດິນ ✓, ສຳມະໂນຄົວ ${docSt.fbPages} ໜ້າ ✓, Facebook ✓, ຮູບສຳພາດ ✓`
+                ? `ເອກະສານຄົບ 100% (5/5): ພາສປອດ ✓, ໃບຕາດິນ ✓, ສຳມະໂນຄົວ ${docSt.fbPages} ໜ້າ ✓, Facebook ✓, ຮູບມື້ສຳພາດ ✓`
                 : `ເອກະສານຄົບ ${docSt.pct}% (${docSt.doneCount}/5) • ຍັງຂາດ: ${docSt.missing.map(m => m.shortLabel).join(', ')} (ກົດເພື່ອເພີ່ມທັນທີ)`;
 
             const miniCriteriaHtml = docSt.items.map(it => {
