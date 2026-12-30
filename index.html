@@ -1450,86 +1450,102 @@
             <!-- RIGHT COLUMN: SAVED RECORDS LIST & STATS (Adaptive 5/12 on Laptop, 4/12 on Wide Desktop, Independent Sticky Scroll) -->
             <div id="tabRecordsSection" class="hidden lg:block lg:col-span-5 xl:col-span-4 min-w-0 space-y-4">
                 <section id="kdRightPanelSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 sticky top-[74px] space-y-2.5 overflow-hidden">
-                    <!-- Clean 2-Row Records Header: Row 1 Title + Single Backup/Import Button, Row 2 Equal 3-Column Export Pills -->
+                    <!-- Clean 2-Row Records Header: Row 1 Title + Fold/Expand Header Toggle + Backup/Import, Row 2 Equal 3-Column Export Pills -->
                     <div class="space-y-2 shrink-0">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <h2 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2 min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <h2 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-1.5 min-w-0 flex-1">
                                 <i class="fa-solid fa-users text-[#118a3f] shrink-0" aria-hidden="true"></i>
                                 <span class="truncate">ລາຍຊື່ແຮງງານທີ່ບັນທຶກ</span>
                                 <span id="desktopRecordsBadge" class="bg-emerald-100 text-[#0d6e32] text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0">0</span>
                             </h2>
-                            <button type="button" onclick="openBackupModal()" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0" title="ສຳຮອງຂໍ້ມູນ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
-                                <i class="fa-solid fa-database shrink-0" aria-hidden="true"></i><span>Backup / Import</span>
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="toggleRecordsTopControlsBtn" onclick="toggleRecordsTopControls()" aria-expanded="true" class="kd-btn kd-btn-secondary kd-btn-sm shrink-0" title="ພັບຂຶ້ນ / ກາງລົງ ແຖບເຄື່ອງມື & ໂຟນເດີ ເພື່ອເບິ່ງລາຍຊື່ເຕັມຈໍ">
+                                    <i id="toggleRecordsTopControlsIcon" class="fa-solid fa-chevron-up text-[#118a3f] text-[11px] transition-transform duration-200" aria-hidden="true"></i>
+                                    <span id="toggleRecordsTopControlsText">ພັບເກັບ</span>
+                                </button>
+                                <button type="button" onclick="openBackupModal()" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0" title="ສຳຮອງຂໍ້ມູນ (.ZIP / .JSON) & ນຳເຂົ້າຂໍ້ມູນ (Backup & Import)">
+                                    <i class="fa-solid fa-database shrink-0" aria-hidden="true"></i><span class="hidden sm:inline">Backup / Import</span><span class="sm:hidden">Backup</span>
+                                </button>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Collapsible Top Controls Wrapper (Export Pills + Folders + Stats + % Doc Filters) -->
+                    <div id="recordsCollapsibleTopArea" class="space-y-2.5 shrink-0">
                         <div class="grid grid-cols-3 gap-2">
                             <button type="button" onclick="openRosterPrintModal(undefined, this)" class="kd-btn kd-btn-pdf kd-btn-sm w-full" title="ພິມ / ດາວໂຫຼດໃບສະຫຼຸບລາຍຊື່ PDF ລວມ">
                                 <i class="fa-solid fa-file-pdf shrink-0" aria-hidden="true"></i><span>PDF ລວມ</span>
                             </button>
-                            <button type="button" onclick="exportAllWorkersToBatchPowerPoint(undefined, this)" class="kd-btn kd-btn-pptx kd-btn-sm w-full" title="ສົ່ງອອກ PowerPoint ລວມທຸກຄົນ">
+                            <button type="button" onclick="exportAllWorkersToBatchPowerPoint(undefined, this)" class="kd-btn kd-btn-pptx kd-btn-sm w-full" title="ສົ່ງອອກ PowerPoint ລວມທັງໝົດ">
                                 <i class="fa-solid fa-file-powerpoint shrink-0" aria-hidden="true"></i><span>PPTX ລວມ</span>
                             </button>
                             <button type="button" onclick="exportAllToExcel(undefined, this)" class="kd-btn kd-btn-excel kd-btn-sm w-full" title="ສົ່ງອອກຕາຕະລາງ Excel (.xlsx)">
                                 <i class="fa-solid fa-file-excel shrink-0" aria-hidden="true"></i><span>Excel ລວມ</span>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Folder / Export Batch Cards (v2.5.0 Unified Pill Controls) -->
-                    <div class="space-y-1.5 shrink-0">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 min-w-0 truncate"><i class="fa-solid fa-folder-tree text-amber-500 shrink-0" aria-hidden="true"></i><span class="truncate">ໂຟນເດີ / ລອບສົ່ງອອກ</span></span>
-                            <button type="button" onclick="openFolderModal('create')" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0">
-                                <i class="fa-solid fa-folder-plus shrink-0" aria-hidden="true"></i><span>ສ້າງໂຟນເດີ</span>
+                        <!-- Folder / Export Batch Cards (with independent Fold/Expand toggle!) -->
+                        <div class="space-y-1.5 shrink-0">
+                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                <button type="button" onclick="toggleFolderRowCollapse()" id="toggleFolderRowBtn" aria-expanded="true" class="text-xs font-bold text-slate-700 hover:text-[#118a3f] flex items-center gap-1.5 min-w-0 truncate cursor-pointer select-none" title="ກົດເພື່ອພັບຂຶ້ນ / ກາງລົງ ໝວດໂຟນເດີ">
+                                    <i class="fa-solid fa-folder-tree text-amber-500 shrink-0" aria-hidden="true"></i>
+                                    <span class="truncate">ໂຟນເດີ / ລອບສົ່ງອອກ</span>
+                                    <i id="toggleFolderRowIcon" class="fa-solid fa-chevron-up text-[10px] text-slate-400 transition-transform duration-200 shrink-0" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" onclick="openFolderModal('create')" class="admin-only-control kd-btn kd-btn-primary kd-btn-sm shrink-0">
+                                    <i class="fa-solid fa-folder-plus shrink-0" aria-hidden="true"></i><span>ສ້າງໂຟນເດີ</span>
+                                </button>
+                            </div>
+                            <div id="folderCardsCollapsibleBody" class="space-y-1.5">
+                                <div id="folderCardsRow" class="flex gap-2 overflow-x-auto pb-1 snap-x"></div>
+                                <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                                    <div class="min-w-0 flex-1 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-folder-open text-amber-500 shrink-0" aria-hidden="true"></i>
+                                        <span id="folderOpenName" class="text-xs font-bold text-amber-900 truncate">-</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" id="folderRenameBtn" onclick="openFolderModal('rename')" aria-label="ປ່ຽນຊື່ໂຟນເດີ" class="admin-only-control kd-btn kd-btn-secondary kd-btn-icon" title="ປ່ຽນຊື່ໂຟນເດີ"><i class="fa-solid fa-pen text-[#118a3f]" aria-hidden="true"></i></button>
+                                        <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" aria-label="ລຶບໂຟນເດີ" class="admin-only-control kd-btn kd-btn-danger kd-btn-sm" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
+                                        <button type="button" onclick="openFolderView('ALL')" class="kd-btn kd-btn-secondary kd-btn-sm"><i class="fa-solid fa-arrow-left text-[#118a3f]" aria-hidden="true"></i><span>ທັງໝົດ</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Filter Bar (54px Stat Cards — Preserved Card Shape via .kd-stat-card) -->
+                        <div class="grid grid-cols-4 gap-1.5 text-center shrink-0">
+                            <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-950">
+                                <div id="statTotal" class="text-base sm:text-sm font-bold leading-tight">0</div>
+                                <div class="text-[11px] sm:text-[10px] font-semibold">ທັງໝົດ</div>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
+                                <div id="statPassed" class="text-base sm:text-sm font-bold text-emerald-600 leading-tight">0</div>
+                                <div class="text-[11px] sm:text-[10px] font-semibold">ຜ່ານ</div>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
+                                <div id="statPending" class="text-base sm:text-sm font-bold text-amber-600 leading-tight">0</div>
+                                <div class="text-[11px] sm:text-[10px] font-semibold">ລໍຖ້າ</div>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50">
+                                <div id="statFailed" class="text-base sm:text-sm font-bold text-rose-600 leading-tight">0</div>
+                                <div class="text-[11px] sm:text-[10px] font-semibold">ບໍ່ຜ່ານ</div>
                             </button>
                         </div>
-                        <div id="folderCardsRow" class="flex gap-2 overflow-x-auto pb-1 snap-x"></div>
-                        <div id="folderOpenBar" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
-                            <div class="min-w-0 flex-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-folder-open text-amber-500 shrink-0" aria-hidden="true"></i>
-                                <span id="folderOpenName" class="text-xs font-bold text-amber-900 truncate">-</span>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" id="folderRenameBtn" onclick="openFolderModal('rename')" aria-label="ປ່ຽນຊື່ໂຟນເດີ" class="admin-only-control kd-btn kd-btn-secondary kd-btn-icon" title="ປ່ຽນຊື່ໂຟນເດີ"><i class="fa-solid fa-pen text-[#118a3f]" aria-hidden="true"></i></button>
-                                <button type="button" id="folderDeleteBtn" onclick="deleteCurrentFolder()" aria-label="ລຶບໂຟນເດີ" class="admin-only-control kd-btn kd-btn-danger kd-btn-sm" title="ລຶບໂຟນເດີ (ແຮງງານບໍ່ຖືກລຶບ)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>
-                                <button type="button" onclick="openFolderView('ALL')" class="kd-btn kd-btn-secondary kd-btn-sm"><i class="fa-solid fa-arrow-left text-[#118a3f]" aria-hidden="true"></i><span>ທັງໝົດ</span></button>
-                            </div>
+
+                        <!-- Quick % Document Completeness Filter Bar (All / Complete 100% / Incomplete <100%) -->
+                        <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                            <button type="button" id="docFilterBtnALL" onclick="setDocCompletenessFilter('ALL')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-emerald-500 bg-emerald-50 text-emerald-950 text-[11px] font-bold flex items-center justify-center gap-1">
+                                <span>ທຸກເອກະສານ</span>
+                            </button>
+                            <button type="button" id="docFilterBtnCOMPLETE" onclick="setDocCompletenessFilter('COMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຄົບ 100%">
+                                <i class="fa-solid fa-circle-check text-emerald-600 shrink-0" aria-hidden="true"></i>
+                                <span class="truncate">ຄົບ 100% (<span id="statDocComplete">0</span>)</span>
+                            </button>
+                            <button type="button" id="docFilterBtnINCOMPLETE" onclick="setDocCompletenessFilter('INCOMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຍັງບໍ່ຄົບ (<100%)">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-500 shrink-0" aria-hidden="true"></i>
+                                <span class="truncate">ຍັງບໍ່ຄົບ (<span id="statDocIncomplete">0</span>)</span>
+                            </button>
                         </div>
-                    </div>
-
-                    <!-- Stats Filter Bar (54px Stat Cards — Preserved Card Shape via .kd-stat-card) -->
-                    <div class="grid grid-cols-4 gap-1.5 text-center shrink-0">
-                        <button type="button" onclick="setStatusFilter('ALL')" id="filterBtnALL" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-950">
-                            <div id="statTotal" class="text-base sm:text-sm font-bold leading-tight">0</div>
-                            <div class="text-[11px] sm:text-[10px] font-semibold">ທັງໝົດ</div>
-                        </button>
-                        <button type="button" onclick="setStatusFilter('PASSED')" id="filterBtnPASSED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
-                            <div id="statPassed" class="text-base sm:text-sm font-bold text-emerald-600 leading-tight">0</div>
-                            <div class="text-[11px] sm:text-[10px] font-semibold">ຜ່ານ</div>
-                        </button>
-                        <button type="button" onclick="setStatusFilter('PENDING')" id="filterBtnPENDING" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
-                            <div id="statPending" class="text-base sm:text-sm font-bold text-amber-600 leading-tight">0</div>
-                            <div class="text-[11px] sm:text-[10px] font-semibold">ລໍຖ້າ</div>
-                        </button>
-                        <button type="button" onclick="setStatusFilter('FAILED')" id="filterBtnFAILED" class="kd-stat-card min-h-[50px] p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-rose-50">
-                            <div id="statFailed" class="text-base sm:text-sm font-bold text-rose-600 leading-tight">0</div>
-                            <div class="text-[11px] sm:text-[10px] font-semibold">ບໍ່ຜ່ານ</div>
-                        </button>
-                    </div>
-
-                    <!-- Quick % Document Completeness Filter Bar (All / Complete 100% / Incomplete <100%) -->
-                    <div class="grid grid-cols-3 gap-1.5 shrink-0">
-                        <button type="button" id="docFilterBtnALL" onclick="setDocCompletenessFilter('ALL')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-emerald-500 bg-emerald-50 text-emerald-950 text-[11px] font-bold flex items-center justify-center gap-1">
-                            <span>ທຸກເອກະສານ</span>
-                        </button>
-                        <button type="button" id="docFilterBtnCOMPLETE" onclick="setDocCompletenessFilter('COMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຄົບ 100%">
-                            <i class="fa-solid fa-circle-check text-emerald-600 shrink-0" aria-hidden="true"></i>
-                            <span class="truncate">ຄົບ 100% (<span id="statDocComplete">0</span>)</span>
-                        </button>
-                        <button type="button" id="docFilterBtnINCOMPLETE" onclick="setDocCompletenessFilter('INCOMPLETE')" class="kd-stat-card min-h-[34px] px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 text-[11px] font-bold flex items-center justify-center gap-1" title="ສະແດງສະເພາະຄົນທີ່ເອກະສານຍັງບໍ່ຄົບ (<100%)">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-500 shrink-0" aria-hidden="true"></i>
-                            <span class="truncate">ຍັງບໍ່ຄົບ (<span id="statDocIncomplete">0</span>)</span>
-                        </button>
                     </div>
 
                     <!-- Search (350ms Debounced + Spinner + Contained 1-Tap Clear ✕) & Country Filter Box -->
@@ -1553,7 +1569,7 @@
                         </div>
                     </div>
 
-                    <!-- Multi-Select Helper Row -->
+                    <!-- Multi-Select + Collapse/Expand All Cards Helper Row -->
                     <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs px-0.5 shrink-0 min-w-0">
                         <label class="min-h-[38px] sm:min-h-[30px] inline-flex items-center gap-2 cursor-pointer font-bold text-slate-700 select-none min-w-0">
                             <input type="checkbox" id="selectAllFilteredCheckbox" onchange="toggleSelectAllFiltered(this.checked)" class="w-5 h-5 sm:w-4 sm:h-4 rounded text-[#118a3f] focus:ring-emerald-500 cursor-pointer shrink-0">
@@ -1562,6 +1578,10 @@
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span id="selectedCountPill" class="hidden bg-[#118a3f] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">ເລືອກ 0 ຄົນ</span>
                             <button type="button" id="clearSelectionBtn" onclick="clearRecordSelection()" class="hidden kd-btn kd-btn-danger kd-btn-sm shrink-0"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>ຍົກເລີກເລືອກ</span></button>
+                            <button type="button" id="toggleAllCardsCollapseBtn" onclick="toggleAllRecordCardsCollapsed()" class="kd-btn kd-btn-secondary kd-btn-sm shrink-0" title="ພັບກາດທັງໝົດໃຫ້ກະທັດຮັດ ຫຼື ກາງລາຍລະອຽດກາດທັງໝົດ">
+                                <i id="toggleAllCardsCollapseIcon" class="fa-solid fa-compress text-[#118a3f] text-[11px]" aria-hidden="true"></i>
+                                <span id="toggleAllCardsCollapseText">ພັບກາດ</span>
+                            </button>
                         </div>
                     </div>
 
@@ -2727,8 +2747,8 @@
     <!-- ===================================================================== -->
     <script>
         // CENTRALIZED MASTER DATABASE (SINGLE SOURCE OF TRUTH FOR ALL TEAM USERS)
-        const KD_APP_VERSION = '2.8.2';
-        const KD_APP_BUILD = 282;
+        const KD_APP_VERSION = '2.8.3';
+        const KD_APP_BUILD = 283;
         const KD_TARGET_DRIVE_FOLDER = 'Drive_KD_database_001_24-12-2026';
         const KD_TARGET_SHEET_NAME = 'Sheet_KD_database_001_24-12-2026';
         const MASTER_DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzkDUga2zde2YNnldWUnTC5PpmpYu6449zDQXxPAeixV8aMqRKp9a6N3WymxtRjUbmQ/exec';
@@ -4462,6 +4482,7 @@
             const initDateInp = document.getElementById('interviewDateInput');
             if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
 
+            if (typeof applyRecordsCollapseStatesToDOM === 'function') applyRecordsCollapseStatesToDOM();
             updateBadgesAndStats();
             renderRecordsList();
             updateQueuePreviewBadge();
@@ -8225,6 +8246,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const initDateInp = document.getElementById('interviewDateInput');
             if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
 
+            if (typeof applyRecordsCollapseStatesToDOM === 'function') applyRecordsCollapseStatesToDOM();
             updateBadgesAndStats();
             renderRecordsList();
             updateQueuePreviewBadge();
@@ -9386,8 +9408,86 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             refreshOutboxBadgeUI();
         };
 
+        // =========================================================================
+        // v2.8.3 COLLAPSIBLE RIGHT PANEL CONTROLS + INDIVIDUAL/BULK CARD FOLDING
+        // =========================================================================
+        let recordsTopControlsCollapsed = localStorage.getItem('kd_records_top_collapsed') === '1';
+        let folderRowCollapsed = localStorage.getItem('kd_folder_row_collapsed') === '1';
+        let allRecordCardsCompact = localStorage.getItem('kd_all_cards_compact') === '1';
+        const cardFoldOverrideMap = new Map(); // id -> boolean (true = collapsed, false = expanded)
+
+        function isRecordCardCollapsed(recordId) {
+            if (cardFoldOverrideMap.has(recordId)) return cardFoldOverrideMap.get(recordId);
+            return allRecordCardsCompact;
+        }
+
+        function applyRecordsCollapseStatesToDOM() {
+            const topBox = document.getElementById('recordsCollapsibleTopArea');
+            const topBtn = document.getElementById('toggleRecordsTopControlsBtn');
+            const topIcon = document.getElementById('toggleRecordsTopControlsIcon');
+            const topTxt = document.getElementById('toggleRecordsTopControlsText');
+            if (topBox) {
+                topBox.classList.toggle('hidden', recordsTopControlsCollapsed);
+                if (topBtn) topBtn.setAttribute('aria-expanded', recordsTopControlsCollapsed ? 'false' : 'true');
+                if (topIcon) topIcon.style.transform = recordsTopControlsCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (topTxt) topTxt.textContent = recordsTopControlsCollapsed ? 'ກາງເມນູ' : 'ພັບເກັບ';
+            }
+
+            const fldBody = document.getElementById('folderCardsCollapsibleBody');
+            const fldBtn = document.getElementById('toggleFolderRowBtn');
+            const fldIcon = document.getElementById('toggleFolderRowIcon');
+            if (fldBody) {
+                fldBody.classList.toggle('hidden', folderRowCollapsed);
+                if (fldBtn) fldBtn.setAttribute('aria-expanded', folderRowCollapsed ? 'false' : 'true');
+                if (fldIcon) fldIcon.style.transform = folderRowCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+
+            const cardsIcon = document.getElementById('toggleAllCardsCollapseIcon');
+            const cardsTxt = document.getElementById('toggleAllCardsCollapseText');
+            if (cardsIcon) cardsIcon.className = allRecordCardsCompact ? 'fa-solid fa-expand text-[#118a3f] text-[11px]' : 'fa-solid fa-compress text-[#118a3f] text-[11px]';
+            if (cardsTxt) cardsTxt.textContent = allRecordCardsCompact ? 'ກາງກາດ' : 'ພັບກາດ';
+        }
+
+        function toggleRecordsTopControls() {
+            recordsTopControlsCollapsed = !recordsTopControlsCollapsed;
+            try { localStorage.setItem('kd_records_top_collapsed', recordsTopControlsCollapsed ? '1' : '0'); } catch (e) {}
+            applyRecordsCollapseStatesToDOM();
+        }
+
+        function toggleFolderRowCollapse() {
+            folderRowCollapsed = !folderRowCollapsed;
+            try { localStorage.setItem('kd_folder_row_collapsed', folderRowCollapsed ? '1' : '0'); } catch (e) {}
+            applyRecordsCollapseStatesToDOM();
+        }
+
+        function toggleAllRecordCardsCollapsed() {
+            allRecordCardsCompact = !allRecordCardsCompact;
+            cardFoldOverrideMap.clear();
+            try { localStorage.setItem('kd_all_cards_compact', allRecordCardsCompact ? '1' : '0'); } catch (e) {}
+            applyRecordsCollapseStatesToDOM();
+            renderRecordsList({ preserveFiltersDOM: true });
+        }
+
+        function toggleSingleRecordCardFold(recordId, btnEl) {
+            const nextCollapsed = !isRecordCardCollapsed(recordId);
+            cardFoldOverrideMap.set(recordId, nextCollapsed);
+            const card = (btnEl && btnEl.closest('[data-rec-card-id]')) || document.querySelector(`#recordsGrid [data-rec-card-id="${CSS.escape ? CSS.escape(recordId) : recordId}"]`);
+            if (!card) {
+                renderRecordsList({ preserveFiltersDOM: true });
+                return;
+            }
+            const body = card.querySelector('.kd-card-collapsible-body');
+            const compactActions = card.querySelector('.kd-card-compact-actions');
+            const chev = card.querySelector('.kd-card-fold-chevron');
+            if (body) body.classList.toggle('hidden', nextCollapsed);
+            if (compactActions) compactActions.classList.toggle('hidden', !nextCollapsed);
+            if (chev) chev.style.transform = nextCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (btnEl) btnEl.setAttribute('aria-expanded', nextCollapsed ? 'false' : 'true');
+        }
+
         function buildSingleRecordCardHtml(r, query, pendingIdSet, isAdmin) {
             const isSel = selectedRecordIds.has(r.id);
+            const isCollapsed = isRecordCardCollapsed(r.id);
             let badgeClass = 'bg-amber-100 text-amber-800';
             let statusShort = 'ລໍຖ້າ';
             if ((r.interviewStatus || '').includes('PASSED')) {
@@ -9443,34 +9543,45 @@ Output ONLY the retouched 3:4 studio portrait image.`;
                             </div>
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0">
-                            <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${statusShort}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[11px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${statusShort}</span>
+                                <button type="button" onclick="toggleSingleRecordCardFold('${r.id}', this)" aria-expanded="${isCollapsed ? 'false' : 'true'}" title="ພັບຂຶ້ນ / ກາງລົງ ລາຍລະອຽດກາດນີ້" class="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-600 hover:text-[#118a3f] flex items-center justify-center shadow-2xs cursor-pointer shrink-0">
+                                    <i class="fa-solid fa-chevron-up kd-card-fold-chevron text-[10px] transition-transform duration-200" style="transform:${isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'}" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             <button type="button" onclick="openRecordAndJumpToMissingDoc('${r.id}')" title="${kdEsc(docTooltip)}" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1 cursor-pointer ${docVis.pill}">
                                 <i class="fa-solid ${docVis.icon} text-[10px]" aria-hidden="true"></i>
                                 <span>${docSt.pct}% (${docSt.doneCount}/5)</span>
                             </button>
+                            <div class="kd-card-compact-actions ${isCollapsed ? 'flex' : 'hidden'} items-center gap-1 pt-0.5">
+                                <button type="button" onclick="viewRecordPDF('${r.id}')" class="px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold cursor-pointer" title="ເປີດ PDF">PDF</button>
+                                <button type="button" onclick="editRecord('${r.id}')" class="px-2 py-0.5 rounded-full bg-[#118a3f] hover:bg-[#0d6e32] text-white text-[10px] font-bold cursor-pointer" title="ແກ້ໄຂ">ແກ້ໄຂ</button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Per-ID % Document Progress Bar + 5 Criteria Pills -->
-                    <div onclick="openRecordAndJumpToMissingDoc('${r.id}')" title="${kdEsc(docTooltip)}" class="bg-white/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 space-y-1 cursor-pointer hover:border-emerald-300 transition">
-                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                            <div class="h-full ${docVis.bar} rounded-full transition-all" style="width:${docSt.pct}%"></div>
+                    <!-- Collapsible Card Body: % Document Progress Bar + 5 Criteria Pills + Action Footer -->
+                    <div class="kd-card-collapsible-body ${isCollapsed ? 'hidden' : ''} space-y-2">
+                        <div onclick="openRecordAndJumpToMissingDoc('${r.id}')" title="${kdEsc(docTooltip)}" class="bg-white/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5 space-y-1 cursor-pointer hover:border-emerald-300 transition">
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full ${docVis.bar} rounded-full transition-all" style="width:${docSt.pct}%"></div>
+                            </div>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                ${miniCriteriaHtml}
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1 flex-wrap">
-                            ${miniCriteriaHtml}
-                        </div>
-                    </div>
 
-                    <!-- Clean 2-Row Card Footer: Row 1 [Country ... | Solid Red Delete 🗑️ ລຶບ], Row 2 [3 Equal Action Buttons: ຍ້າຍຄິວ | PDF | ແກ້ໄຂ] (Drive button removed per user request!) -->
-                    <div class="pt-2 border-t border-slate-200/80 space-y-2 text-xs sm:text-[11px]">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <span class="text-slate-600 font-semibold truncate min-w-0 flex-1" title="${kdEsc(r.destinationCountry || '-')}"><i class="fa-solid fa-earth-asia text-[#118a3f] mr-1" aria-hidden="true"></i>${kdEsc(r.destinationCountry || '-')}</span>
-                            ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="kd-btn kd-btn-danger kd-btn-sm shrink-0" title="ລຶບລາຍຊື່ແຮງງານນີ້ (Admin)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>` : ''}
-                        </div>
-                        <div class="grid grid-cols-3 gap-2 w-full">
-                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="kd-btn kd-btn-secondary kd-btn-sm w-full" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[#118a3f] text-[11px] shrink-0" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
-                            <button type="button" onclick="viewRecordPDF('${r.id}')" class="kd-btn kd-btn-pdf kd-btn-sm w-full" title="ເປີດໃບພິມ PDF A4"><i class="fa-solid fa-file-pdf text-[11px] shrink-0" aria-hidden="true"></i><span>PDF</span></button>
-                            <button type="button" onclick="editRecord('${r.id}')" class="kd-btn kd-btn-primary kd-btn-sm w-full" title="ໂຫຼດຂໍ້ມູນຂຶ້ນມາແກ້ໄຂ"><i class="fa-solid fa-pen-to-square text-[11px] shrink-0" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
+                        <!-- Clean 2-Row Card Footer: Row 1 [Country ... | Solid Red Delete 🗑️ ລຶບ], Row 2 [3 Equal Action Buttons: ຍ້າຍຄິວ | PDF | ແກ້ໄຂ] -->
+                        <div class="pt-2 border-t border-slate-200/80 space-y-2 text-xs sm:text-[11px]">
+                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                <span class="text-slate-600 font-semibold truncate min-w-0 flex-1" title="${kdEsc(r.destinationCountry || '-')}"><i class="fa-solid fa-earth-asia text-[#118a3f] mr-1" aria-hidden="true"></i>${kdEsc(r.destinationCountry || '-')}</span>
+                                ${isAdmin ? `<button type="button" onclick="deleteRecord('${r.id}')" aria-label="ລຶບລາຍຊື່" class="kd-btn kd-btn-danger kd-btn-sm shrink-0" title="ລຶບລາຍຊື່ແຮງງານນີ້ (Admin)"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>ລຶບ</span></button>` : ''}
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 w-full">
+                                <button type="button" onclick="openEditQueueModal('${r.id}')" class="kd-btn kd-btn-secondary kd-btn-sm w-full" title="ຍ້າຍ / ສະຫຼັບຄິວ"><i class="fa-solid fa-arrows-up-down text-[#118a3f] text-[11px] shrink-0" aria-hidden="true"></i><span>ຍ້າຍຄິວ</span></button>
+                                <button type="button" onclick="viewRecordPDF('${r.id}')" class="kd-btn kd-btn-pdf kd-btn-sm w-full" title="ເປີດໃບພິມ PDF A4"><i class="fa-solid fa-file-pdf text-[11px] shrink-0" aria-hidden="true"></i><span>PDF</span></button>
+                                <button type="button" onclick="editRecord('${r.id}')" class="kd-btn kd-btn-primary kd-btn-sm w-full" title="ໂຫຼດຂໍ້ມູນຂຶ້ນມາແກ້ໄຂ"><i class="fa-solid fa-pen-to-square text-[11px] shrink-0" aria-hidden="true"></i><span>ແກ້ໄຂ</span></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -11798,6 +11909,7 @@ Output ONLY the retouched 3:4 studio portrait image.`;
             const initDateInp = document.getElementById('interviewDateInput');
             if (initDateInp && !initDateInp.value) initDateInp.value = getLocalDateKey();
 
+            if (typeof applyRecordsCollapseStatesToDOM === 'function') applyRecordsCollapseStatesToDOM();
             updateBadgesAndStats();
             renderRecordsList();
             updateQueuePreviewBadge();

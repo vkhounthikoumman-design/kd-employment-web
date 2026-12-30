@@ -1,6 +1,6 @@
 {
-  "version": "2.8.2",
-  "build": 282,
-  "releasedAt": "2026-12-28T16:06:00+07:00",
-  "notes": "v2.8.2 Zero-Leak External QR Pre-Registration Isolation (?mode=worker locks out back-office UI, hides X close & direct-import buttons, and blocks all IndexedDB/Cloud Sync worker data access unless logged in as Admin/Staff), plus Strict Interview Day Photo Verification, Universal Full-HD Rotate & Auto-Save, and Real-File Verification"
+  "version": "2.8.3",
+  "build": 283,
+  "releasedAt": "2026-12-30T13:34:00+07:00",
+  "notes": "v2.8.3 Collapsible Fold/Expand Controls on Saved Records Panel (fold/expand top export+folder+stats toolbar for full-height worker list, fold/expand folder cards row, and individual + bulk fold/expand on every Worker ID Card)"
 }
